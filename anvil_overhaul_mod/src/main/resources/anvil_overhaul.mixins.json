@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.anvil.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "anvil_overhaul.refmap.json",
+  "mixins": [
+    "AnvilMenuMixin",
+    "AnvilBlockMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

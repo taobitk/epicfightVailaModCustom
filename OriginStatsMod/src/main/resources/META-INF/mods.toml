@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="originstats"
+version="1.0.0"
+displayName="Origin Stats"
+description="Hệ thống Bảng Chỉ Số Chủng Tộc (Origin Stats) giao diện FTB Library dành riêng cho modpack."
+authors="taobitk"
+
+[[dependencies.originstats]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47.1.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.originstats]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.originstats]]
+    modId="ftblibrary"
+    mandatory=true
+    versionRange="[2001.2.0,)"
+    ordering="NONE"
+    side="BOTH"

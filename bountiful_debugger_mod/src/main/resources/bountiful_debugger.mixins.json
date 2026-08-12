@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.bountifuldebug.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "BountyCreatorMixin",
+    "BountifulContentMixin",
+    "KambrikNullFixMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "modmenu.name.originstats": "Origin Stats",
+  "key.categories.originstats": "Origin Stats Mod",
+  "key.originstats.open_gui": "Mở Bảng Chỉ Số & Tiến Hóa",
+  "key.originstats.magic_skill_1": "Chiêu Chủ Động Slot 1 (Sát Thủ Ma Thuật)",
+  "key.originstats.magic_skill_2": "Chiêu Chủ Động Slot 2 (Sát Thủ Ma Thuật)",
+  "effect.originstats.magic_fire_dot": "Ma Hỏa",
+  "effect.originstats.magic_frost_dot": "Băng Sương",
+  "effect.originstats.magic_truedmg_dot": "Sát Thương Chuẩn",
+  "effect.originstats.magic_steal_dot": "Tước Đoạt",
+  "enchantment.originstats.healboost": "Vitality Boost",
+  "enchantment.originstats.max_armor": "Armor Boost"
+}
