@@ -51,10 +51,14 @@ public class QuestDefinition {
 
     public boolean isAllowedForClass(String activeClass) {
         if (allowedClasses == null || allowedClasses.isEmpty())
-            return activeClass == null || !activeClass.toLowerCase().contains("lord");
+            return activeClass == null || (!activeClass.toLowerCase().contains("lord") && !activeClass.toLowerCase().startsWith("tier2_"));
         if (allowedClasses.contains("all")) {
-            if (activeClass != null && activeClass.toLowerCase().contains("lord")) {
-                return false; // Tất cả các nhánh Lãnh Chúa (lord, tier2_high_lord, tier2_summoner_lord) KHÔNG nhận nhiệm vụ 'all'
+            if (activeClass != null) {
+                String lower = activeClass.toLowerCase();
+                // Nhiệm vụ "CHUNG CHO TẤT CẢ CLASS" ('all') chỉ áp dụng cho TIER 1
+                if (lower.startsWith("tier2_") || lower.contains("lord")) {
+                    return false;
+                }
             }
             return true;
         }
