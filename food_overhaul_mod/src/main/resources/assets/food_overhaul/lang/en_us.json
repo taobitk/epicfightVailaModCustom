@@ -1,0 +1,14 @@
+{
+  "effect.food_overhaul.vitality": "Tăng Máu Tối Đa",
+  "effect.food_overhaul.fortify": "Tăng Giáp Tối Đa",
+  "effect.food_overhaul.venom_ward": "Kháng Độc",
+  "effect.food_overhaul.wither_ward": "Kháng Khô Héo",
+  "itemGroup.food_overhaul": "Đặc Sản Hải Sản",
+  "item.food_overhaul.seafood_herb_platter": "Seafood Herb Platter",
+  "item.food_overhaul.spicy_seafood_pot": "Spicy Seafood Pot",
+  "item.food_overhaul.abyssal_power_feast": "Abyssal Power Feast",
+  "item.food_overhaul.bastion_halibut_fillet": "Bastion Halibut Fillet",
+  "item.food_overhaul.catfish_vital_broth": "Catfish Vital Broth",
+  "item.food_overhaul.turtle_bastion_stew": "Turtle Bastion Stew",
+  "item.food_overhaul.starshell_royal_feast": "Starshell Royal Feast"
+}

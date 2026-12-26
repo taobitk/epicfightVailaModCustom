@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.animspeedrestore.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "anim_speed_restore.refmap.json",
+  "mixins": [
+    "AttackAnimSpeedRestoreMixin",
+    "HitAnimSpeedRestoreMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

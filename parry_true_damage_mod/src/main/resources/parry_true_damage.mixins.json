@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.parrytruedamage.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "parry_true_damage.refmap.json",
+  "mixins": [
+    "ParryingSkillTrueRiposteMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

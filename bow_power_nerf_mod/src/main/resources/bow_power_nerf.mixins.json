@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.bowpowernerf.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "bow_power_nerf.refmap.json",
+  "mixins": [
+    "BowPowerNerfMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

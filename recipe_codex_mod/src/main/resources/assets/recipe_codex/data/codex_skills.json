@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cdmoveset:bstep",
+    "name": "Better Step",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Lướt nhanh một đoạn ngắn theo hướng di chuyển để né đòn mượt và xa hơn Step thường.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "wom:dodge_master",
+    "name": "Dodge master",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Tự động né một đoạn ngắn nếu sắp trúng đòn trong 0.30s sau khi kích hoạt. Sau lần né đầu, tiếp tục né mọi đòn đánh trong 0.50s kế tiếp.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "wom:precise_roll",
+    "name": "Precise roll",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Nâng cấp đòn lăn né: lăn nhanh hơn, xa hơn và tốn ít thể lực hơn bình thường.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "wom:punishment_kick",
+    "name": "Punishment kick",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Tung cú đá mạnh về phía trước gây choáng nặng. Có thể làm địch mất thăng bằng (Blackout) nếu đá trúng lúc địch đang ra đòn.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "wom:bull_charge",
+    "name": "Ravanger force",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Húc thẳng về phía trước, đẩy văng mọi kẻ địch trên đường đi. Trong lúc húc bạn miễn nhiễm choáng và giảm 40% sát thương nhận vào.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "epicfight:roll",
+    "name": "Roll",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Lăn người theo hướng di chuyển để né toàn bộ đòn đánh đang lao tới.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "epicfight:step",
+    "name": "Step",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Lướt nhanh một đoạn ngắn theo hướng di chuyển để né đòn đánh đang lao tới.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "wom:time_travel",
+    "name": "Time travel",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Ghi dấu vị trí và máu hiện tại. Sau 5s bạn sẽ dịch chuyển ngược về chỗ cũ và hồi lại một nửa lượng sát thương đã nhận trong thời gian đó.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "cdmoveset:wolf_dodge",
+    "name": "Wolf God Leap",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Cho phép né bằng nhiều kiểu động tác linh hoạt. Né thành công sẽ kích hoạt hiệu ứng đặc biệt và hồi thanh năng lượng vũ khí.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "efn:efn_step",
+    "name": "『soul-like step』",
+    "tier": "T1",
+    "category": "DODGE",
+    "desc": "Bước né cự ly ngắn kiểu Soulslike, mượt mà và dễ nối đòn phản công.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "epicfight:guard",
+    "name": "Guard",
+    "tier": "T1",
+    "category": "GUARD",
+    "desc": "Giữ chuột phải để đỡ các đòn đánh từ phía trước. Giữ đỡ càng lâu sẽ tốn càng nhiều thể lực.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:cortisol",
+    "name": "Cortisol",
+    "tier": "T1",
+    "category": "PASSIVE",
+    "desc": "Mỗi lần trúng đòn tăng mức Căng thẳng (giảm bớt theo số món giáp đang mặc). Căng thẳng càng cao đánh càng đau nhưng cũng dễ nhận thêm sát thương; tự giảm sau vài giây không bị đánh.",
+    "source": "Rương hầm ngục Bậc 1 (Skill Book)"
+  },
+  {
+    "id": "wom:buster_parade",
+    "name": "Dread full buster",
+    "tier": "T2",
+    "category": "GUARD",
+    "desc": "Gồng vũ khí từ 1–2s rồi tung đòn phá giáp cực mạnh. Nếu địch đang đỡ hoặc đang ra đòn sẽ bị choáng nặng (Blackout).",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:honor_guard",
+    "name": "Honor Guard",
+    "tier": "T2",
+    "category": "GUARD",
+    "desc": "Khi đỡ đòn sẽ tích tụ năng lượng phản chấn theo sát thương nhận vào; hết đỡ hoặc đạt ngưỡng sẽ bung sóng xung kích đẩy lùi kẻ địch xung quanh (bán kính 4 block).",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight:impact_guard",
+    "name": "Impact Guard",
+    "tier": "T2",
+    "category": "GUARD",
+    "desc": "Giảm lượng thể lực tiêu hao và hình phạt khi đỡ. Cho phép đỡ cả vụ nổ, lửa, phép thuật và đạn bắn xa (giảm phần lớn sát thương).",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight:parrying",
+    "name": "Parrying",
+    "tier": "T2",
+    "category": "GUARD",
+    "desc": "Canh đúng thời điểm đỡ để không tốn thể lực và chặn được cả đòn đánh xa. Đỡ chuẩn (Parry) sẽ ngắt đòn và đẩy lùi kẻ địch cận chiến.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "wom:perfect_bulwark",
+    "name": "Perfect bulwark",
+    "tier": "T2",
+    "category": "GUARD",
+    "desc": "Giữ thế đỡ để chặn đòn từ mọi hướng với chi phí thể lực thấp. Thả đỡ sau khi chịu đủ 5 đòn sẽ tung sóng xung kích đẩy văng kẻ địch xung quanh.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "wom:back_and_forth",
+    "name": "Back and ... FORTH !",
+    "tier": "T2",
+    "category": "IDENTITY",
+    "desc": "Đánh trúng mục tiêu một lần rồi lùi ra xa khỏi chúng; khi đạt đủ khoảng cách sẽ kích hoạt hiệu ứng làm địch mất thăng bằng (Blackout).",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "combat_evolution:shield_counter",
+    "name": "Shield Counter",
+    "tier": "T2",
+    "category": "IDENTITY",
+    "desc": "Cầm khiên tay phụ, nhấn [Đỡ + Chiêu vũ khí] (tốn 2 thể lực) để vung khiên phản công. Chặn trúng đòn sẽ làm choáng địch và hồi thể lực.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "wom:shooting_style",
+    "name": "Shooting Style",
+    "tier": "T2",
+    "category": "IDENTITY",
+    "desc": "Khi tay không, giữ cúi người (Sneak) và đánh để tung chuỗi combo 3 đòn đá liên hoàn khác nhau.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight:adaptive_skin",
+    "name": "Adaptive Skin",
+    "tier": "T2",
+    "category": "PASSIVE",
+    "desc": "Tăng kháng sát thương đối với loại sát thương bạn vừa chịu gần đây. Hiệu ứng có thể cộng dồn nhiều lần để giảm dần sát thương cùng loại.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "wom:arrow_tenacity",
+    "name": "Arrow tenacity",
+    "tier": "T2",
+    "category": "PASSIVE",
+    "desc": "Miễn nhiễm bị choáng khi trúng mũi tên. Kỹ năng này có hiệu lực vĩnh viễn song song với nội tại khác (mất khi chết nếu đổi slot).",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight:death_harvest",
+    "name": "Death Harvest",
+    "tier": "T2",
+    "category": "PASSIVE",
+    "desc": "Hồi lại năng lượng chiêu vũ khí mỗi khi kết liễu kẻ địch bằng kỹ năng nội tại của vũ khí.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:reciprocal",
+    "name": "Reciprocal",
+    "tier": "T2",
+    "category": "PASSIVE",
+    "desc": "Duy trì chuỗi combo tấn công sẽ hút một lượng nhỏ thể lực từ kẻ địch.",
+    "source": "Rương hầm ngục Bậc 2 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:heated_steps",
+    "name": "Heated Step",
+    "tier": "T3",
+    "category": "DODGE",
+    "desc": "Né lướt có thể tích lực (tốn 2 thể lực), khi dùng sẽ để lại vệt lửa trên mặt đất trong 3s gây sát thương và có tỉ lệ đốt cháy kẻ địch.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "efn:efn_dodge",
+    "name": "『soul-like dodge』",
+    "tier": "T3",
+    "category": "DODGE",
+    "desc": "Đòn né lăn cự ly xa kiểu Soulslike, thời gian bất tử dài hơn để thoát hiểm trước combo của boss.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:counter_attack",
+    "name": "Counter attack",
+    "tier": "T3",
+    "category": "GUARD",
+    "desc": "Đỡ chuẩn (Perfect Guard) sẽ tự động tung đòn phản công dựa theo bộ chiêu của vũ khí đang cầm.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:shulker_cloak",
+    "name": "Shulker cloak",
+    "tier": "T3",
+    "category": "GUARD",
+    "desc": "Mất khả năng đỡ thường. Bù lại mỗi 5s nhận 1 tầng Kháng Shulker; khi có ít nhất 1 tầng sẽ giảm 60% sát thương nhận vào.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:soul_protection",
+    "name": "Soul protection",
+    "tier": "T3",
+    "category": "GUARD",
+    "desc": "Mất khả năng đỡ thường. Mỗi giây triệu hồi 1 linh hồn tăng 1% giảm sát thương (linh hồn bản thân sẵn +20%). Trúng đòn sẽ mất 3 linh hồn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:vengeful_parry",
+    "name": "Vengeful parry",
+    "tier": "T3",
+    "category": "GUARD",
+    "desc": "Đứng thủ thế đỡ trong 2s, chặn mọi đòn không tốn thể lực. Sau đó bạn có thể dồn và phản trả lại toàn bộ sát thương đã tích tụ về phía địch.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "efn:efn_parry",
+    "name": "『Parry』",
+    "tier": "T3",
+    "category": "GUARD",
+    "desc": "Cơ chế đỡ chuẩn (Parry) nâng cấp từ Nightfall, cửa sổ phản đòn sắc nét và mượt hơn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:avatar_of_might",
+    "name": "Avatar of Might",
+    "tier": "T3",
+    "category": "IDENTITY",
+    "desc": "Giữ cúi người (Sneak) trong 2s để bung sóng xung kích đẩy lùi kẻ địch xung quanh và miễn nhiễm choáng trong thời gian ngắn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "cdmoveset:fatalfalsh",
+    "name": "Fatal Flash",
+    "tier": "T3",
+    "category": "IDENTITY",
+    "desc": "Khoá mục tiêu thấp máu và lao vào kết liễu không thể bị ngắt đòn. Dùng được cho: Uchigatana, Katana, Tachi, Longsword.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "efn:mortal_blade",
+    "name": "『Mortal Blade-HaiRui』",
+    "tier": "T3",
+    "category": "IDENTITY",
+    "desc": "Vung kiếm phủ khí đen-đỏ chém tầm xa cực rộng gây sát thương lớn (tiêu tốn thể lực và tầng tích tụ, có thời gian hồi).",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:air_dash",
+    "name": "Air Dash",
+    "tier": "T3",
+    "category": "MOVER",
+    "desc": "Nhấn nhảy thêm lần nữa khi đang trên không để lướt (tốn 2 thể lực). Tốc độ hồi thể lực được hưởng lợi từ hiệu ứng Endurance.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:aqua_maneuvre",
+    "name": "Aqua maneuver",
+    "tier": "T3",
+    "category": "MOVER",
+    "desc": "Cải thiện bơi lội: bơi nhanh hơn cả dưới nước lẫn trên mặt nước; thả nút nhảy để phóng vọt về phía trước.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:natural_sprinter",
+    "name": "Natural Sprinter",
+    "tier": "T3",
+    "category": "MOVER",
+    "desc": "Giữ chạy nhanh (Sprint) 1s để tăng tốc bứt phá. Thả nút chạy sẽ thực hiện bước phóng nhanh (Burst Step) kèm tăng tốc ngắn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:spider_techniques",
+    "name": "Spider techniques",
+    "tier": "T3",
+    "category": "MOVER",
+    "desc": "Cho phép chạy trên tường: giữ chạy nhanh và nhảy vào tường. Thả phím di chuyển để trượt chậm, nhấn cúi người để hãm tốc độ rơi.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:adrenaline",
+    "name": "Adrenaline",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Khi máu dưới 20%, kích hoạt Adrenaline giúp tăng 60% sát thương gây ra và giảm 40% sát thương nhận vào.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight:berserker",
+    "name": "Berserker",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Mỗi 1% máu đã mất giúp tăng thêm sát thương và tốc độ đánh (tốc độ đánh cộng thêm tối đa 5.0).",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "cdmoveset:bloodwolf",
+    "name": "Blood Wolf",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Né đòn và hạ gục kẻ địch để tích tầng bảo hộ của Sói Thần. Khi đạt đủ 10 tầng sẽ nhận cường hoá phản công mạnh mẽ.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight:bonebreaker",
+    "name": "Bonebreaker",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Đánh liên tiếp vào cùng một mục tiêu sẽ cộng dồn sát thương thêm. Đổi sang đánh mục tiêu khác sẽ đặt lại số tầng.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight:catharsis",
+    "name": "Catharsis",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Né thành công đòn tấn công của địch sẽ nạp thêm thanh năng lượng chiêu vũ khí.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfightx:combat_mastery_i",
+    "name": "Combat Mastery I",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Chuyển đổi công – thủ linh hoạt hơn: có thể né ngay khi đang tấn công hoặc nối đòn đánh ngay sau khi né.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfightx:combat_mastery_ii",
+    "name": "Combat Mastery II",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Sau khi né, nhấn chạy nhanh sẽ vào trạng thái lao [Dash] trong thời gian ngắn (tiêu hao thể lực liên tục khi duy trì).",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:divine_punishment",
+    "name": "Divine Punishment",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Gây thêm 10% sát thương lên quái Undead và giảm 20% sát thương nhận vào từ chúng.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight:emergency_escape",
+    "name": "Emergency Escape",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Cho phép né kể cả khi đang bị trúng đòn hoặc cạn thể lực, đồng thời có thể huỷ động tác đánh để né ngay. (Luôn kích hoạt)",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight:endurance",
+    "name": "Endurance",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Tăng kháng choáng dựa theo lượng thể lực tiêu hao trong vài giây nếu bạn bị đánh trúng lúc đang chuẩn bị ra đòn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight_awaken:focused_strike",
+    "name": "Focused Strike",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Mỗi đòn đánh trúng kẻ địch cho 1 tầng cộng dồn tăng tốc độ đánh trong vài giây.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:pain_anticipation",
+    "name": "Pain anticipation",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Nếu đứng yên/không hành động trong 2s, hành động kế tiếp sẽ kích hoạt Dự Phòng: miễn nhiễm choáng và giảm 40% sát thương trong 2s.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight_awaken:rhythmic_endurance",
+    "name": "Rhythmic Endurance",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Cứ mỗi 10s sẽ luân phiên chuyển đổi giữa hai mức tốc độ hồi thể lực nhanh và chậm.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "epicfight:technician",
+    "name": "Technician",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Hồi lại thể lực khi né sát nút ngay trước lúc đòn đánh của địch chạm vào bạn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "efn:parry_master",
+    "name": "『PARRY_MASTER』",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Đỡ chuẩn (Parry) giúp nạp năng lượng chiêu và tăng tỉ lệ bỏ qua giáp địch. Cho phép dùng phản đòn ICHIMONJI khi cầm Tachi/Uchigatana.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "efn:precise_parry",
+    "name": "『PRECISE PARRY』",
+    "tier": "T3",
+    "category": "PASSIVE",
+    "desc": "Đỡ chuẩn đúng khoảnh khắc hoàn hảo sẽ nhận buff mạnh và cường hoá đòn đánh kế tiếp trong 0.7s, phản công dữ dội hơn.",
+    "source": "Rương hầm ngục Bậc 3 (Skill Book)"
+  },
+  {
+    "id": "wom:ender_obscuris",
+    "name": "Ender obscuris",
+    "tier": "T4",
+    "category": "DODGE",
+    "desc": "Dịch chuyển tức thời ra sau lưng mục tiêu bạn vừa đánh trúng (tầm 30 block). Miễn nhiễm sát thương vật lý khi thực hiện.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:ender_step",
+    "name": "Ender step",
+    "tier": "T4",
+    "category": "DODGE",
+    "desc": "Dịch chuyển nhanh ra khỏi vùng nguy hiểm. Miễn nhiễm sát thương vật lý trong lúc thi triển.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:shadow_step",
+    "name": "Shadow step",
+    "tier": "T4",
+    "category": "DODGE",
+    "desc": "Hoà vào bóng tối để bẻ cong không gian, di chuyển siêu nhanh và miễn nhiễm sát thương vật lý khi thi triển.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:all_eyes_on_me",
+    "name": "All Eyes on Me",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Gây sát thương bằng 8 kiểu đòn khác nhau để kích hoạt hồi phục máu, thể lực và năng lượng chiêu trong 4s.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:all_eyes_on_you",
+    "name": "All Eyes on You",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Đỡ hoặc né 4 kiểu đòn khác nhau sẽ kích hoạt hồi từ từ thể lực và năng lượng chiêu trong 8s.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:lunatic_vivacity",
+    "name": "Lunatic Vivacity",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Luân phiên 2 pha khi hướng mặt về kẻ địch. Pha [Lunatic Rush] giảm tới 85% lượng thể lực tiêu hao.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:proximity_exploiter",
+    "name": "Proximity Exploiter",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Mỗi sinh vật đứng trong bán kính 5 block quanh bạn giúp hồi 3 năng lượng chiêu vũ khí mỗi 0.5s.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:voodoo_magic",
+    "name": "Voodoo magic",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Mất máu sẽ hồi thể lực (bằng 50% máu mất) và ngược lại. Cúi người để đổi máu lấy thể lực nhanh gấp đôi; tắt tự hồi thể lực.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "efn:stomp",
+    "name": "『Gravity Stomp』",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Dậm đất tạo chấn động diện rộng tiêu tốn thể lực (có hồi chiêu). Gây sát thương cộng thêm lên quái hệ Vex.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "efn:execution",
+    "name": "『Soul Hunt』",
+    "tier": "T4",
+    "category": "IDENTITY",
+    "desc": "Lao mạnh về phía trước truy sát mục tiêu. Hạ gục kẻ địch bằng chiêu này hoặc trong thời gian hồi sẽ giảm mạnh hồi chiêu.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:final_strength",
+    "name": "Final Strength",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Độ bão hoà tụt nhanh hơn bình thường. Khi thanh đói cạn sạch, bạn được tăng mạnh sát thương và nhận hiệu ứng Kháng (Resistance) vĩnh viễn.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight:forbidden_strength",
+    "name": "Forbidden Strength",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Khi không đủ thể lực, tự động tiêu hao máu để tiếp tục thi triển hành động/né đòn.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight:hypervitality",
+    "name": "Hyper Vitality",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Cho phép dùng thể lực thay thế khi thanh năng lượng chiêu vũ khí chưa đầy.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_awaken:indestructible",
+    "name": "Indestructible",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Mỗi khi mất máu, nhận lá chắn hấp thụ bằng [2 + 5% Máu tối đa]. Khi máu dưới 50%, lượng lá chắn tăng gấp đôi.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:latent_retribution",
+    "name": "Latent retribution",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Nếu không hành động trong 4s, hành động kế tiếp kích hoạt Trừng Phạt: miễn nhiễm choáng và tăng 40% sát thương trong 4s.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "wom:manipulator",
+    "name": "Manipulator",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Đỡ đòn hồi thể lực theo thời điểm và lượng thể lực đã mất: đỡ chuẩn hồi 60% thể lực đã mất, đỡ thường hồi 0–30%.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:outlasting",
+    "name": "Outlasting",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Khi máu dưới 50%, mọi tiêu hao thể lực giảm một nửa và thời gian chờ hồi thể lực được rút ngắn.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:rapid_retreat",
+    "name": "Rapid Retreat",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Khi máu tụt dưới 30%, tăng 70% tốc độ chạy và giảm 40% sát thương nhận vào, nhưng giảm 60% sát thương gây ra.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_awaken:revitalize",
+    "name": "Revitalize",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Khi bị choáng sẽ lập tức bắt đầu hồi thể lực và miễn choáng ngắn hạn. Nếu bị phá thế (broken), nhận thêm Kháng (Resistance) II thoáng qua.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight:swordmaster",
+    "name": "Swordmaster",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Tăng thêm tốc độ đánh cho nhân vật khi giao chiến.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:unstoppable",
+    "name": "Unstoppable",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Mỗi mạng hạ gục cho 1 tầng (tối đa 13 tầng theo giáp). Trúng đòn mất 1 tầng; mỗi tầng giảm 7% hồi máu nhưng mở buff: choáng (1–3), giảm 50% sát thương (4–6), giữ thể lực (7–12), khiên chặn 1 đòn hồi 10s (13).",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight:vengeance",
+    "name": "Vengeance",
+    "tier": "T4",
+    "category": "PASSIVE",
+    "desc": "Tăng sát thương lên kẻ địch vừa gây sát thương cho bạn. Có thể đổi mục tiêu sau 4s không giao tranh với mục tiêu cũ.",
+    "source": "Rương hầm ngục Bậc 4 (Skill Book)"
+  },
+  {
+    "id": "epicfight_dd:gorged_bulwark",
+    "name": "Gorged Bulwark",
+    "tier": "T5",
+    "category": "IDENTITY",
+    "desc": "Sát thương trừ vào thanh đói thay vì máu (có bão hoà thì giảm nửa). Thanh đói cạn mới mất máu. Ăn được mọi lúc, thức ăn hồi máu trực tiếp và ăn dư tạo tối đa 5 tim vàng; tự hồi máu chậm đi 50%.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "epicfight:meteor_slam",
+    "name": "Meteor Slam",
+    "tier": "T5",
+    "category": "IDENTITY",
+    "desc": "Giáng mạnh từ trên không xuống mặt đất. Rơi càng cao sát thương càng lớn nhưng càng tốn thể lực (nếu quá giới hạn thể lực vẫn mất máu ngã).",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "epicfight_awaken:thunder_punishment",
+    "name": "Thunder Punishment",
+    "tier": "T5",
+    "category": "IDENTITY",
+    "desc": "Triệu hồi sét đánh tối đa 10 mục tiêu trong bán kính 16 block, gây sát thương lớn theo [5 + 8% Máu tối đa + 300% ATK].",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "epicfight:phantom_ascent",
+    "name": "Phantom Ascent",
+    "tier": "T5",
+    "category": "MOVER",
+    "desc": "Cho phép nhảy thêm nhiều lần nữa trên không trung (nhảy kép / đa lần).",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "epicfight:adrenaline_fiend",
+    "name": "Adrenaline Fiend",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Lập tức bắt đầu hồi thể lực ngay khi hạ gục một kẻ địch.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:critical_knowledge",
+    "name": "Critical knowledge",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Cho tỉ lệ chí mạng gây thêm sát thương. Tỉ lệ chí mạng tăng theo phù phép Kháng Lửa (Fire Protection), sát thương chí mạng tăng theo Kháng Nổ (Blast Protection).",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:dancing_blade",
+    "name": "Dancing blade",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Cứ mỗi đòn đánh trúng thứ 4 liên tiếp sẽ được tăng thêm 80% sát thương.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:dopamine",
+    "name": "Dopamine",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Chuyển hoá sát thương gây ra từ đòn lao đánh (Dash Attack) thành thể lực. Hồi chiêu 4s sau khi kích hoạt.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:vampirize",
+    "name": "Essence Extortion",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Hút máu bằng 20% lượng sát thương gây ra cho kẻ địch.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:heart_shield",
+    "name": "Heart shield",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Cung cấp 20 điểm khiên tự hồi khi không hành động trong vài giây. Phù phép Bảo Vệ (Protection) giúp khiên hồi nhanh hơn.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:inner_growth",
+    "name": "Inner Growth",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Tự động hồi 2.0 năng lượng chiêu vũ khí mỗi giây (+0.1 cho mỗi cấp phù phép Kháng Nổ - Blast Protection).",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:lethal_focus",
+    "name": "Lethal Focus",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Mỗi đòn trúng địch cộng dồn sát thương đến ngưỡng tối đa. Nếu không hành động trong 2s, lượng sát thương cộng dồn sẽ tụt nhanh.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:meditation",
+    "name": "Meditation",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Cúi người đứng yên 2s để thiền. Thiền càng lâu buff kéo dài càng lâu, chia làm 3 giai đoạn với các hiệu ứng cường hoá khác nhau.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "wom:mindset",
+    "name": "Mindset",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Khi máu trên 80%, kích hoạt Mindset giúp tăng 30% sát thương gây ra và giảm 20% sát thương nhận vào.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "parry_true_damage:true_riposte",
+    "name": "True Riposte",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Đỡ chuẩn (Parry) tích 1 tầng (tối đa 5, mất sau 30s rời giao tranh). Đòn kế tiếp xả toàn bộ tầng để gây Sát thương Chuẩn (xuyên 100% giáp).",
+    "source": "Rương hầm ngục Bậc 5 hoặc tự mở khoá khi nhận kiếm Satsujin"
+  },
+  {
+    "id": "epicfight_awaken:unyielding_will",
+    "name": "Unyielding Will",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Khi sắp chịu đòn chí mạng: miễn nhiễm sát thương đó, hồi lại 40% máu và nhận Kháng (Resistance) IV trong thời gian ngắn.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "epicfight_awaken:vulnerability_strike",
+    "name": "Vulnerability Strike",
+    "tier": "T5",
+    "category": "PASSIVE",
+    "desc": "Khi đánh trúng lúc địch đang vung đòn: tăng 50% sát thương, tăng 80% độ hất/phá thế (Impact) và +20% xuyên giáp.",
+    "source": "Rương hầm ngục Bậc 5 (Skill Book)"
+  },
+  {
+    "id": "invincible_dmc:yamato_step",
+    "name": "Demon Teleportation",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Bước dịch chuyển quỷ tốc độc quyền của dòng kiếm Yamato (Devil May Cry), lướt tức thời để né đòn và áp sát mục tiêu cực nhanh.",
+    "source": "Tự mở khoá khi nhận một trong các kiếm: Devil Sword Vergil, Yamato DMC4, Yamato DMC5 / BD / Mini"
+  },
+  {
+    "id": "invincible_dmc:instant_judgement_cut_end",
+    "name": "Instant Judgement Cut End",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Mở khoá tuyệt kỹ Judgement Cut End tức thời cho dòng kiếm Yamato (Devil May Cry). Có thể bật/tắt riêng trong phần cấu hình DMC.",
+    "source": "Tự mở khoá khi nhận một trong các kiếm: Devil Sword Vergil, Yamato DMC4, Yamato DMC5 / BD / Mini"
+  },
+  {
+    "id": "efn:murasama_dodge",
+    "name": "Murasama Dodge",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Động tác né lướt tốc độ cao độc quyền của HF Murasama (tốn 2 thể lực), phù hợp để né sát nút rồi phản chém ngay.",
+    "source": "Tự mở khoá khi nhận kiếm HF Murasama"
+  },
+  {
+    "id": "cdmoveset:yamato_step",
+    "name": "Phantom",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Dịch chuyển tức thời theo hướng chọn để né mọi đòn có thể né được, kỹ năng lướt độc quyền đi kèm Yamato.",
+    "source": "Tự mở khoá khi nhận kiếm Yamato (bản CDMoveset)"
+  },
+  {
+    "id": "cdmoveset:ex_yamato_step",
+    "name": "Yamato Step (EX)",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Phiên bản nâng cao của Phantom chỉ kích hoạt khi cầm Yamato trên tay (tự động thay thế khi đã trang bị né Phantom).",
+    "source": "Tự mở khoá khi nhận kiếm Yamato (bản CDMoveset)"
+  },
+  {
+    "id": "efn:judgementcutend",
+    "name": "『Judgement Cut End』",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Tuyệt kỹ chém không gian toàn diện quanh nhân vật bằng thanh Yamato (Nightfall), gây lượng lớn nhát chém liên hoàn diện rộng.",
+    "source": "Tự mở khoá khi nhận kiếm Yamato DMC hoặc Yamato DMC4 (bản Nightfall)"
+  },
+  {
+    "id": "efn:murasama_parry",
+    "name": "『Parry-MURASAMA』",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Kỹ năng đỡ chuẩn (Parry) độc quyền của HF Murasama với cửa sổ canh phản đòn rộng (10 tick), tự điều chỉnh theo độ nặng đòn đánh.",
+    "source": "Tự mở khoá khi nhận kiếm HF Murasama"
+  },
+  {
+    "id": "efn:yamato_step",
+    "name": "YAMATO STEP",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Bước dịch chuyển tức thời của Yamato (Nightfall), cho phép biến mất và tái xuất ngay lập tức để né hoặc áp sát đối thủ.",
+    "source": "Tự mở khoá khi nhận kiếm Yamato DMC hoặc Yamato DMC4 (bản Nightfall)"
+  },
+  {
+    "id": "efn:zansetsu",
+    "name": "『Blade Mode』",
+    "tier": "EXC",
+    "category": "EXCLUSIVE",
+    "desc": "Khi cầm HF Murasama, giữ phím kích hoạt (tiêu tốn năng lượng chiêu) để vào trạng thái Blade Mode, cho phép chém chuẩn xác liên hoàn.",
+    "source": "Tự mở khoá khi nhận kiếm HF Murasama"
+  }
+]

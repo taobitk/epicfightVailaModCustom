@@ -1,0 +1,2612 @@
+[
+  {
+    "id": "cdmoveset:great_tachi",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_crimson_fang",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 15.0,
+    "imp": 1.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_wooden_sword",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_enhanced_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.5,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_stone_sword",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_enhanced_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.8,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_iron_sword",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_enhanced_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.9,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_golden_sword",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_enhanced_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.9,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_diamond_sword",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_enhanced_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 1.1,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_netherite_sword",
+    "tab": "T2",
+    "stage": "stage_craft_cdmoveset_enhanced_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_wooden_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 3.5,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_stone_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 4.2,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_iron_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 4.3,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_golden_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 3.5,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_diamond_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 2.5,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_netherite_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 25.0,
+    "imp": 4.5,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_wooden_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.6,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_stone_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.8,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_iron_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.1,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_golden_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.6,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_diamond_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.6,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_netherite_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 3.1,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_wooden_spear",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_stone_spear",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.8,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_iron_spear",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.9,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_golden_spear",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 7.0,
+    "imp": 1.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_diamond_spear",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 1.9,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_netherite_spear",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 2.6,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_wooden_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_stone_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.5,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_iron_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.1,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_golden_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.8,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_diamond_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.4,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_netherite_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_cdmoveset_enhanced_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 2.6,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_iron_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.8,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_diamond_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 15.0,
+    "imp": 1.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "cdmoveset:s_netherite_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.9,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfightx:efx_uchigatana",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_uchigatana",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.6,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfightx:great_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfightx_t4_blades",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 2.6,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfightx:yoto",
+    "tab": "T4",
+    "stage": "stage_craft_epicfightx_t4_blades",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 2.6,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epic_mobs:emerald_hammer",
+    "tab": "T4",
+    "stage": "stage_craft_epic_mobs_t4_weapons",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 4.0,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:agony",
+    "tab": "T4",
+    "stage": "stage_craft_wom_t4_blades",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 0.9,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "wom:herrscher",
+    "tab": "T4",
+    "stage": "stage_craft_wom_t4_blades",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 0.8,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "wom:moonless",
+    "tab": "T4",
+    "stage": "stage_craft_wom_t4_blades",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 1.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:ender_blaster",
+    "tab": "T4",
+    "stage": "stage_craft_wom_t4_heavy",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 1.4,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "wom:gesetz",
+    "tab": "T4",
+    "stage": "stage_craft_wom_t4_blades",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 3.5,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epic_mobs:pendragon_sword",
+    "tab": "T5",
+    "stage": "stage_craft_t5_epic_mobs_endgame",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 30.0,
+    "imp": 3.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "wom:ruine",
+    "tab": "T5",
+    "stage": "stage_craft_t5_wom_cursed",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 20.0,
+    "imp": 1.4,
+    "ms": 7,
+    "note": ""
+  },
+  {
+    "id": "wom:evil_tachi",
+    "tab": "T5",
+    "stage": "stage_craft_t5_wom_cursed",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 20.0,
+    "imp": 1.6,
+    "ms": 6,
+    "note": ""
+  },
+  {
+    "id": "wom:blackstar",
+    "tab": "T5",
+    "stage": "stage_craft_t5_wom_abyss",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 25.0,
+    "imp": 3.4,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:tormented_mind",
+    "tab": "T5",
+    "stage": "stage_craft_t5_wom_abyss",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 50.0,
+    "imp": 2.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "efn:crescent_moon",
+    "tab": "T5",
+    "stage": "stage_craft_t5_crescent_moon",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 50.0,
+    "imp": 2.5,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "efn:meen_spear",
+    "tab": "T5",
+    "stage": "stage_craft_t5_meen_spear",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 40.0,
+    "imp": 2.9,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "efn:broadblade",
+    "tab": "T5",
+    "stage": "stage_craft_t5_broadblade",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 30.0,
+    "imp": 3.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "wom:solar",
+    "tab": "T5",
+    "stage": "stage_craft_t5_solar",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 20.0,
+    "imp": 2.8,
+    "ms": 11,
+    "note": ""
+  },
+  {
+    "id": "wom:napoleon",
+    "tab": "T5",
+    "stage": "stage_craft_t5_napoleon",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 20.0,
+    "imp": 2.2,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "efn:nf_claw",
+    "tab": "T4",
+    "stage": "stage_craft_efn_feral_claw",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 2.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight:wooden_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfight:stone_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.6,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfight:iron_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.7,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfight:golden_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfight:diamond_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.8,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfight:netherite_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.9,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfight:wooden_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight:stone_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 3.2,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight:iron_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 3.6,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight:golden_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight:diamond_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 4.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight:netherite_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 4.4,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight:wooden_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:stone_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.5,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:iron_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:golden_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:diamond_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.5,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:netherite_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 3.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:wooden_spear",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight:stone_spear",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.3,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight:iron_spear",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.6,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight:golden_spear",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight:diamond_spear",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.9,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight:netherite_spear",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 2.4,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight:wooden_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.1,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:stone_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.4,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:iron_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:golden_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.7,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:diamond_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.3,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:netherite_tachi",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 2.6,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight:uchigatana",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_uchigatana",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.6,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epicfightx:eternal_night_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_epicfightx_eternal_night_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 4.4,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:bat",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_knife",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 0.6,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_knife",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 35.0,
+    "imp": 1.2,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_knife",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 15.0,
+    "imp": 0.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_knife",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 18.0,
+    "imp": 0.9,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:bonecutting_saw",
+    "tab": "T2",
+    "stage": "stage_craft_epic_mobs_radiant_mace",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 15.0,
+    "imp": 2.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:stone_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.7,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 25.0,
+    "imp": 1.8,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.5,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 2.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:wooden_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:stone_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.5,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 2.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.5,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 2.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:stone_messer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 2.0,
+    "imp": 0.7,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_messer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 5.0,
+    "imp": 1.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_messer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 2.0,
+    "ms": 7,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_messer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 1.5,
+    "ms": 6,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_messer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 2.0,
+    "ms": 8,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:stone_florett",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.4,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_florett",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 5.0,
+    "imp": 1.0,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_florett",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 3.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_florett",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 1.4,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_florett",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 1.8,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:stone_light_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.4,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_light_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.8,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_light_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 2.5,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_light_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.2,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_light_greatsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 1.5,
+    "ms": 6,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:stone_sickle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 2.0,
+    "imp": 0.6,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_sickle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 0.5,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:golden_sickle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 3.5,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:diamond_sickle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 18.0,
+    "imp": 1.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:netherite_sickle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 25.5,
+    "imp": 2.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:poleblade",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.32,
+    "ms": 8,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:backhand_blade",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 33.0,
+    "imp": 1.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:nailbat",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 2.5,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:rusty_axe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 4.0,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:gloria",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.7,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:vitreus",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.6,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 1.0,
+    "ms": 7,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:war_sickle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.8,
+    "ms": 6,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:hookclaws",
+    "tab": "T4",
+    "stage": "stage_craft_wom_clawed_gauntlet",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 26.0,
+    "imp": 0.7,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:twinblade",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_twinblade",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 0.5,
+    "ms": 8,
+    "note": ""
+  },
+  {
+    "id": "epicfight_awaken:darknight_pursuiters",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Tim Warden + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Sword",
+    "an": 65.0,
+    "imp": 2.0,
+    "ms": 10,
+    "note": "DMG 13 · AN 65% · MS 10"
+  },
+  {
+    "id": "epicfight_dd:athena",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Tim Warden + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Florett",
+    "an": 100.0,
+    "imp": 1.5,
+    "ms": 4,
+    "note": "DMG 14 · AN 100% · IMP 1.5 · MS 4"
+  },
+  {
+    "id": "epicfight_dd:needle",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 50.0,
+    "imp": 0.5,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:bronze_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 5.0,
+    "imp": 2.5,
+    "ms": 7,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:nightingale",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 12.0,
+    "imp": 1.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:horus_fang",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 25.0,
+    "imp": 1.4,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:grimm",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 2.5,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:night_ritus_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 20.0,
+    "imp": 0.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:crescendo",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_tachi",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.7,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:amethyst_battlestaff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.8,
+    "ms": 6,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:revenant",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.4,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:saber",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.6,
+    "ms": 8,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:eclipse",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:blood_ritus_dagger",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.8,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:milady",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.3,
+    "ms": 7,
+    "note": ""
+  },
+  {
+    "id": "epicfight_dd:iron_fist",
+    "tab": "T4",
+    "stage": "stage_craft_wom_clawed_gauntlet",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.7,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "epic_mobs:frost_edge",
+    "tab": "T4",
+    "stage": "stage_craft_epic_mobs_frost_edge",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 35.0,
+    "imp": 3.0,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "epic_mobs:bronzebasher",
+    "tab": "T4",
+    "stage": "stage_craft_epic_mobs_bronzebasher",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 2.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "epic_mobs:mutant_claw",
+    "tab": "T2",
+    "stage": "stage_craft_epic_mobs_mutant_claw",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 20.0,
+    "imp": 1.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "epic_mobs:radiant_mace",
+    "tab": "T2",
+    "stage": "stage_craft_epic_mobs_radiant_mace",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 25.0,
+    "imp": 3.5,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "minecraft:wooden_sword",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "minecraft:stone_sword",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.7,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "minecraft:iron_sword",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.9,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "minecraft:golden_sword",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "minecraft:diamond_sword",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 1.1,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "minecraft:netherite_sword",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_sword",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 10.0,
+    "imp": 1.3,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "minecraft:trident",
+    "tab": "T2",
+    "stage": "stage_craft_minecraft_trident",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 1.3,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_wood",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_stone",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_copper",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_iron",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_gold",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_diamond",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "prefab:item_swift_blade_netherite",
+    "tab": "T2",
+    "stage": "stage_craft_prefab_swift_blade",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "refm:iron_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 12.0,
+    "imp": 1.2,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "refm:gold_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 9.0,
+    "imp": 1.2,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "refm:diamond_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 16.0,
+    "imp": 1.3,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "refm:netherite_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 20.0,
+    "imp": 1.4,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "refm:enderite_rapier",
+    "tab": "T5",
+    "stage": "stage_craft_t5_refm_upgrades",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 24.0,
+    "imp": 1.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "refm:oceanite_rapier",
+    "tab": "T5",
+    "stage": "stage_craft_t5_refm_upgrades",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 24.0,
+    "imp": 1.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "refm:witherite_rapier",
+    "tab": "T5",
+    "stage": "stage_craft_t5_refm_upgrades",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 24.0,
+    "imp": 1.5,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "simplyswords:iron_sai",
+    "tab": "T2",
+    "stage": "stage_craft_simplyswords_sai",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 13.3,
+    "imp": 0.8,
+    "ms": 0,
+    "note": ""
+  },
+  {
+    "id": "simplyswords:diamond_sai",
+    "tab": "T2",
+    "stage": "stage_craft_simplyswords_sai",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 15.5,
+    "imp": 1.1,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "simplyswords:netherite_sai",
+    "tab": "T2",
+    "stage": "stage_craft_simplyswords_sai",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 18.8,
+    "imp": 1.9,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "simplyswords:sword_on_a_stick",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_sword_on_a_stick",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 11.5,
+    "imp": 1.6,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "simplyswords:dormant_relic",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_dormant_relic",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.3,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_morningstar",
+    "tab": "T2",
+    "stage": "stage_craft_epic_mobs_radiant_mace",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Hầm ngục Bậc 2 / Bậc 1 (5%)",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 50.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:reaper_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_zweihander",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_greatsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.0,
+    "ms": 6,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_eveningstar",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 50.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_godendag",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 50.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "tkvm_undead:iron_maul",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 50.0,
+    "imp": 1.0,
+    "ms": 1,
+    "note": ""
+  },
+  {
+    "id": "wom:jabberwocky",
+    "tab": "T4",
+    "stage": "stage_craft_wom_clawed_gauntlet",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 10.0,
+    "imp": 1.0,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "wom:iron_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_wom_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 40.0,
+    "imp": 3.0,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "wom:golden_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_wom_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 30.0,
+    "imp": 2.6,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:diamond_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_wom_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 50.0,
+    "imp": 3.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:netherite_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_wom_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 60.0,
+    "imp": 3.5,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:hollow_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_wom_hollow_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.2,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:nova",
+    "tab": "T4",
+    "stage": "stage_craft_wom_nova",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 1.2,
+    "ms": 5,
+    "note": ""
+  },
+  {
+    "id": "wom:orbit",
+    "tab": "T4",
+    "stage": "stage_craft_wom_orbit",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 15.0,
+    "imp": 1.3,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "wom:wooden_staff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.3,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "wom:stone_staff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.3,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "wom:iron_staff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.6,
+    "ms": 2,
+    "note": ""
+  },
+  {
+    "id": "wom:golden_staff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 4.5,
+    "ms": 4,
+    "note": ""
+  },
+  {
+    "id": "wom:diamond_staff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 2.9,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "wom:netherite_staff",
+    "tab": "T4",
+    "stage": "stage_craft_wom_staff",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 3.6,
+    "ms": 3,
+    "note": ""
+  },
+  {
+    "id": "p1nero_bow:mortis",
+    "tab": "T4",
+    "stage": "stage_craft_p1nero_mortis",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 1.7,
+    "ms": 4,
+    "note": "Ranged (công thức gốc: 2 Netherite + 1 Cung)"
+  },
+  {
+    "id": "efn:hf_murasama",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Tim Warden (efn:deepdark_heart) + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Tachi",
+    "an": 80.0,
+    "imp": 2.0,
+    "ms": 8,
+    "note": "Tự mở 3 skill độc quyền Murasama"
+  },
+  {
+    "id": "efn:crimson_moon",
+    "tab": "GOD",
+    "stage": "",
+    "source": "6 Netherite + 1 KC Block + Netherite Greatsword (không cần lõi boss)",
+    "an": 30.0,
+    "imp": 2.5,
+    "ms": 5,
+    "note": "DMG 15 · 20% hút máu"
+  },
+  {
+    "id": "wom:satsujin",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Demon Seal + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Uchigatana",
+    "an": 0.0,
+    "imp": 1.5,
+    "ms": 20,
+    "note": "DMG 15 · 30% hút máu · 50% True DMG x1.5"
+  },
+  {
+    "id": "wom:antitheus",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Nether Star + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Spear",
+    "an": 100.0,
+    "imp": 2.1,
+    "ms": 20,
+    "note": "DMG 15 · SPD 2.5 · AN 100% · 50% hút máu"
+  },
+  {
+    "id": "cdmoveset:yamato",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Trứng Rồng + 1 Netherite Block + 2 KC Block + 2 Vàng Block + CDMoveset Katana",
+    "an": 75.0,
+    "imp": 2.5,
+    "ms": 5,
+    "note": "DMG 13 · AN 75%"
+  },
+  {
+    "id": "invincible_dmc:devil_sword_vergil",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Trứng Rồng + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Tachi",
+    "an": 200.0,
+    "imp": 1.0,
+    "ms": 10,
+    "note": "AN 200% · MS 10 · Judgement Cut"
+  },
+  {
+    "id": "invincible_dmc:yamato_dmc4",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Demon Seal + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Tachi",
+    "an": 200.0,
+    "imp": 1.0,
+    "ms": 10,
+    "note": "AN 200% · MS 10 · Judgement Cut"
+  },
+  {
+    "id": "invincible_dmc:yamato_dmc5",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Tim Warden + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Tachi",
+    "an": 200.0,
+    "imp": 1.0,
+    "ms": 10,
+    "note": "AN 200% · MS 10 · Judgement Cut"
+  },
+  {
+    "id": "invincible_dmc:yamato_dmc5_bd",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Nether Star + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Tachi",
+    "an": 200.0,
+    "imp": 1.0,
+    "ms": 10,
+    "note": "AN 200% · MS 10 · Judgement Cut"
+  },
+  {
+    "id": "invincible_dmc:yamato_dmc5_mini",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Tim Warden + 1 Netherite Block + 2 KC Block + 2 Amethyst Block + Netherite Tachi",
+    "an": 200.0,
+    "imp": 1.0,
+    "ms": 10,
+    "note": "AN 200% · MS 10"
+  },
+  {
+    "id": "epicfight_awaken:rage_of_flame",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Nether Star + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Longsword",
+    "an": 65.0,
+    "imp": 2.0,
+    "ms": 10,
+    "note": "DMG 13 · AN 65% · MS 10"
+  },
+  {
+    "id": "epicfight_awaken:will_of_king",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Trứng Rồng + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Longsword",
+    "an": 65.0,
+    "imp": 2.0,
+    "ms": 10,
+    "note": "DMG 13 · AN 65% · MS 10"
+  },
+  {
+    "id": "epicfight_awaken:blood_blade",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Demon Seal + 1 Netherite Block + 2 KC Block + 2 Vàng Block + Netherite Tachi",
+    "an": 65.0,
+    "imp": 2.0,
+    "ms": 10,
+    "note": "DMG 13 · AN 65% · MS 10"
+  },
+  {
+    "id": "minecraft:leather_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Chế tạo từ Da (cơ bản)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Cơ bản: 5 ARM / 0 Tough"
+  },
+  {
+    "id": "minecraft:chainmail_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Loot hầm ngục / dân làng",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Cơ bản: 8 ARM / 0 Tough"
+  },
+  {
+    "id": "minecraft:iron_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Chế tạo từ Sắt (gốc nhánh Tanker / WoM / Fantasy)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Cơ bản: 10 ARM / 0 Tough / SA 7.5"
+  },
+  {
+    "id": "aquaculture:neptunium_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Câu cá (rương Neptunium)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Đặc biệt: 20 ARM / 20 Tough / SA 20"
+  },
+  {
+    "id": "essence:wither_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nhánh đặc biệt Essence (Wither)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Đặc biệt: 20 ARM / 20 Tough / SA 20"
+  },
+  {
+    "id": "minecraft:golden_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ Sắt + 8 Vàng (giữ Enchant)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Tanker: 10 ARM / 4 Tough / W 22 / SA 10"
+  },
+  {
+    "id": "kubejs:emerald_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ Vàng + 1 Lục bảo + 4 KC + 3 Vàng",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Tanker: 15 ARM / 10 Tough / W 50 / SA 15"
+  },
+  {
+    "id": "minecraft:diamond_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ Lục bảo + 8 Kim cương",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Tanker: 15 ARM / 15 Tough / W 56 / SA 20"
+  },
+  {
+    "id": "minecraft:netherite_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ KC + 3 Netherite + 5 Táo vàng",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Tanker: 25 ARM / 20 Tough / W 60 / SA 20"
+  },
+  {
+    "id": "efn:ruinfighter_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ Netherite + 1 Nether Star",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "40 ARM / 30 Tough · Speed I + Regen II"
+  },
+  {
+    "id": "efn:duskfire_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ Netherite + 1 Tim Warden",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "40 ARM / 30 Tough · Fire Res + Regen II"
+  },
+  {
+    "id": "wom:golden_kit",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ Sắt + 1 Táo vàng + 7 Sắt",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "WoM: 10 ARM / 0 Tough / +10 HP / W 10"
+  },
+  {
+    "id": "wom:emerald_chakra",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ WoM Vàng + 1 Lục bảo + 1 Táo vàng + 3 KC + 3 Sắt",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "WoM: 10 ARM / 10 Tough / +15 HP / W 10"
+  },
+  {
+    "id": "wom:diamond_armbracelet",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ WoM Lục bảo + 8 Kim cương",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "WoM: 15 ARM / 10 Tough / +20 HP / W 10"
+  },
+  {
+    "id": "wom:netherite_chains",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ WoM KC + 3 Netherite + 5 Táo vàng",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "WoM: 20 ARM / 10 Tough / +40 HP / W 10"
+  },
+  {
+    "id": "kubejs:phantom_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Nâng từ WoM Netherite + Nether Star hoặc Tim Warden",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "20 ARM / 20 Tough / +50 HP · W 0 · Vô hình"
+  },
+  {
+    "id": "fantasy_armor:chess_board_knight_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:crucible_knight_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:dark_cover_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:dark_lord_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:dawncrest_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:dead_gladiator_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:dragonslayer_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:eclipse_soldier_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:evening_ghost_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:flesh_of_the_feaster_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:fog_guard_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:forgotten_trace_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:gilded_hunt_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:golden_execution_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:golden_horns_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:grave_sentinel_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:hero_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:lady_maria_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:malenia_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:old_knight_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:ornstein_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:redeemer_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:ronin_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:silver_knight_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:spark_of_dawn_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:sunset_wings_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:thief_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:twinned_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:wandering_wizard_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  },
+  {
+    "id": "fantasy_armor:wind_worshipper_chestplate",
+    "tab": "ARMOR",
+    "stage": "",
+    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "an": 0,
+    "imp": 0,
+    "ms": 0,
+    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+  }
+]

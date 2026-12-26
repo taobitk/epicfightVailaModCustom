@@ -23,7 +23,8 @@ public abstract class LivingEntityMixin {
     @Inject(method = "m_6515_", at = @At("HEAD"), cancellable = true) // getDamageAfterMagicAbsorb
     private void onGetDamageAfterMagicAbsorb(DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!(entity instanceof ServerPlayer player)) return;
+        if (!(entity instanceof ServerPlayer player))
+            return;
 
         // Nếu nguồn sát thương bỏ qua các hiệu ứng giảm thiểu
         if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_EFFECTS)) {
@@ -33,7 +34,8 @@ public abstract class LivingEntityMixin {
         float currentDamage = damage;
 
         // 1. Áp dụng hiệu ứng kháng cự (Resistance) - giữ nguyên gốc của game
-        if (player.hasEffect(MobEffects.DAMAGE_RESISTANCE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_RESISTANCE)) {
+        if (player.hasEffect(MobEffects.DAMAGE_RESISTANCE)
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_RESISTANCE)) {
             int amp = player.getEffect(MobEffects.DAMAGE_RESISTANCE).getAmplifier() + 1;
             int factor = 25 - (amp * 5);
             float f = currentDamage * (float) factor;
@@ -56,7 +58,8 @@ public abstract class LivingEntityMixin {
         int otherEPF = 0;
 
         for (ItemStack stack : player.getArmorSlots()) {
-            if (stack.isEmpty()) continue;
+            if (stack.isEmpty())
+                continue;
 
             // Cấp độ Protection (ALL_DAMAGE_PROTECTION)
             int protLevel = stack.getEnchantmentLevel(Enchantments.ALL_DAMAGE_PROTECTION);
@@ -68,7 +71,8 @@ public abstract class LivingEntityMixin {
                 }
             }
 
-            // Tính EPF của các enchant đặc biệt khác (Fire, Blast, Projectile, Feather Falling...)
+            // Tính EPF của các enchant đặc biệt khác (Fire, Blast, Projectile, Feather
+            // Falling...)
             ListTag enchants = stack.getEnchantmentTags();
             for (int i = 0; i < enchants.size(); i++) {
                 CompoundTag tag = enchants.getCompound(i);

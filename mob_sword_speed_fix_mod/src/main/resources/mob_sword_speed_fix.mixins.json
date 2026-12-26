@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.mobswordspeed.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mob_sword_speed_fix.refmap.json",
+  "mixins": [
+    "MobSwordFinisherSpeedMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

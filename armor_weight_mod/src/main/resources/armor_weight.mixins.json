@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.armorweight.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "armor_weight.refmap.json",
+  "mixins": [
+    "PlayerPatchWeightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

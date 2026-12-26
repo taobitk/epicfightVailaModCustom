@@ -76,24 +76,21 @@ public class EnchantmentRestrictionHandler {
         int effectiveHealBoost = rawHealBoost;
         int effectiveMaxArmor = rawMaxArmor;
 
-        // CHỈ RÀNG BUỘC KHỐNG CHẾ TỔNG CAP <= 4 DÀNH RIÊNG CHO LÃNH CHÚA VÀ VỆ BINH BẤT HOẠI
-        boolean isRestrictedClass = "tier2_high_lord".equalsIgnoreCase(currentClass) || 
-                                    "tier2_indestructible".equalsIgnoreCase(currentClass) ||
-                                    "lord".equalsIgnoreCase(currentClass);
-
-        if (isRestrictedClass) {
+        // ĐỘC QUYỀN VÀ NÂNG LIMIT LÊN 999 CHO VỆ BINH BẤT HOẠI (tier2_indestructible)
+        if ("tier2_indestructible".equalsIgnoreCase(currentClass)) {
             int totalSum = rawHealBoost + rawMaxArmor;
-            if (totalSum > 4) {
-                // Tỉ lệ thu nhỏ tương ứng để tổng không vượt quá 4
-                double ratio = 4.0 / totalSum;
+            if (totalSum > 999) {
+                double ratio = 999.0 / totalSum;
                 effectiveHealBoost = (int) Math.floor(rawHealBoost * ratio);
                 effectiveMaxArmor = (int) Math.floor(rawMaxArmor * ratio);
-                
-                // Đảm bảo tổng tối đa là 4
-                if (effectiveHealBoost + effectiveMaxArmor > 4) {
-                    effectiveMaxArmor = 4 - effectiveHealBoost;
+                if (effectiveHealBoost + effectiveMaxArmor > 999) {
+                    effectiveMaxArmor = 999 - effectiveHealBoost;
                 }
             }
+        } else {
+            // Tất cả các Class khác đều KHÔNG có hiệu ứng từ 2 phù phép độc quyền này
+            effectiveHealBoost = 0;
+            effectiveMaxArmor = 0;
         }
 
         // Cập nhật Attribute Health (+1 HP mỗi cấp)

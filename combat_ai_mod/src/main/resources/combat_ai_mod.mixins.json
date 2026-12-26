@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.newgame.combatai.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "combat_ai_mod.refmap.json",
+  "mixins": [
+    "SquadAttackSpeedMixin",
+    "AnimatedAttackGoalMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

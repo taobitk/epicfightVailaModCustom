@@ -7,3 +7,7 @@ out/
 .classpath
 .project
 .settings/
+run/
+logs/
+*.log
+testscrip/server_workspace/

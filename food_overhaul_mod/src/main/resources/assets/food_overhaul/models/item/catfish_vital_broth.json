@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "food_overhaul:item/catfish_vital_broth"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.efxplayerrevert.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "efx_player_revert.refmap.json",
+  "mixins": [
+    "PlayerAnimatorRevertMixin",
+    "ItemCapabilityProviderRevertMixin",
+    "CapabilityItemRevertMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

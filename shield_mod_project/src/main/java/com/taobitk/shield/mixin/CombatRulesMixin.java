@@ -14,7 +14,7 @@ public abstract class CombatRulesMixin {
      * Sửa tỷ lệ giảm sát thương của Phụ Ma Protection (Bảo Vệ) từ 4%/cấp (Vanilla: epf / 25.0f) 
      * xuống 2%/cấp (Mới: epf / 50.0f).
      */
-    @Inject(method = "getDamageAfterMagicAbsorb", at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"getDamageAfterMagicAbsorb", "m_19269_"}, at = @At("HEAD"), cancellable = true, remap = false)
     private static void onGetDamageAfterMagicAbsorb(float damage, float epf, CallbackInfoReturnable<Float> cir) {
         float f = Mth.clamp(epf, 0.0f, 20.0f);
         float reducedDamage = damage * (1.0f - (f / 50.0f));

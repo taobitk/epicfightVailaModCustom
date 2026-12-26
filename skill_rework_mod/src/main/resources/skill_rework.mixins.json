@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.skillrework.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "skill_rework.refmap.json",
+  "mixins": [
+    "AdrenalineSkillMixin",
+    "LunaticVivacitySkillMixin",
+    "ParryingSkillCatharsisMixin",
+    "PainAnticipationSkillMixin",
+    "AvatarOfMightSkillMixin",
+    "VoodooMagicSkillMixin",
+    "LatentRetributionSkillMixin",
+    "CriticalKnowledgeSkillMixin",
+    "LethalFocusSkillMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

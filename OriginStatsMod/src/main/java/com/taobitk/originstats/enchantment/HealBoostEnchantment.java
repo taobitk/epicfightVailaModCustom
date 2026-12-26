@@ -6,8 +6,8 @@ import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
 public class HealBoostEnchantment extends Enchantment {
     public HealBoostEnchantment() {
-        super(Rarity.RARE, EnchantmentCategory.ARMOR, new EquipmentSlot[]{
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+        super(Rarity.RARE, EnchantmentCategory.ARMOR, new EquipmentSlot[] {
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
         });
     }
 

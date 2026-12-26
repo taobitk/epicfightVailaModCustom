@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "recipe_codex:item/recipe_codex"
+  }
+}

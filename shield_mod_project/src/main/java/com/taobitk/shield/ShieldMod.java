@@ -7,10 +7,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -32,8 +35,62 @@ public class ShieldMod {
     @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.FORGE)
     public static class Events {
 
-        // ─── 1. HỦY ĐÒN ĐÁNH TỪ GIAI ĐOẠN VA CHẠM ĐẦU TIÊN (LivingAttackEvent) ───
-        @SubscribeEvent(priority = EventPriority.HIGHEST)
+        /**
+         * Only true kill/void/starvation bypass the virtual shield.
+         * Magic, Wither, Sonic Boom, Dragon Breath, Thorns, and modded boss skills
+         * (many of which carry BYPASSES_EFFECTS) MUST be absorbed by the shield first.
+         */
+        private static boolean shouldBypassShield(DamageSource source) {
+            return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                    || source.is(DamageTypes.STARVE);
+        }
+
+        private static ShieldLogic.ShieldResult absorbWithShield(ServerPlayer player, DamageSource source, float amount) {
+            CompoundTag pData = player.getPersistentData();
+            double shieldCurrent = pData.getDouble("shieldCurrent");
+            double shieldMax = pData.getDouble("shieldMax");
+            int shieldIframe = pData.getInt("shieldIframe");
+            float shieldLastDamage = pData.getFloat("shieldLastDamage");
+
+            ShieldLogic.ShieldResult result = ShieldLogic.processDamage(
+                    shieldCurrent, shieldIframe, shieldLastDamage, amount);
+
+            pData.putDouble("shieldCurrent", result.newShield);
+            pData.putInt("shieldIframe", result.newIframe);
+            pData.putFloat("shieldLastDamage", result.newLastDamage);
+            ShieldNetwork.syncToPlayer(player, result.newShield, shieldMax);
+
+            ServerLevel world = player.serverLevel();
+            String attackerName = source.getEntity() != null ? source.getEntity().getName().getString()
+                    : source.getMsgId();
+
+            if (result.shieldBroken) {
+                world.sendParticles(ParticleTypes.CRIT,
+                        player.getX(), player.getY() + 1.0, player.getZ(),
+                        25, 0.5, 0.5, 0.5, 0.1);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
+                LOGGER.info("[Shield] SHIELD BROKEN! Leftover Damage: {}", result.leftoverDamage);
+            } else if (!result.ignoredByIframe && result.canceled) {
+                LOGGER.info("[Shield] Blocked impact: {} -> {} | Damage: {} (Eff: {}) | Shield Left: {}/{}",
+                        attackerName, player.getScoreboardName(), amount, result.effectiveDamage, result.newShield, shieldMax);
+                world.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        player.getX(), player.getY() + 1.0, player.getZ(),
+                        20, 0.4, 0.6, 0.4, 0.1);
+                world.sendParticles(ParticleTypes.ENCHANTED_HIT,
+                        player.getX(), player.getY() + 1.0, player.getZ(),
+                        12, 0.3, 0.5, 0.3, 0.1);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 1.2f);
+            }
+            return result;
+        }
+
+        // ─── LAYER 1: LivingAttackEvent (LOWEST) ─────────────────────────────────
+        // Running at LOWEST (receiveCanceled=false) lets Epic Fight Guard/Parry/Dodge
+        // cancel successful defenses first (0 shield lost). Any failed guard, flank,
+        // unblockable hit, or un-dodged attack reaches LOWEST and is absorbed by shield.
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onLivingAttack(LivingAttackEvent event) {
             if (!(event.getEntity() instanceof ServerPlayer player))
                 return;
@@ -41,89 +98,100 @@ public class ShieldMod {
                 return;
 
             DamageSource source = event.getSource();
-            if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_EFFECTS) ||
-                    source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (shouldBypassShield(source))
                 return;
-            }
-
-            // Nhường cho EpicFight nếu đang Parry/Guard
-            try {
-                if (ShieldModCompat.isGuarding(player))
-                    return;
-            } catch (Throwable t) {
-                if (player.isBlocking())
-                    return;
-            }
 
             CompoundTag pData = player.getPersistentData();
             double shieldCurrent = pData.getDouble("shieldCurrent");
-            double shieldMax = pData.getDouble("shieldMax");
             float amount = event.getAmount();
 
-            if (shieldCurrent > 0.0 && amount > 0.0f) {
-                ServerLevel world = player.serverLevel();
-                String attackerName = source.getEntity() != null ? source.getEntity().getName().getString()
-                        : "Unknown Source";
+            if (shieldCurrent <= 0.0 || amount <= 0.0f)
+                return;
 
-                if (shieldCurrent >= amount) {
-                    // Giáp ảo gánh toàn bộ đòn đánh
-                    shieldCurrent -= amount;
-                    pData.putDouble("shieldCurrent", shieldCurrent);
-
-                    // Đồng bộ 0ms về Client
-                    ShieldNetwork.syncToPlayer(player, shieldCurrent, shieldMax);
-
-                    LOGGER.info("[Shield] Blocked impact: {} -> {} | Damage: {} | Shield Left: {}/{}",
-                            attackerName, player.getScoreboardName(), amount, shieldCurrent, shieldMax);
-
-                    // Hiệu ứng hạt tia lửa điện + hạt ngọc + âm thanh đỡ đòn
-                    world.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                            player.getX(), player.getY() + 1.0, player.getZ(),
-                            20, 0.4, 0.6, 0.4, 0.1);
-                    world.sendParticles(ParticleTypes.ENCHANTED_HIT,
-                            player.getX(), player.getY() + 1.0, player.getZ(),
-                            12, 0.3, 0.5, 0.3, 0.1);
-                    world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                            SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 1.2f);
-
-                    // HỦY ĐÒN ĐÁNH TỪ BƯỚC VA CHẠM ĐẦU TIÊN (HỦY THUẦN TÚY 100%)
-                    event.setCanceled(true);
-                } else {
-                    // Giáp ảo vỡ, trừ sạch shieldCurrent và lưu phần sát thương dư thừa
-                    float leftover = amount - (float) shieldCurrent;
-                    pData.putDouble("shieldCurrent", 0.0);
-                    pData.putFloat("shieldLeftover", leftover);
-
-                    ShieldNetwork.syncToPlayer(player, 0.0, shieldMax);
-
-                    world.sendParticles(ParticleTypes.CRIT,
-                            player.getX(), player.getY() + 1.0, player.getZ(),
-                            25, 0.5, 0.5, 0.5, 0.1);
-                    world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                            SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
-
-                    LOGGER.info("[Shield] SHIELD BROKEN! Leftover Damage: {}", leftover);
-                }
+            ShieldLogic.ShieldResult result = absorbWithShield(player, source, amount);
+            if (result.shieldBroken) {
+                pData.putFloat("shieldLeftover", result.leftoverDamage);
+                pData.putInt("shieldLeftoverTick", player.tickCount);
+            } else if (result.ignoredByIframe || result.canceled) {
+                event.setCanceled(true);
             }
         }
 
-        // ─── 2. Chuyển giao Sát thương Dư thừa khi Vỡ Giáp (LivingHurtEvent) ─────
-        @SubscribeEvent(priority = EventPriority.HIGHEST)
+        // ─── LAYER 2: LivingHurtEvent (LOWEST) ───────────────────────────────────
+        // Forwards genuine same-tick shield-break overflow, and catches any mod that
+        // skipped LivingAttackEvent (e.g. direct hurt/event dispatch).
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onLivingHurt(LivingHurtEvent event) {
             if (!(event.getEntity() instanceof ServerPlayer player))
+                return;
+            if (player.level().isClientSide() || player.isDeadOrDying())
                 return;
 
             CompoundTag pData = player.getPersistentData();
             if (pData.contains("shieldLeftover")) {
                 float leftover = pData.getFloat("shieldLeftover");
+                int leftoverTick = pData.getInt("shieldLeftoverTick");
                 pData.remove("shieldLeftover");
+                pData.remove("shieldLeftoverTick");
+                if (leftoverTick == player.tickCount) {
+                    event.setAmount(leftover);
+                    pData.putInt("shieldBreakTick", player.tickCount);
+                    return;
+                }
+            }
 
-                // Đặt phần sát thương dư thừa đi tiếp vào HP
-                event.setAmount(leftover);
+            DamageSource source = event.getSource();
+            if (shouldBypassShield(source))
+                return;
+
+            double shieldCurrent = pData.getDouble("shieldCurrent");
+            float amount = event.getAmount();
+            if (shieldCurrent <= 0.0 || amount <= 0.0f)
+                return;
+
+            ShieldLogic.ShieldResult result = absorbWithShield(player, source, amount);
+            if (result.shieldBroken) {
+                event.setAmount(result.leftoverDamage);
+                pData.putInt("shieldBreakTick", player.tickCount);
+            } else if (result.ignoredByIframe || result.canceled) {
+                event.setCanceled(true);
             }
         }
 
-        // ─── 3. Hồi Giáp Ảo (10 FPS Smooth Regen) ──────────────────────────────
+        // ─── LAYER 3: LivingDamageEvent (LOWEST) ─────────────────────────────────
+        // Final safety net right before setHealth(): catches mods calling actuallyHurt()
+        // or firing LivingDamageEvent directly while shieldCurrent > 0.
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void onLivingDamage(LivingDamageEvent event) {
+            if (!(event.getEntity() instanceof ServerPlayer player))
+                return;
+            if (player.level().isClientSide() || player.isDeadOrDying())
+                return;
+
+            CompoundTag pData = player.getPersistentData();
+            if (pData.contains("shieldBreakTick") && pData.getInt("shieldBreakTick") == player.tickCount) {
+                pData.putInt("shieldBreakTick", -1);
+                return;
+            }
+
+            DamageSource source = event.getSource();
+            if (shouldBypassShield(source))
+                return;
+
+            double shieldCurrent = pData.getDouble("shieldCurrent");
+            float amount = event.getAmount();
+            if (shieldCurrent <= 0.0 || amount <= 0.0f)
+                return;
+
+            ShieldLogic.ShieldResult result = absorbWithShield(player, source, amount);
+            if (result.shieldBroken) {
+                event.setAmount(result.leftoverDamage);
+            } else if (result.ignoredByIframe || result.canceled) {
+                event.setCanceled(true);
+            }
+        }
+
+        // ─── 4. Quản lý I-Frames, Dọn Leftover Cũ & Hồi Giáp Ảo (PlayerTickEvent) ─
         @SubscribeEvent
         public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
             if (event.phase != TickEvent.Phase.END)
@@ -131,10 +199,27 @@ public class ShieldMod {
             if (!(event.player instanceof ServerPlayer player))
                 return;
 
+            CompoundTag pData = player.getPersistentData();
+
+            // Clear stale shieldLeftover if a shield-breaking attack was cancelled before LivingHurtEvent
+            if (pData.contains("shieldLeftover") && pData.getInt("shieldLeftoverTick") < player.tickCount - 1) {
+                pData.remove("shieldLeftover");
+                pData.remove("shieldLeftoverTick");
+            }
+
+            // 1. Đếm lùi shieldIframe mỗi tick
+            int iframe = pData.getInt("shieldIframe");
+            if (iframe > 0) {
+                iframe--;
+                pData.putInt("shieldIframe", iframe);
+                if (iframe == 0) {
+                    pData.putFloat("shieldLastDamage", 0.0f);
+                }
+            }
+
+            // 2. Hồi Giáp Ảo mượt mà 10 FPS (mỗi 2 tick)
             if (player.tickCount % 2 != 0)
                 return;
-
-            CompoundTag pData = player.getPersistentData();
 
             double armor = player.getAttributeValue(Attributes.ARMOR);
             double toughness = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
@@ -150,10 +235,10 @@ public class ShieldMod {
 
             double currentShield = pData.getDouble("shieldCurrent");
 
-            // Hồi Giáp Ảo mượt mà 10 FPS (5% HP / giây)
-            if (currentShield < maxShield) {
+            // Chỉ hồi Giáp Ảo khi không trong thời gian chịu đòn (iframe == 0)
+            if (iframe == 0 && currentShield < maxShield) {
                 float maxHP = player.getMaxHealth();
-                double regenPerStep = (maxHP * 0.05) / 10.0;
+                double regenPerStep = ShieldLogic.calculateRegenPerStep(maxHP, armor, toughness);
                 currentShield = Math.min(maxShield, currentShield + regenPerStep);
             }
 

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "food_overhaul:item/seafood_herb_platter"
+  }
+}

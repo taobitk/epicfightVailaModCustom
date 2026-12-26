@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.dopaminerework.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "dopamine_rework.refmap.json",
+  "mixins": [
+    "DopamineSkillMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

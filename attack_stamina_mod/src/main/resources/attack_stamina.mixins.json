@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.taobitk.attackstamina.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "attack_stamina.refmap.json",
+  "mixins": [
+    "BasicAttackMixin",
+    "PlayerPatchExhaustionMixin",
+    "ParryingSkillMixin",
+    "GuardSkillMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "skill.parry_true_damage.true_riposte": "True Riposte",
+  "skill.parry_true_damage.true_riposte.tooltip": "Perfect Parries grant 1 stack (max 5). Stacks expire after 30 sec out of combat.\nYour next attack consumes all stacks to deal True Damage (ignores 100% armor):\n 1: 1.0x | 2: 1.5x | 3: 2.0x | 4: 2.25x | 5: 2.5x"
+}
