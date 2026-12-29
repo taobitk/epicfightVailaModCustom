@@ -6,7 +6,8 @@
   "refmap": "combat_ai_mod.refmap.json",
   "mixins": [
     "SquadAttackSpeedMixin",
-    "AnimatedAttackGoalMixin"
+    "AnimatedAttackGoalMixin",
+    "ProtectionNerfMixin"
   ],
   "injectors": {
     "defaultRequire": 1

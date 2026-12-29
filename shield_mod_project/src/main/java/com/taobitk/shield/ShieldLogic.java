@@ -78,11 +78,26 @@ public class ShieldLogic {
     }
 
     /**
+     * Hệ số hồi giáp ảo mặc định (0.5 = nerf 50% cho người chơi thường ngoài nhánh Khiên).
+     */
+    public static final double DEFAULT_REGEN_MULTIPLIER = 0.5;
+    public static final String ORIGIN_SHIELD_TAG = "origin_shield";
+    public static final double SHIELD_ORIGIN_REGEN_MULTIPLIER = 2.0;
+
+    /**
      * Tính tốc độ hồi phục khiên mỗi giây:
-     * Tốc độ hồi = (Máu * 15%) + (Điểm Giáp * 5%) + (Độ Cứng Giáp * 5%)
+     * Tốc độ hồi = ((Máu * 15%) + (Điểm Giáp * 5%) + (Độ Cứng Giáp * 5%)) * DEFAULT_REGEN_MULTIPLIER
      */
     public static double calculateRegenPerSecond(double maxHp, double armor, double toughness) {
-        return (maxHp * 0.15) + (armor * 0.05) + (toughness * 0.05);
+        return ((maxHp * 0.15) + (armor * 0.05) + (toughness * 0.05)) * DEFAULT_REGEN_MULTIPLIER;
+    }
+
+    /**
+     * Tính tốc độ hồi phục khiên mỗi giây theo nhánh Origin.
+     */
+    public static double calculateRegenPerSecond(double maxHp, double armor, double toughness, boolean hasShieldOrigin) {
+        double bonus = hasShieldOrigin ? SHIELD_ORIGIN_REGEN_MULTIPLIER : 1.0;
+        return calculateRegenPerSecond(maxHp, armor, toughness) * bonus;
     }
 
     /**

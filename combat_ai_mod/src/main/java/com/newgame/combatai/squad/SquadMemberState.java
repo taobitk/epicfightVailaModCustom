@@ -21,9 +21,12 @@ public class SquadMemberState {
     public int drinkPotions = 2;    // Fast self-heal: 24t (1.2s), +8.0 HP
     public int foods = 3;           // Slow self-heal: 40t (2.0s), +6.0 HP
 
-    // Active heal channel & tactical retreat state
+    // Active Heal-over-Time (HoT) state — instant consumption, fixed default digestion window
+    public static final int DEFAULT_HOT_DURATION_TICKS = 100; // 5.0s
     public ChannelType channelType = ChannelType.NONE;
     public int channelTicksLeft = 0;
+    public int hotTicksLeft = 0;
+    public float hotHealPerTick = 0.0f;
     public float pendingHealAmount = 0.0f;
     public String pendingFoodItemId = null;
     public boolean retreating = false;
@@ -39,16 +42,21 @@ public class SquadMemberState {
     public int splashCd = 0;
     public int emergencyRecallCd = 0;
     public int regenCounter = 0;
+    public long lastCombatTick = -9999L;
     public int comboStep = 0;
     public int parryAnimStep = 0;
     public boolean riposteBonus = false;
+    public boolean hitDealtThisSwing = false;
     public int stunTicksConsecutive = 0;
 
     // Targeting & anti-stuck
     public UUID claimedTargetId = null;
+    public UUID lastNoReachTargetId = null;
     public Vec3 lastCheckPos = null;
     public Vec3 lastNavTargetPos = null;
     public int stuckTicks = 0;
+    public int noReachTicks = 0;
+    public boolean pathingConfigured = false;
     public int goalStripTimer = 0;
     public final Map<UUID, Long> unreachableUntil = new HashMap<>();
 
@@ -79,6 +87,7 @@ public class SquadMemberState {
     public int retreatTriggers = 0;
     public int foodBuffsApplied = 0;
     public int unstuckBlinks = 0;
+    public int pathSkips = 0;
     public int stuckTotalTicks = 0;
     public int hitsTaken = 0;
     public double dmgTaken = 0.0;
@@ -110,11 +119,11 @@ public class SquadMemberState {
         return String.format(Locale.ROOT,
                 "{\"parries\":%d,\"steps\":%d,\"sweeps\":%d,\"ww\":%d,"
                         + "\"splash\":%d,\"drink\":%d,\"food\":%d,\"heal_int\":%d,"
-                        + "\"peels\":%d,\"retreats\":%d,\"food_buffs\":%d,\"unstuck\":%d,\"stuck_t\":%d,"
+                        + "\"peels\":%d,\"retreats\":%d,\"food_buffs\":%d,\"unstuck\":%d,\"path_skips\":%d,\"stuck_t\":%d,"
                         + "\"hits\":%d,\"dmg_in\":%.1f,\"dmg_out\":%.1f}",
                 parries, steps, sweeps, whirlwinds,
                 splashThrows, drinkHeals, foodHeals, healInterrupts,
-                peels, retreatTriggers, foodBuffsApplied, unstuckBlinks, stuckTotalTicks,
+                peels, retreatTriggers, foodBuffsApplied, unstuckBlinks, pathSkips, stuckTotalTicks,
                 hitsTaken, dmgTaken, dmgDealt);
     }
 }

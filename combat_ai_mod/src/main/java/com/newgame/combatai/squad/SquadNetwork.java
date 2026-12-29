@@ -1,6 +1,7 @@
 package com.newgame.combatai.squad;
 
 import com.newgame.combatai.CombatAiMod;
+import com.newgame.combatai.roster.OriginClassHelper;
 import com.newgame.combatai.roster.SoldierContainerMenu;
 import com.newgame.combatai.roster.SoldierRecord;
 import com.newgame.combatai.roster.SquadConfigLoader;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
  * and client entityId sync (keeps 1.8x attack speed regardless of custom soldier name).
  */
 public class SquadNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CombatAiMod.MOD_ID, "squad_gui"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals
@@ -49,6 +50,45 @@ public class SquadNetwork {
                 C2SRosterAction::encode, C2SRosterAction::decode, C2SRosterAction::handle);
         CHANNEL.registerMessage(id++, S2CSyncAllyIds.class,
                 S2CSyncAllyIds::encode, S2CSyncAllyIds::decode, S2CSyncAllyIds::handle);
+        CHANNEL.registerMessage(id++, S2CSpawnAfterimage.class,
+                S2CSpawnAfterimage::encode, S2CSpawnAfterimage::decode, S2CSpawnAfterimage::handle);
+    }
+
+    public static void sendAfterimage(ServerLevel level, int entityId, double x, double y, double z) {
+        CHANNEL.send(
+                PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(x, y, z, 64.0, level.dimension())),
+                new S2CSpawnAfterimage(entityId, x, y, z)
+        );
+    }
+
+    public static class S2CSpawnAfterimage {
+        public final int entityId;
+        public final double x, y, z;
+
+        public S2CSpawnAfterimage(int entityId, double x, double y, double z) {
+            this.entityId = entityId;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        public static void encode(S2CSpawnAfterimage m, FriendlyByteBuf buf) {
+            buf.writeInt(m.entityId);
+            buf.writeDouble(m.x);
+            buf.writeDouble(m.y);
+            buf.writeDouble(m.z);
+        }
+
+        public static S2CSpawnAfterimage decode(FriendlyByteBuf buf) {
+            return new S2CSpawnAfterimage(buf.readInt(), buf.readDouble(), buf.readDouble(), buf.readDouble());
+        }
+
+        public static void handle(S2CSpawnAfterimage m, Supplier<NetworkEvent.Context> ctxSup) {
+            NetworkEvent.Context ctx = ctxSup.get();
+            ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> SquadClientHooks.spawnAfterimage(m.entityId, m.x, m.y, m.z)));
+            ctx.setPacketHandled(true);
+        }
     }
 
     public static void syncAllyEntityIds(ServerPlayer player) {
@@ -58,12 +98,23 @@ public class SquadNetwork {
                 player.getBoundingBox().inflate(128.0),
                 m -> m.isAlive() && m.getTags().contains(SquadCoordinator.TAG_ALLY));
         List<Integer> ids = new ArrayList<>(allies.size());
-        for (Mob m : allies) ids.add(m.getId());
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CSyncAllyIds(ids));
+        List<Integer> style02Ids = new ArrayList<>();
+        List<Integer> style03Ids = new ArrayList<>();
+        for (Mob m : allies) {
+            ids.add(m.getId());
+            if (m.getTags().contains(SquadRosterManager.TAG_STYLE_02)) {
+                style02Ids.add(m.getId());
+            }
+            if (m.getTags().contains(SquadRosterManager.TAG_STYLE_03)) {
+                style03Ids.add(m.getId());
+            }
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CSyncAllyIds(ids, style02Ids, style03Ids));
     }
 
     public static void sendOpenSnapshot(ServerPlayer player) {
         if (player == null) return;
+        SquadRosterManager.ensureStarterSoldiers(player);
         syncAllyEntityIds(player);
         List<SoldierRecord> roster = SquadRosterManager.loadRoster(player);
         SquadRosterManager.saveRoster(player, roster);
@@ -73,30 +124,40 @@ public class SquadNetwork {
 
         List<SoldierDTO> dtos = new ArrayList<>(roster.size());
         for (SoldierRecord r : roster) {
+            float dispHp = r.hp;
+            float dispMaxHp = (r.savedMaxHp > r.maxHp) ? r.savedMaxHp : r.maxHp;
+            if (r.state == SoldierRecord.SoldierState.ACTIVE && r.entityUuid != null) {
+                var e = player.serverLevel().getEntity(r.entityUuid);
+                if (e instanceof Mob m && m.isAlive()) {
+                    dispHp = m.getHealth();
+                    dispMaxHp = m.getMaxHealth();
+                }
+            }
             dtos.add(new SoldierDTO(
-                    r.id, r.name, r.role.name(), r.state.name(),
-                    r.hp, r.maxHp, r.reviveSecondsLeft(nowSec),
+                    r.id, r.name, r.role.name(), r.combatStyle.name(), r.targetScope.name(), r.state.name(),
+                    dispHp, dispMaxHp, r.reviveSecondsLeft(nowSec),
                     r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel,
                     r.totalCount(r.foods), r.totalCount(r.drinks), r.totalCount(r.splashes),
                     r.calcAttackDamage()
             ));
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new S2COpenRosterGui(maxSoldiers, cfg.bodyguardRange, cfg.frontlineRange, dtos));
+                new S2COpenRosterGui(maxSoldiers, OriginClassHelper.getOrigin(player).name(), cfg.bodyguardRange, cfg.frontlineRange, dtos));
     }
 
     public static class SoldierDTO {
         public final UUID id;
-        public final String name, role, state;
+        public final String name, role, combatStyle, targetScope, state;
         public final float hp, maxHp, damage;
         public final long reviveSecLeft;
         public final int armorTier, weaponTier, protLevel, sharpLevel;
         public final int foodCount, drinkCount, splashCount;
 
-        public SoldierDTO(UUID id, String name, String role, String state, float hp, float maxHp,
+        public SoldierDTO(UUID id, String name, String role, String combatStyle, String targetScope, String state, float hp, float maxHp,
                           long reviveSecLeft, int armorTier, int weaponTier, int protLevel, int sharpLevel,
                           int foodCount, int drinkCount, int splashCount, float damage) {
-            this.id = id; this.name = name; this.role = role; this.state = state;
+            this.id = id; this.name = name; this.role = role; this.combatStyle = combatStyle;
+            this.targetScope = targetScope; this.state = state;
             this.hp = hp; this.maxHp = maxHp; this.reviveSecLeft = reviveSecLeft;
             this.armorTier = armorTier; this.weaponTier = weaponTier;
             this.protLevel = protLevel; this.sharpLevel = sharpLevel;
@@ -119,15 +180,18 @@ public class SquadNetwork {
 
     public static class S2COpenRosterGui {
         public final int maxSoldiers;
+        public final String originClass;
         public final float bgRange, flRange;
         public final List<SoldierDTO> soldiers;
 
-        public S2COpenRosterGui(int maxSoldiers, float bgRange, float flRange, List<SoldierDTO> soldiers) {
-            this.maxSoldiers = maxSoldiers; this.bgRange = bgRange; this.flRange = flRange; this.soldiers = soldiers;
+        public S2COpenRosterGui(int maxSoldiers, String originClass, float bgRange, float flRange, List<SoldierDTO> soldiers) {
+            this.maxSoldiers = maxSoldiers; this.originClass = originClass != null ? originClass : "NONE";
+            this.bgRange = bgRange; this.flRange = flRange; this.soldiers = soldiers;
         }
 
         public static void encode(S2COpenRosterGui m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.maxSoldiers);
+            buf.writeUtf(m.originClass, 8);
             buf.writeFloat(m.bgRange);
             buf.writeFloat(m.flRange);
             buf.writeVarInt(m.soldiers.size());
@@ -135,6 +199,8 @@ public class SquadNetwork {
                 buf.writeUUID(d.id);
                 buf.writeUtf(d.name, 32);
                 buf.writeUtf(d.role, 16);
+                buf.writeUtf(d.combatStyle, 16);
+                buf.writeUtf(d.targetScope, 16);
                 buf.writeUtf(d.state, 16);
                 buf.writeFloat(d.hp);
                 buf.writeFloat(d.maxHp);
@@ -152,21 +218,22 @@ public class SquadNetwork {
 
         public static S2COpenRosterGui decode(FriendlyByteBuf buf) {
             int max = buf.readVarInt();
+            String oc = buf.readUtf(8);
             float bg = buf.readFloat(), fl = buf.readFloat();
             int n = buf.readVarInt();
             List<SoldierDTO> list = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                list.add(new SoldierDTO(buf.readUUID(), buf.readUtf(32), buf.readUtf(16), buf.readUtf(16),
+                list.add(new SoldierDTO(buf.readUUID(), buf.readUtf(32), buf.readUtf(16), buf.readUtf(16), buf.readUtf(16), buf.readUtf(16),
                         buf.readFloat(), buf.readFloat(), buf.readVarLong(),
                         buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                         buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat()));
             }
-            return new S2COpenRosterGui(max, bg, fl, list);
+            return new S2COpenRosterGui(max, oc, bg, fl, list);
         }
 
         public static void handle(S2COpenRosterGui msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    SquadClientHooks.openRosterScreen(msg.maxSoldiers, msg.bgRange, msg.flRange, msg.soldiers)));
+                    SquadClientHooks.openRosterScreen(msg.maxSoldiers, msg.originClass, msg.bgRange, msg.flRange, msg.soldiers)));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -213,17 +280,28 @@ public class SquadNetwork {
         }
         long nowSec = Instant.now().getEpochSecond();
         int entId = -1;
+        float dispHp = r.hp;
+        float dispMaxHp = r.maxHp;
         if (r.entityUuid != null) {
             var e = player.serverLevel().getEntity(r.entityUuid);
-            if (e != null && e.isAlive()) entId = e.getId();
+            if (e instanceof Mob m && m.isAlive()) {
+                entId = m.getId();
+                dispHp = m.getHealth();
+                dispMaxHp = m.getMaxHealth();
+            }
         }
         final int finalEntId = entId;
+        final float finalHp = dispHp;
+        final float finalMaxHp = dispMaxHp;
         final long reviveLeft = r.reviveSecondsLeft(nowSec);
         var chest = SoldierContainerMenu.buildContainerFromRecord(r);
+        var gear = SoldierContainerMenu.buildGearFromRecord(r);
+        final String originName = OriginClassHelper.getOrigin(player).name();
+        final boolean testSwap = OriginClassHelper.isTestSwapEnabled(player);
         NetworkHooks.openScreen(player, new SimpleMenuProvider(
-                (winId, inv, p) -> new SoldierContainerMenu(winId, inv, r.id, chest, false,
-                        r.name, r.role.name(), r.state.name(), r.hp, r.maxHp, r.calcAttackDamage(),
-                        reviveLeft, r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel, finalEntId),
+                (winId, inv, p) -> new SoldierContainerMenu(winId, inv, r.id, chest, gear, false,
+                        r.name, r.role.name(), r.combatStyle.name(), r.targetScope.name(), r.state.name(), finalHp, finalMaxHp, r.calcAttackDamage(),
+                        reviveLeft, r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel, r.bonusHpLevels, finalEntId, originName, testSwap),
                 Component.literal(r.name)
         ), buf -> SoldierContainerMenu.writeOpenData(buf, player, r));
     }
@@ -254,6 +332,10 @@ public class SquadNetwork {
                 switch (msg.action) {
                     case "OPEN_DETAIL" -> { openSoldierDetail(p, msg.soldierId); return; }
                     case "BACK_TO_ROSTER" -> { sendOpenSnapshot(p); return; }
+                    case "UNLOCK_SLOT" -> {
+                        String msgRes = SquadRosterManager.unlockSlot(p);
+                        p.displayClientMessage(Component.literal(msgRes), true);
+                    }
                     case "RECRUIT" -> {
                         p.displayClientMessage(Component.literal("§c[Squad] Hãy dùng Lệnh Bài Chiêu Mộ để thêm lính!"), true);
                     }
@@ -277,6 +359,38 @@ public class SquadNetwork {
                         SquadRosterManager.setRole(p, msg.soldierId, role);
                         reopenDetail = (p.containerMenu instanceof SoldierContainerMenu);
                     }
+                    case "SET_STYLE" -> {
+                        SoldierRecord.CombatStyle style = switch (msg.param) {
+                            case "STYLE_03" -> SoldierRecord.CombatStyle.STYLE_03;
+                            case "STYLE_02" -> SoldierRecord.CombatStyle.STYLE_02;
+                            default -> SoldierRecord.CombatStyle.STYLE_01;
+                        };
+                        SquadRosterManager.setCombatStyle(p, msg.soldierId, style);
+                        reopenDetail = (p.containerMenu instanceof SoldierContainerMenu);
+                    }
+                    case "SET_SCOPE" -> {
+                        SoldierRecord.TargetScope scope = switch (msg.param) {
+                            case "ALL" -> SoldierRecord.TargetScope.ALL;
+                            case "DEFENSIVE" -> SoldierRecord.TargetScope.DEFENSIVE;
+                            default -> SoldierRecord.TargetScope.HOSTILES_ONLY;
+                        };
+                        SquadRosterManager.setTargetScope(p, msg.soldierId, scope);
+                        reopenDetail = (p.containerMenu instanceof SoldierContainerMenu);
+                    }
+                    case "SET_SCOPE_ALL" -> {
+                        SoldierRecord.TargetScope scope = switch (msg.param) {
+                            case "ALL" -> SoldierRecord.TargetScope.ALL;
+                            case "DEFENSIVE" -> SoldierRecord.TargetScope.DEFENSIVE;
+                            default -> SoldierRecord.TargetScope.HOSTILES_ONLY;
+                        };
+                        int count = SquadRosterManager.setAllTargetScope(p, scope);
+                        String scopeLabel = switch (scope) {
+                            case ALL -> "§cTất cả";
+                            case DEFENSIVE -> "§bPhòng thủ";
+                            default -> "§aChỉ quái";
+                        };
+                        p.displayClientMessage(Component.literal("§a[Squad] Đã đổi mục tiêu toàn quân (" + count + "): " + scopeLabel), true);
+                    }
                     case "UPGRADE" -> {
                         boolean ok = SquadRosterManager.upgrade(p, msg.soldierId, msg.param);
                         p.displayClientMessage(Component.literal(ok ? "§a[Squad] Nâng cấp thành công!" : "§c[Squad] Chưa đủ nguyên liệu/XP hoặc đã tối đa!"), true);
@@ -299,20 +413,36 @@ public class SquadNetwork {
 
     public static class S2CSyncAllyIds {
         public final List<Integer> ids;
-        public S2CSyncAllyIds(List<Integer> ids) { this.ids = ids; }
+        public final List<Integer> style02Ids;
+        public final List<Integer> style03Ids;
+        public S2CSyncAllyIds(List<Integer> ids, List<Integer> style02Ids, List<Integer> style03Ids) {
+            this.ids = ids;
+            this.style02Ids = style02Ids;
+            this.style03Ids = style03Ids;
+        }
         public static void encode(S2CSyncAllyIds m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.ids.size());
             for (int id : m.ids) buf.writeVarInt(id);
+            buf.writeVarInt(m.style02Ids.size());
+            for (int id : m.style02Ids) buf.writeVarInt(id);
+            buf.writeVarInt(m.style03Ids.size());
+            for (int id : m.style03Ids) buf.writeVarInt(id);
         }
         public static S2CSyncAllyIds decode(FriendlyByteBuf buf) {
             int n = buf.readVarInt();
             List<Integer> list = new ArrayList<>(n);
             for (int i = 0; i < n; i++) list.add(buf.readVarInt());
-            return new S2CSyncAllyIds(list);
+            int m = buf.readVarInt();
+            List<Integer> s2 = new ArrayList<>(m);
+            for (int i = 0; i < m; i++) s2.add(buf.readVarInt());
+            int k = buf.readVarInt();
+            List<Integer> s3 = new ArrayList<>(k);
+            for (int i = 0; i < k; i++) s3.add(buf.readVarInt());
+            return new S2CSyncAllyIds(list, s2, s3);
         }
         public static void handle(S2CSyncAllyIds msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    SquadClientHooks.setSyncedAllyIds(msg.ids)));
+                    SquadClientHooks.setSyncedAllyIds(msg.ids, msg.style02Ids, msg.style03Ids)));
             ctx.get().setPacketHandled(true);
         }
     }

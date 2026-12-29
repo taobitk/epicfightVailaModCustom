@@ -6,6 +6,7 @@
   "refmap": "attack_stamina.refmap.json",
   "mixins": [
     "BasicAttackMixin",
+    "AttackAnimationStaminaMixin",
     "PlayerPatchExhaustionMixin",
     "ParryingSkillMixin",
     "GuardSkillMixin"

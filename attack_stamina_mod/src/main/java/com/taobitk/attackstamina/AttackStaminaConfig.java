@@ -2,6 +2,8 @@ package com.taobitk.attackstamina;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
+import java.util.List;
+
 public class AttackStaminaConfig {
     public static final ForgeConfigSpec SPEC;
 
@@ -17,6 +19,7 @@ public class AttackStaminaConfig {
     public static final ForgeConfigSpec.IntValue EXHAUSTED_DURATION_TICKS;
     public static final ForgeConfigSpec.DoubleValue COMBAT_REGEN_RATIO;
     public static final ForgeConfigSpec.DoubleValue PARRY_STAMINA_REWARD;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ZERO_STAMINA_WEAPONS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -69,6 +72,10 @@ public class AttackStaminaConfig {
         PARRY_STAMINA_REWARD = builder
                 .comment("Stamina immediately restored on any successful guard or parry. Also clears exhaustion.")
                 .defineInRange("parryStaminaReward", 1.25, 0.0, 50.0);
+
+        ZERO_STAMINA_WEAPONS = builder
+                .comment("Item IDs that cost 0 stamina on basic/dash/air attacks (e.g. [\"efn:yamato_dmc_in_sheath\"]).")
+                .defineListAllowEmpty("zeroStaminaWeapons", List.of(), o -> o instanceof String);
 
         builder.pop();
         SPEC = builder.build();

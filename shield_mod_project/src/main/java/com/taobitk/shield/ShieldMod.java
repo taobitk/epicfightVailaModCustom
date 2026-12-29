@@ -238,7 +238,8 @@ public class ShieldMod {
             // Chỉ hồi Giáp Ảo khi không trong thời gian chịu đòn (iframe == 0)
             if (iframe == 0 && currentShield < maxShield) {
                 float maxHP = player.getMaxHealth();
-                double regenPerStep = ShieldLogic.calculateRegenPerStep(maxHP, armor, toughness);
+                boolean hasShieldOrigin = player.getTags().contains(ShieldLogic.ORIGIN_SHIELD_TAG);
+                double regenPerStep = ShieldLogic.calculateRegenPerSecond(maxHP, armor, toughness, hasShieldOrigin) / 10.0;
                 currentShield = Math.min(maxShield, currentShield + regenPerStep);
             }
 

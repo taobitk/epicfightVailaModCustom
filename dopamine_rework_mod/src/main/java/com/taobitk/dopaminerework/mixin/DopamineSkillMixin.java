@@ -22,15 +22,15 @@ import yesman.epicfight.world.entity.eventlistener.DealDamageEvent;
 import java.util.List;
 
 /**
- * Changes wom:dopamine strictly from Dash Attack (autoAttackMotion.size() - 2)
- * to Jump/Air Attack (autoAttackMotion.size() - 1), keeping dmg * 2.0 stamina recovery
+ * Allows wom:dopamine to trigger on EITHER Dash Attack (autoAttackMotion.size() - 2)
+ * OR Jump/Air Attack (autoAttackMotion.size() - 1), keeping dmg * 2.0 stamina recovery
  * and 80-tick (4s) cooldown identical to original WoM behavior.
  */
 @Mixin(value = DopamineSkill.class, remap = false)
 public abstract class DopamineSkillMixin {
 
     @Inject(method = "lambda$onInitiate$0", at = @At("HEAD"), cancellable = true)
-    private static void dopamineRework$triggerOnJumpAttack(
+    private static void dopamineRework$triggerOnDashOrJumpAttack(
             SkillContainer container,
             DealDamageEvent.Hurt event,
             CallbackInfo ci
@@ -49,8 +49,10 @@ public abstract class DopamineSkillMixin {
         if (motions == null || motions.isEmpty()) return;
 
         AnimationManager.AnimationAccessor<?> usedAnim = event.getDamageSource().getAnimation();
+        if (usedAnim == null) return;
         Object jumpAttackAnim = motions.get(motions.size() - 1);
-        if (usedAnim == null || !usedAnim.equals(jumpAttackAnim)) return;
+        Object dashAttackAnim = motions.size() >= 2 ? motions.get(motions.size() - 2) : null;
+        if (!usedAnim.equals(jumpAttackAnim) && (dashAttackAnim == null || !usedAnim.equals(dashAttackAnim))) return;
 
         container.getDataManager().setDataSync(WOMSkillDataKeys.COOLDOWN.get(), 80);
 

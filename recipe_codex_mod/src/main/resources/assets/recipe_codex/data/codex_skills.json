@@ -668,7 +668,7 @@
     "name": "Dopamine",
     "tier": "T5",
     "category": "PASSIVE",
-    "desc": "Chuyển hoá sát thương gây ra từ đòn lao đánh (Dash Attack) thành thể lực. Hồi chiêu 4s sau khi kích hoạt.",
+    "desc": "Đánh trúng bằng đòn lao đánh (Dash Attack) hoặc đánh nhảy/trên không (Jump/Air Attack) hồi thể lực = sát thương × 2. Hồi chiêu 4s sau khi kích hoạt.",
     "source": "Rương hầm ngục Bậc 5 (Skill Book)"
   },
   {

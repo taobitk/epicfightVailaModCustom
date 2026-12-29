@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -21,22 +22,28 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Inner Soldier detail & filtered consumable chest screen (Image-2 inspired vanilla panel).
- * Shows live 3D soldier preview, locked gear slots, 4 upgrade buttons with color-coded
- * cost hover tooltips, 9 Bigger-Stacks consumable slots (Food/Drink/Splash), and player inventory.
+ * Spacious Soldier detail & filtered consumable chest screen (256x230).
+ * Uses clean item icons + rich hover tooltips instead of cramped text labels.
  */
 public class SoldierContainerScreen extends AbstractContainerScreen<SoldierContainerMenu> {
+    private static final ItemStack ICON_FOOD = new ItemStack(Items.COOKED_BEEF);
+    private static final ItemStack ICON_DRINK = new ItemStack(Items.POTION);
+    private static final ItemStack ICON_SPLASH = new ItemStack(Items.SPLASH_POTION);
+    private static final ItemStack ICON_ARMOR = new ItemStack(Items.IRON_CHESTPLATE);
+    private static final ItemStack ICON_WEAPON = new ItemStack(Items.IRON_SWORD);
+    private static final ItemStack ICON_ENCHANT = new ItemStack(Items.ENCHANTED_BOOK);
+
     private final Inventory playerInv;
     private EditBox renameBox;
-    private Button btnArmor, btnWeapon, btnProt, btnSharp;
+    private Button btnRole, btnStyle, btnScope, btnArmor, btnWeapon, btnProt, btnSharp, btnMaxHp;
 
     public SoldierContainerScreen(SoldierContainerMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.playerInv = inv;
-        this.imageWidth = 190;
-        this.imageHeight = 216;
-        this.inventoryLabelX = 14;
-        this.inventoryLabelY = 122;
+        this.imageWidth = 256;
+        this.imageHeight = 230;
+        this.inventoryLabelX = 47;
+        this.inventoryLabelY = 138;
     }
 
     private void sendAction(String action, String param) {
@@ -49,36 +56,85 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Top bar: Back, Rename EditBox + ✓, Role, Deploy/Recall
+        // Top bar (generous spacing across 256px)
         this.addRenderableWidget(Button.builder(Component.literal("←"), b ->
-                sendAction("BACK_TO_ROSTER", "")).bounds(x + 6, y + 6, 18, 16).build());
+                sendAction("BACK_TO_ROSTER", "")).bounds(x + 8, y + 8, 18, 18).build());
 
-        renameBox = new EditBox(this.font, x + 26, y + 6, 70, 16, Component.literal("Tên"));
+        renameBox = new EditBox(this.font, x + 30, y + 8, 100, 18, Component.literal("Tên"));
         renameBox.setMaxLength(24);
         renameBox.setValue(menu.name);
         this.addRenderableWidget(renameBox);
 
         this.addRenderableWidget(Button.builder(Component.literal("✓"), b ->
-                sendAction("RENAME", renameBox.getValue())).bounds(x + 98, y + 6, 16, 16).build());
+                sendAction("RENAME", renameBox.getValue())).bounds(x + 134, y + 8, 18, 18).build());
 
         boolean isFl = "FRONTLINE".equals(menu.role);
-        this.addRenderableWidget(Button.builder(Component.literal(isFl ? "§dTT" : "§bHV"), b ->
-                sendAction("SET_ROLE", isFl ? "BODYGUARD" : "FRONTLINE")).bounds(x + 116, y + 6, 26, 16).build());
+        btnRole = this.addRenderableWidget(Button.builder(Component.literal(isFl ? "§dTT" : "§bHV"), b ->
+                sendAction("SET_ROLE", isFl ? "BODYGUARD" : "FRONTLINE")).bounds(x + 156, y + 8, 40, 18).build());
 
         boolean active = "ACTIVE".equals(menu.state);
         String stLabel = "DEAD_CD".equals(menu.state) ? ("§c" + menu.reviveSecLeft + "s") : (active ? "§eTắt" : "§aGọi");
         this.addRenderableWidget(Button.builder(Component.literal(stLabel), b ->
-                sendAction(active ? "RECALL" : "DEPLOY", "")).bounds(x + 144, y + 6, 40, 16).build());
+                sendAction(active ? "RECALL" : "DEPLOY", "")).bounds(x + 200, y + 8, 48, 18).build());
 
-        // 4 compact upgrade buttons on the right of the hero box (rich hover tooltips!)
-        btnArmor = this.addRenderableWidget(Button.builder(Component.literal("Giáp ↑"), b ->
-                sendAction("UPGRADE", "armor")).bounds(x + 126, y + 26, 58, 14).build());
-        btnWeapon = this.addRenderableWidget(Button.builder(Component.literal("Kiếm ↑"), b ->
-                sendAction("UPGRADE", "weapon")).bounds(x + 126, y + 41, 58, 14).build());
-        btnProt = this.addRenderableWidget(Button.builder(Component.literal("Prot ↑"), b ->
-                sendAction("UPGRADE", "prot")).bounds(x + 126, y + 56, 58, 14).build());
-        btnSharp = this.addRenderableWidget(Button.builder(Component.literal("Sharp ↑"), b ->
-                sendAction("UPGRADE", "sharp")).bounds(x + 126, y + 71, 58, 14).build());
+        // Right column row 1: Style toggle (hidden unless /squad testswap on) + TargetScope toggle
+        boolean isStyle02 = menu.isStyle02();
+        boolean isStyle03 = menu.isStyle03();
+        if (menu.testSwapAllowed) {
+            String styleLabel = isStyle03 ? "§e03 ⇄" : (isStyle02 ? "§602 ⇄" : "§701 ⇄");
+            String nextStyle = isStyle03 ? "STYLE_01" : (isStyle02 ? "STYLE_03" : "STYLE_02");
+            btnStyle = this.addRenderableWidget(Button.builder(Component.literal(styleLabel), b ->
+                    sendAction("SET_STYLE", nextStyle)).bounds(x + 144, y + 34, 49, 18).build());
+            String scope = menu.targetScope != null ? menu.targetScope : "HOSTILES_ONLY";
+            String scopeLabel = switch (scope) {
+                case "ALL" -> "§cTất cả";
+                case "DEFENSIVE" -> "§bThủ";
+                default -> "§aQuái";
+            };
+            String nextScope = switch (scope) {
+                case "HOSTILES_ONLY" -> "DEFENSIVE";
+                case "DEFENSIVE" -> "ALL";
+                default -> "HOSTILES_ONLY";
+            };
+            btnScope = this.addRenderableWidget(Button.builder(Component.literal(scopeLabel), b ->
+                    sendAction("SET_SCOPE", nextScope)).bounds(x + 197, y + 34, 49, 18).build());
+        } else {
+            btnStyle = null;
+            String scope = menu.targetScope != null ? menu.targetScope : "HOSTILES_ONLY";
+            String scopeLabel = switch (scope) {
+                case "ALL" -> "§cMục tiêu: Tất cả";
+                case "DEFENSIVE" -> "§bMục tiêu: Thủ";
+                default -> "§aMục tiêu: Quái";
+            };
+            String nextScope = switch (scope) {
+                case "HOSTILES_ONLY" -> "DEFENSIVE";
+                case "DEFENSIVE" -> "ALL";
+                default -> "HOSTILES_ONLY";
+            };
+            btnScope = this.addRenderableWidget(Button.builder(Component.literal(scopeLabel), b ->
+                    sendAction("SET_SCOPE", nextScope)).bounds(x + 144, y + 34, 102, 18).build());
+        }
+
+        // Right column upgrades:
+        //   S1 / S2: 2x2 grid (Armor / Weapon / Prot / Sharp) + Max HP (+1/step)
+        //   S3:      free 5-slot gear + Max HP (+1/step)
+        OriginClassHelper.OriginClass effOc = resolveDisplayClass();
+        if (effOc != OriginClassHelper.OriginClass.S3) {
+            btnArmor = this.addRenderableWidget(Button.builder(Component.empty(), b ->
+                    sendAction("UPGRADE", "armor")).bounds(x + 144, y + 54, 49, 18).build());
+            btnWeapon = this.addRenderableWidget(Button.builder(Component.empty(), b ->
+                    sendAction("UPGRADE", "weapon")).bounds(x + 197, y + 54, 49, 18).build());
+            btnProt = this.addRenderableWidget(Button.builder(Component.empty(), b ->
+                    sendAction("UPGRADE", "prot")).bounds(x + 144, y + 74, 49, 18).build());
+            btnSharp = this.addRenderableWidget(Button.builder(Component.empty(), b ->
+                    sendAction("UPGRADE", "sharp")).bounds(x + 197, y + 74, 49, 18).build());
+            btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
+                    sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 94, 102, 15).build());
+        } else {
+            btnArmor = null; btnWeapon = null; btnProt = null; btnSharp = null;
+            btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 Max HP"), b ->
+                    sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 86, 102, 18).build());
+        }
     }
 
     @Override
@@ -86,70 +142,87 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Crisp vanilla light-gray raised panel (Image-2 aesthetic)
+        // Crisp spacious vanilla raised panel
         drawRaisedPanel(gg, x, y, imageWidth, imageHeight);
 
-        // Black 3D entity preview box
-        int boxX = x + 50, boxY = y + 26, boxW = 50, boxH = 58;
+        // Subtle divider between Hero/Gear column and Action column
+        gg.fill(x + 137, y + 32, x + 138, y + 106, 0xFF8B8B8B);
+        gg.fill(x + 138, y + 32, x + 139, y + 106, 0xFFFFFFFF);
+
+        // Subtle horizontal divider above consumables
+        gg.fill(x + 8, y + 111, x + imageWidth - 8, y + 112, 0xFF8B8B8B);
+        gg.fill(x + 8, y + 112, x + imageWidth - 8, y + 113, 0xFFFFFFFF);
+
+        // Bigger black 3D entity preview box
+        int boxX = x + 54, boxY = y + 34, boxW = 56, boxH = 62;
         gg.fill(boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1, 0xFF373737);
         gg.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xFF000000);
 
-        // Locked gear display slots (around 3D box)
-        drawRecessedSlot(gg, x + 8, y + 46);   // Weapon
-        drawRecessedSlot(gg, x + 29, y + 27);  // Helmet
-        drawRecessedSlot(gg, x + 29, y + 65);  // Chestplate
-        drawRecessedSlot(gg, x + 104, y + 27); // Leggings
-        drawRecessedSlot(gg, x + 104, y + 65); // Boots
+        // Gear slots around 3D preview
+        drawRecessedSlot(gg, x + 9, y + 57);   // Weapon
+        drawRecessedSlot(gg, x + 31, y + 37);  // Helmet
+        drawRecessedSlot(gg, x + 31, y + 77);  // Chestplate
+        drawRecessedSlot(gg, x + 113, y + 37); // Leggings
+        drawRecessedSlot(gg, x + 113, y + 77); // Boots
 
-        // Render actual upgraded enchanted gear icons inside locked slots
-        var armor = SquadRosterManager.findArmor(menu.armorTier);
-        var wpn = SquadRosterManager.findWeapon(menu.weaponTier);
-        if (wpn != null) renderGearIcon(gg, wpn.item, x + 9, y + 47, menu.sharpLevel, true);
-        if (armor != null) {
-            renderGearIcon(gg, armor.helmet, x + 30, y + 28, menu.protLevel, false);
-            renderGearIcon(gg, armor.chestplate, x + 30, y + 66, menu.protLevel, false);
-            renderGearIcon(gg, armor.leggings, x + 105, y + 28, menu.protLevel, false);
-            renderGearIcon(gg, armor.boots, x + 105, y + 66, menu.protLevel, false);
+        // Render read-only upgraded enchanted gear icons for STYLE_01 and STYLE_02 (STYLE_03 uses live GearSlots)
+        if (!menu.isStyle03()) {
+            var armor = SquadRosterManager.findArmor(menu.armorTier);
+            var wpn = SquadRosterManager.findWeapon(menu.weaponTier);
+            if (wpn != null) {
+                String wpnId = (menu.isStyle02() && wpn.itemStyle02 != null && !wpn.itemStyle02.isBlank())
+                        ? wpn.itemStyle02 : wpn.item;
+                renderGearIcon(gg, wpnId, x + 10, y + 58, menu.sharpLevel, true);
+            }
+            if (armor != null) {
+                renderGearIcon(gg, armor.helmet, x + 32, y + 38, menu.protLevel, false);
+                renderGearIcon(gg, armor.chestplate, x + 32, y + 78, menu.protLevel, false);
+                renderGearIcon(gg, armor.leggings, x + 114, y + 38, menu.protLevel, false);
+                renderGearIcon(gg, armor.boots, x + 114, y + 78, menu.protLevel, false);
+            }
         }
 
-        // Render live 3D soldier model following cursor
+        // Live 3D soldier preview following mouse
         if (this.minecraft != null && this.minecraft.level != null && menu.entityId >= 0) {
             Entity ent = this.minecraft.level.getEntity(menu.entityId);
             if (ent instanceof LivingEntity living) {
                 InventoryScreen.renderEntityInInventoryFollowsMouse(
-                        gg, boxX + boxW / 2, boxY + boxH - 5, 24,
+                        gg, boxX + boxW / 2, boxY + boxH - 6, 26,
                         (float) (boxX + boxW / 2) - mouseX,
-                        (float) (boxY + 20) - mouseY, living);
+                        (float) (boxY + 22) - mouseY, living);
             }
         } else {
-            gg.drawCenteredString(this.font, "§7Đã thu", boxX + boxW / 2, boxY + 25, 0xAAAAAA);
+            gg.drawCenteredString(this.font, "§7Đã thu", boxX + boxW / 2, boxY + 27, 0xAAAAAA);
         }
 
-        // Consumable chest slot backgrounds (3 groups: Food | Drink | Splash)
+        // Consumable icon headers + 3 slot groups evenly spaced across 256px
+        gg.renderItem(ICON_FOOD, x + 9, y + 118);
+        gg.renderItem(ICON_DRINK, x + 89, y + 118);
+        gg.renderItem(ICON_SPLASH, x + 169, y + 118);
         for (int i = 0; i < 3; i++) {
-            drawRecessedSlot(gg, x + 7 + i * 18, y + 103);
-            drawRecessedSlot(gg, x + 67 + i * 18, y + 103);
-            drawRecessedSlot(gg, x + 127 + i * 18, y + 103);
+            drawRecessedSlot(gg, x + 27 + i * 18, y + 117);
+            drawRecessedSlot(gg, x + 107 + i * 18, y + 117);
+            drawRecessedSlot(gg, x + 187 + i * 18, y + 117);
         }
 
-        // Player inventory (3x9) + hotbar (1x9)
+        // Player inventory (3x9) + hotbar (1x9) centered at x + 46
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                drawRecessedSlot(gg, x + 13 + c * 18, y + 131 + r * 18);
+                drawRecessedSlot(gg, x + 46 + c * 18, y + 147 + r * 18);
             }
         }
         for (int c = 0; c < 9; c++) {
-            drawRecessedSlot(gg, x + 13 + c * 18, y + 189);
+            drawRecessedSlot(gg, x + 46 + c * 18, y + 205);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics gg, int mouseX, int mouseY) {
-        // Group labels above the 3 consumable chest sections
-        gg.drawString(this.font, "§2Đồ Ăn", 8, 93, 0x333333, false);
-        gg.drawString(this.font, "§3Thuốc Uống", 68, 93, 0x333333, false);
-        gg.drawString(this.font, "§5Ném", 128, 93, 0x333333, false);
-        gg.drawString(this.font, String.format("HP %.0f/%.0f", menu.hp, menu.maxHp), 50, 86, 0x222222, false);
+        gg.drawCenteredString(this.font, String.format("§c♥ §f%.0f/%.0f", menu.hp, menu.maxHp), 82, 99, 0xFFFFFF);
+        if (menu.isStyle03()) {
+            gg.drawString(this.font, "§e⚡ 1.35x · Ender", 146, 58, 0x333333, false);
+            gg.drawString(this.font, "§85 ô đồ tự do", 146, 71, 0x333333, false);
+        }
         gg.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0x404040, false);
     }
 
@@ -157,19 +230,67 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(gg);
         super.render(gg, mouseX, mouseY, partialTick);
+
+        // Draw crisp icons + compact tier numbers on top of the 2x2 S1/S2 upgrade buttons
+        int x = this.leftPos;
+        int y = this.topPos;
+        if (resolveDisplayClass() != OriginClassHelper.OriginClass.S3) {
+            gg.renderItem(ICON_ARMOR, x + 146, y + 55);
+            gg.drawString(this.font, "§fT" + menu.armorTier, x + 165, y + 59, 0xFFFFFF, true);
+            gg.renderItem(ICON_WEAPON, x + 199, y + 55);
+            gg.drawString(this.font, "§fT" + menu.weaponTier, x + 218, y + 59, 0xFFFFFF, true);
+            gg.renderItem(ICON_ENCHANT, x + 146, y + 75);
+            gg.drawString(this.font, "§bP" + menu.protLevel, x + 165, y + 79, 0xFFFFFF, true);
+            gg.renderItem(ICON_ENCHANT, x + 199, y + 75);
+            gg.drawString(this.font, "§eS" + menu.sharpLevel, x + 218, y + 79, 0xFFFFFF, true);
+        }
+
         this.renderTooltip(gg, mouseX, mouseY);
 
-        // Live color-coded cost hover tooltips for the 4 upgrade buttons
-        if (btnArmor != null && btnArmor.isHovered()) {
+        // Rich hover tooltips for icons & compact buttons
+        if (btnRole != null && btnRole.isHovered()) {
+            boolean isFl = "FRONTLINE".equals(menu.role);
+            gg.renderComponentTooltip(this.font, List.of(
+                    Component.literal(isFl ? "§dTiền Tuyến (TT)" : "§bHộ Vệ (HV)"),
+                    Component.literal(isFl ? "§7Tầm rộng, chủ động săn quái" : "§7Theo sát bảo vệ bạn"),
+                    Component.literal("§8Bấm để đổi vai")
+            ), mouseX, mouseY);
+        } else if (btnStyle != null && btnStyle.isHovered()) {
+            String title = menu.isStyle03() ? "§eKiểu 03 (Độc Cô)" : (menu.isStyle02() ? "§6Kiểu 02 (Tinh Nhuệ)" : "§7Kiểu 01 (Quân Đoàn)");
+            String desc = menu.isStyle03() ? "§7Tốc 1.35×, Ender Step + né TNT, hotswap tự do"
+                    : (menu.isStyle02() ? "§7Tốc 1.25×, 30 HP +5 giáp, vũ khí cuối Uchigatana" : "§7Lao vào chém chuẩn zombie, nâng cấp 2x2");
+            gg.renderComponentTooltip(this.font, List.of(
+                    Component.literal(title),
+                    Component.literal(desc),
+                    Component.literal("§8Bấm để xoay vòng 01 → 02 → 03")
+            ), mouseX, mouseY);
+        } else if (btnScope != null && btnScope.isHovered()) {
+            String sc = menu.targetScope != null ? menu.targetScope : "HOSTILES_ONLY";
+            String t = switch (sc) {
+                case "ALL" -> "§cMục tiêu: Tất cả";
+                case "DEFENSIVE" -> "§bMục tiêu: Phòng thủ";
+                default -> "§aMục tiêu: Chỉ quái";
+            };
+            String d = switch (sc) {
+                case "ALL" -> "§7Đánh mọi mob (trừ chủ & đồng đội)";
+                case "DEFENSIVE" -> "§7Chỉ đánh khi bị đánh / chủ ra đòn";
+                default -> "§7Không đánh dân làng, thú, golem";
+            };
+            gg.renderComponentTooltip(this.font, List.of(
+                    Component.literal(t),
+                    Component.literal(d),
+                    Component.literal("§8Bấm để đổi chế độ")
+            ), mouseX, mouseY);
+        } else if (btnArmor != null && btnArmor.isHovered()) {
             gg.renderComponentTooltip(this.font, buildArmorTooltip(), mouseX, mouseY);
         } else if (btnWeapon != null && btnWeapon.isHovered()) {
             gg.renderComponentTooltip(this.font, buildWeaponTooltip(), mouseX, mouseY);
         } else if (btnProt != null && btnProt.isHovered()) {
-            gg.renderComponentTooltip(this.font, buildEnchantTooltip("Protection", menu.protLevel,
-                    SquadConfigLoader.UPGRADES.protectionLevels), mouseX, mouseY);
+            gg.renderComponentTooltip(this.font, buildProtTooltip(), mouseX, mouseY);
         } else if (btnSharp != null && btnSharp.isHovered()) {
-            gg.renderComponentTooltip(this.font, buildEnchantTooltip("Sharpness", menu.sharpLevel,
-                    SquadConfigLoader.UPGRADES.sharpnessLevels), mouseX, mouseY);
+            gg.renderComponentTooltip(this.font, buildSharpTooltip(), mouseX, mouseY);
+        } else if (btnMaxHp != null && btnMaxHp.isHovered()) {
+            gg.renderComponentTooltip(this.font, buildMaxHpTooltip(), mouseX, mouseY);
         } else if (this.hoveredSlot != null && this.hoveredSlot.hasItem() && this.hoveredSlot.index < SoldierContainerMenu.CHEST_SIZE) {
             ItemStack st = this.hoveredSlot.getItem();
             ResourceLocation key = ForgeRegistries.ITEMS.getKey(st.getItem());
@@ -178,59 +299,147 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
                 if (cfg != null) {
                     List<Component> lines = new ArrayList<>();
                     lines.add(st.getHoverName());
-                    lines.add(Component.literal(String.format("§aHồi máu: +%.0f HP", cfg.healAmount)));
+                    lines.add(Component.literal(String.format("§aHồi dần (5s): +%.0f HP", cfg.healAmount)));
                     lines.add(Component.literal("§7Số lượng: " + st.getCount()));
                     gg.renderComponentTooltip(this.font, lines, mouseX, mouseY);
                 }
             }
+        } else if (mouseX >= x + 9 && mouseX <= x + 25 && mouseY >= y + 118 && mouseY <= y + 134) {
+            gg.renderComponentTooltip(this.font, List.of(
+                    Component.literal("§2Đồ Ăn"),
+                    Component.literal("§7Hồi dần trong 5s + áp dụng buff khi HP ≤70%")
+            ), mouseX, mouseY);
+        } else if (mouseX >= x + 89 && mouseX <= x + 105 && mouseY >= y + 118 && mouseY <= y + 134) {
+            gg.renderComponentTooltip(this.font, List.of(
+                    Component.literal("§3Thuốc Uống"),
+                    Component.literal("§7Hồi dần trong 5s khi HP ≤50%")
+            ), mouseX, mouseY);
+        } else if (mouseX >= x + 169 && mouseX <= x + 185 && mouseY >= y + 118 && mouseY <= y + 134) {
+            gg.renderComponentTooltip(this.font, List.of(
+                    Component.literal("§5Thuốc Ném"),
+                    Component.literal("§7Ném hồi ngay lập tức cho đồng đội <50% HP")
+            ), mouseX, mouseY);
+        } else if (!menu.isStyle03()) {
+            ItemStack preview = findReadOnlyGearAt(mouseX, mouseY, x, y);
+            if (preview != null && !preview.isEmpty()) {
+                List<Component> lines = new ArrayList<>(this.getTooltipFromItem(this.minecraft, preview));
+                lines.add(Component.literal("§8(Chỉ xem — nâng cấp ở bảng bên phải)"));
+                gg.renderComponentTooltip(this.font, lines, mouseX, mouseY);
+            }
         }
+    }
+
+    private ItemStack findReadOnlyGearAt(int mouseX, int mouseY, int x, int y) {
+        var armor = SquadRosterManager.findArmor(menu.armorTier);
+        var wpn = SquadRosterManager.findWeapon(menu.weaponTier);
+        if (wpn != null && mouseX >= x + 9 && mouseX <= x + 27 && mouseY >= y + 57 && mouseY <= y + 75) {
+            String wpnId = (menu.isStyle02() && wpn.itemStyle02 != null && !wpn.itemStyle02.isBlank())
+                    ? wpn.itemStyle02 : wpn.item;
+            return makePreviewStack(wpnId, menu.sharpLevel, true);
+        }
+        if (armor == null) return null;
+        if (mouseX >= x + 31 && mouseX <= x + 49 && mouseY >= y + 37 && mouseY <= y + 55)
+            return makePreviewStack(armor.helmet, menu.protLevel, false);
+        if (mouseX >= x + 31 && mouseX <= x + 49 && mouseY >= y + 77 && mouseY <= y + 95)
+            return makePreviewStack(armor.chestplate, menu.protLevel, false);
+        if (mouseX >= x + 113 && mouseX <= x + 131 && mouseY >= y + 37 && mouseY <= y + 55)
+            return makePreviewStack(armor.leggings, menu.protLevel, false);
+        if (mouseX >= x + 113 && mouseX <= x + 131 && mouseY >= y + 77 && mouseY <= y + 95)
+            return makePreviewStack(armor.boots, menu.protLevel, false);
+        return null;
+    }
+
+    private ItemStack makePreviewStack(String itemId, int enchLvl, boolean isWeapon) {
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
+        if (item == null) return ItemStack.EMPTY;
+        ItemStack st = new ItemStack(item);
+        if (enchLvl > 0) st.enchant(isWeapon ? Enchantments.SHARPNESS : Enchantments.ALL_DAMAGE_PROTECTION, enchLvl);
+        return st;
+    }
+
+    private OriginClassHelper.OriginClass resolveDisplayClass() {
+        OriginClassHelper.OriginClass oc = OriginClassHelper.fromName(menu.originClass);
+        if (oc != OriginClassHelper.OriginClass.NONE) return oc;
+        if (menu.isStyle03()) return OriginClassHelper.OriginClass.S3;
+        if (menu.isStyle02()) return OriginClassHelper.OriginClass.S2;
+        return OriginClassHelper.OriginClass.S1;
     }
 
     private List<Component> buildArmorTooltip() {
         List<Component> out = new ArrayList<>();
+        var oc = resolveDisplayClass();
         var cur = SquadRosterManager.findArmor(menu.armorTier);
         var next = SquadRosterManager.findArmor(menu.armorTier + 1);
+        var cost = OriginClassHelper.getArmorCost(oc, menu.armorTier + 1);
         out.add(Component.literal("§6Nâng Cấp Giáp"));
-        if (next == null) {
+        if (next == null || cost == null) {
             out.add(Component.literal("§eĐã đạt cấp tối đa (" + (cur != null ? cur.name : "Max") + ")"));
             return out;
         }
-        out.add(Component.literal("§f" + (cur != null ? cur.name : "?") + " → §a" + next.name + " (+" + (int) next.bonusMaxHp + " MaxHP)"));
-        appendCostLines(out, next.costItems, next.costXpLevels);
+        out.add(Component.literal("§f" + (cur != null ? cur.name : "?") + " → §a" + next.name + String.format(" (Giáp %.0f)", next.armorPoints)));
+        appendCostLines(out, cost.items, cost.xpLevels);
         return out;
     }
 
     private List<Component> buildWeaponTooltip() {
         List<Component> out = new ArrayList<>();
+        var oc = resolveDisplayClass();
         var cur = SquadRosterManager.findWeapon(menu.weaponTier);
         var next = SquadRosterManager.findWeapon(menu.weaponTier + 1);
-        out.add(Component.literal("§6Nâng Cấp Kiếm"));
-        if (next == null) {
+        var cost = OriginClassHelper.getWeaponCost(oc, menu.weaponTier + 1);
+        out.add(Component.literal("§6Nâng Cấp Vũ Khí"));
+        if (next == null || cost == null) {
             out.add(Component.literal("§eĐã đạt cấp tối đa (" + (cur != null ? cur.name : "Max") + ")"));
             return out;
         }
+        String nextName = (oc == OriginClassHelper.OriginClass.S2 && next.itemStyle02 != null && !next.itemStyle02.isBlank())
+                ? "Uchigatana" : next.name;
         out.add(Component.literal(String.format("§f%s → §a%s (+%.1f DMG)",
-                cur != null ? cur.name : "?", next.name, next.bonusDamage)));
-        appendCostLines(out, next.costItems, next.costXpLevels);
+                cur != null ? cur.name : "?", nextName, next.bonusDamage)));
+        appendCostLines(out, cost.items, cost.xpLevels);
         return out;
     }
 
-    private List<Component> buildEnchantTooltip(String label, int curLvl, List<SquadConfigLoader.EnchantStep> steps) {
+    private List<Component> buildProtTooltip() {
         List<Component> out = new ArrayList<>();
-        out.add(Component.literal("§bNâng Cấp " + label));
-        var next = SquadRosterManager.findEnchant(steps, curLvl + 1);
-        if (next == null) {
-            out.add(Component.literal("§eĐã đạt cấp tối đa (" + curLvl + ")"));
+        var cost = OriginClassHelper.getProtCost(resolveDisplayClass(), menu.protLevel + 1);
+        out.add(Component.literal("§bNâng Cấp Protection (×4 món)"));
+        if (cost == null) {
+            out.add(Component.literal("§eĐã đạt cấp tối đa (" + menu.protLevel + ")"));
             return out;
         }
-        out.add(Component.literal("§fCấp " + curLvl + " → §aCấp " + next.level));
-        appendCostLines(out, next.costItems, next.costXpLevels);
+        out.add(Component.literal("§fCấp " + menu.protLevel + " → §aCấp " + (menu.protLevel + 1)));
+        appendCostLines(out, cost.items, cost.xpLevels);
+        return out;
+    }
+
+    private List<Component> buildSharpTooltip() {
+        List<Component> out = new ArrayList<>();
+        var cost = OriginClassHelper.getSharpCost(resolveDisplayClass(), menu.sharpLevel + 1);
+        out.add(Component.literal("§eNâng Cấp Sharpness"));
+        if (cost == null) {
+            out.add(Component.literal("§eĐã đạt cấp tối đa (" + menu.sharpLevel + "/15)"));
+            return out;
+        }
+        out.add(Component.literal("§fCấp " + menu.sharpLevel + " → §aCấp " + (menu.sharpLevel + 1)));
+        appendCostLines(out, cost.items, cost.xpLevels);
+        return out;
+    }
+
+    private List<Component> buildMaxHpTooltip() {
+        List<Component> out = new ArrayList<>();
+        var cost = OriginClassHelper.getMaxHpCost(resolveDisplayClass(), menu.bonusHpLevels);
+        out.add(Component.literal("§cNâng Cấp Max HP (+1 HP)"));
+        out.add(Component.literal(String.format("§fHiện tại: §c%.0f HP §7(+%d bậc) → §a%.0f HP", menu.maxHp, menu.bonusHpLevels, menu.maxHp + 1)));
+        if (cost != null) appendCostLines(out, cost.items, cost.xpLevels);
         return out;
     }
 
     private void appendCostLines(List<Component> out, Map<String, Integer> items, int xpLevels) {
-        int myXp = playerInv.player.experienceLevel;
-        out.add(Component.literal((myXp >= xpLevels ? "§a" : "§c") + "• XP: " + myXp + "/" + xpLevels + " cấp"));
+        if (xpLevels > 0) {
+            int myXp = playerInv.player.experienceLevel;
+            out.add(Component.literal((myXp >= xpLevels ? "§a" : "§c") + "• XP: " + myXp + "/" + xpLevels + " cấp"));
+        }
         for (Map.Entry<String, Integer> req : items.entrySet()) {
             Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(req.getKey()));
             if (it == null) continue;

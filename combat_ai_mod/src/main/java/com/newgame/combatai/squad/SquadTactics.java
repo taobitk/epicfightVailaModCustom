@@ -5,9 +5,13 @@ import com.newgame.combatai.CombatAiBrain;
 import com.newgame.combatai.roster.SoldierRecord;
 import com.newgame.combatai.roster.SquadConfigLoader;
 import com.newgame.combatai.roster.SquadRosterManager;
+import net.minecraft.world.InteractionHand;
+import yesman.epicfight.world.entity.ai.goal.AnimatedAttackGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -18,8 +22,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -61,21 +65,52 @@ public class SquadTactics {
         SquadCoordinator.AlgoMode mode = SquadCoordinator.getMode();
         ServerLevel level = (ServerLevel) mob.level();
         long nowTick = level.getGameTime();
+        int prevStepIframe = st.stepIframeTicks;
+        int prevParryIframe = st.parryIframeTicks;
         st.tickTimers();
 
-        // Passive Regen I (+1.0 HP every 50 ticks)
-        st.regenCounter++;
-        if (st.regenCounter >= 50) {
-            st.regenCounter = 0;
-            if (mob.isAlive() && mob.getHealth() < mob.getMaxHealth()) {
-                mob.heal(1.0f);
+        // Cancel lingering roll/step/parry animations immediately when i-frames finish,
+        // but NEVER cancel an active AttackAnimation mid-swing (so attacks still land their damage frame).
+        boolean isStyle02ForCancel = mob.getTags().contains(SquadRosterManager.TAG_STYLE_02);
+        if (isStyle02ForCancel && ((prevStepIframe == 1 && st.stepIframeTicks == 0)
+                || (prevParryIframe == 1 && st.parryIframeTicks == 0))) {
+            LivingEntityPatch<?> cancelPatch = CombatAiBrain.getPatch(mob);
+            if (cancelPatch != null) {
+                var curAnim = cancelPatch.getServerAnimator().getPlayerFor(null).getAnimation().get();
+                if (!(curAnim instanceof AttackAnimation)) {
+                    CombatAiBrain.playAnim(cancelPatch, "epicfight:biped/living/idle");
+                }
             }
         }
 
-        // Anti-stuck tracker (every 10 ticks)
+        // Per-Origin Passive Regen:
+        //   S1: +1.0 HP / 20t ONLY after 3.0s (60t) out of combat
+        //   S2: 1/3 effectiveness in combat (+1.0 HP / 60t), full out of combat (+1.0 HP / 20t)
+        //   S3: +1.0 HP / 20t
+        boolean isS3Tag = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        boolean isS2Tag = mob.getTags().contains(SquadRosterManager.TAG_STYLE_02);
+        boolean inCombat = (nowTick - st.lastCombatTick) < 60L;
+        int regenInterval = isS3Tag ? 20 : (isS2Tag ? (inCombat ? 60 : 20) : (inCombat ? -1 : 20));
+        if (regenInterval > 0) {
+            st.regenCounter++;
+            if (st.regenCounter >= regenInterval) {
+                st.regenCounter = 0;
+                if (mob.isAlive() && mob.getHealth() < mob.getMaxHealth()) {
+                    mob.heal(1.0f);
+                }
+            }
+        } else {
+            st.regenCounter = 0;
+        }
+
+        // Anti-stuck tracker (every 10 ticks): also detects being sealed away from owner with no path!
         if (nowTick % 10 == 0) {
             Vec3 cur = mob.position();
-            if (st.lastCheckPos != null && cur.distanceTo(st.lastCheckPos) < 0.45 && mob.getNavigation().isInProgress()) {
+            boolean movedLittle = (st.lastCheckPos != null && cur.distanceTo(st.lastCheckPos) < 0.45);
+            boolean sealedFromOwner = (!st.isPlayerSim && playerSim != null && playerSim.isAlive()
+                    && mob.distanceTo(playerSim) > 4.5 && !mob.hasLineOfSight(playerSim)
+                    && (mob.getNavigation().isDone() || mob.getNavigation().getPath() == null || !mob.getNavigation().getPath().canReach()));
+            if (movedLittle && (mob.getNavigation().isInProgress() || sealedFromOwner)) {
                 st.stuckTicks += 10;
                 st.stuckTotalTicks += 10;
             } else {
@@ -84,32 +119,20 @@ public class SquadTactics {
             st.lastCheckPos = cur;
         }
 
-        // Handle active self-heal channel (drink potion = 24t / food = 40t)
-        if (st.channelTicksLeft > 0) {
-            st.channelTicksLeft--;
-            mob.getNavigation().stop();
-            if (nowTick % 6 == 0) {
+        // Active Heal-over-Time (HoT): heals gradually over DEFAULT_HOT_DURATION_TICKS (5.0s)
+        // WITHOUT freezing movement, cancelling attacks, or being interrupted by damage.
+        boolean isStyle02 = mob.getTags().contains(SquadRosterManager.TAG_STYLE_02);
+        if (st.hotTicksLeft > 0) {
+            st.hotTicksLeft--;
+            if (st.hotHealPerTick > 0.0f && mob.getHealth() < mob.getMaxHealth()) {
+                mob.heal(st.hotHealPerTick);
+            }
+            if (nowTick % 10 == 0) {
                 level.sendParticles(ParticleTypes.HEART, mob.getX(), mob.getY() + 1.8, mob.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
             }
-            if (st.channelTicksLeft <= 0) {
-                float healAmt = st.pendingHealAmount > 0.0f
-                        ? st.pendingHealAmount
-                        : ((st.channelType == SquadMemberState.ChannelType.DRINK_POTION) ? 8.0f : 6.0f);
-                mob.heal(healAmt);
-                st.pendingHealAmount = 0.0f;
-                if (st.channelType == SquadMemberState.ChannelType.DRINK_POTION) {
-                    st.drinkHeals++;
-                } else {
-                    st.foodHeals++;
-                    if (st.pendingFoodItemId != null) {
-                        int applied = applyFoodEffects(level, mob, st.pendingFoodItemId);
-                        st.foodBuffsApplied += applied;
-                        st.pendingFoodItemId = null;
-                    }
-                }
-                st.channelType = SquadMemberState.ChannelType.NONE;
+            if (st.hotTicksLeft <= 0) {
+                st.hotHealPerTick = 0.0f;
             }
-            return;
         }
 
         LivingEntityPatch<?> patch = CombatAiBrain.getPatch(mob);
@@ -161,11 +184,8 @@ public class SquadTactics {
             idleTpDist = isFlanker ? 48.0 : 24.0;
         }
 
-        // Enable proper door traversal on GroundPathNavigation (cheap, idempotent)
-        if (mob.getNavigation() instanceof GroundPathNavigation gn) {
-            gn.setCanOpenDoors(true);
-            gn.setCanPassDoors(true);
-        }
+        // One-time hazard avoidance & door traversal setup via SquadPathing
+        SquadPathing.configureHazardAvoidance(mob, st);
 
         // Asymmetric vision box: DO NOT scan below NPC feet unless owner is standing lower than NPC!
         double minY = mob.getY() - 1.0;
@@ -176,38 +196,65 @@ public class SquadTactics {
         AABB scanBox = new AABB(
                 mob.getX() - scanRadius, minY, mob.getZ() - scanRadius,
                 mob.getX() + scanRadius, maxY, mob.getZ() + scanRadius);
-        List<Monster> enemies = level.getEntitiesOfClass(Monster.class, scanBox,
-                e -> e.isAlive() && !SquadCoordinator.isAlly(e));
+        SoldierRecord.TargetScope scope = (rosterRec != null)
+                ? rosterRec.targetScope : SquadCoordinator.getTargetScope(mob);
+        List<Mob> enemies = level.getEntitiesOfClass(Mob.class, scanBox,
+                e -> SquadCoordinator.isValidTargetForScope(mob, playerSim, e, scope, nowTick));
         List<PrimedTnt> tnts = level.getEntitiesOfClass(PrimedTnt.class, mob.getBoundingBox().inflate(8.5));
 
-        // 0) Evade LIT PrimedTnt about to explode (fuse <= 38, within 7.0 blocks)
-        if (st.stepCd <= 0) {
+        // 0) Priority #1 TNT Evasion:
+        //    - S3: ignores stepCd and cancels ANY animation to blink in-place with i-frames right as TNT detonates (fuse <= 6).
+        //    - S2: rolls away from lit TNT (fuse <= 38, within 7.0 blocks) with snappy 1.0s recovery.
+        boolean isStyle03Tnt = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        if (isStyle03Tnt && !tnts.isEmpty() && st.stepIframeTicks <= 0) {
+            for (PrimedTnt t : tnts) {
+                if (t.getFuse() <= 6 && t.position().distanceTo(mob.position()) <= 7.0) {
+                    Vec3 pos = mob.position();
+                    SquadNetwork.sendAfterimage(level, mob.getId(), pos.x, pos.y, pos.z);
+                    level.playSound(null, mob.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.85f, 1.3f);
+                    if (patch != null) {
+                        CombatAiBrain.playAnim(patch, "epicfight:biped/living/idle");
+                    }
+                    mob.getNavigation().stop();
+                    st.hitDealtThisSwing = false;
+                    st.stepIframeTicks = 12; // 0.6s clean explosion i-frame window
+                    st.steps++;
+                    return;
+                }
+            }
+        } else if (!isStyle03Tnt && st.stepCd <= 0) {
             for (PrimedTnt t : tnts) {
                 if (t.getFuse() <= 38 && t.position().distanceTo(mob.position()) <= 7.0) {
-                    if (performStep(mob, level, t.position(), enemies, st)) return;
+                    if (performStep(mob, level, t.position(), enemies, st, true)) return;
                 }
             }
         }
 
         if (enemies.isEmpty()) {
+            // In DEFENSIVE or after scope switch, clear stale invalid target
+            if (mob.getTarget() instanceof Mob curT && !SquadCoordinator.isValidTargetForScope(mob, playerSim, curT, scope, nowTick)) {
+                mob.setTarget(null);
+            }
             if (!st.isPlayerSim && playerSim != null && playerSim.isAlive()) {
                 double dOwner = mob.distanceTo(playerSim);
                 if (dOwner > idleTpDist) {
                     teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex);
                 } else if (dOwner > 3.8) {
-                    if (nowTick % 4 == 0 || !mob.getNavigation().isInProgress()) {
+                    if (nowTick % 6 == 0 || mob.getNavigation().isDone()) {
                         mob.getNavigation().moveTo(playerSim, 1.2);
                     }
+                    SquadPathing.tryOpenNearbyDoor(mob, level);
+                    SquadPathing.applyAllySeparation(mob, level);
                 }
             }
             return;
         }
 
-        // Count nearby threats
+        // Count nearby threats (using hitbox edge distance for giant bosses!)
         int closeCount = 0;
         double sumX = 0.0, sumZ = 0.0;
-        for (Monster e : enemies) {
-            double d = e.distanceTo(mob);
+        for (Mob e : enemies) {
+            double d = SquadCoordinator.edgeDistance(mob, e);
             sumX += e.getX();
             sumZ += e.getZ();
             if (d <= 3.2) closeCount++;
@@ -237,111 +284,87 @@ public class SquadTactics {
             }
         }
 
-        // 2) Team-aware Retreat -> Safe Heal -> Re-engage
+        // 2) Instant-consume Heal-over-Time (HoT) for self-use food & drink potions.
+        //    No retreat freeze, no target clear, no interrupt loss!
+        //    Total healAmt is spread evenly over DEFAULT_HOT_DURATION_TICKS (100t = 5.0s),
+        //    so stronger food/potions heal more HP per second over the exact same window.
         float hpPct = mob.getHealth() / Math.max(1.0f, mob.getMaxHealth());
         boolean hasDrink = (rosterRec != null) ? (rosterRec.totalCount(rosterRec.drinks) > 0) : (st.drinkPotions > 0);
         boolean hasFood = (rosterRec != null) ? (rosterRec.totalCount(rosterRec.foods) > 0) : (st.foods > 0);
-        boolean hasConsumable = hasDrink || hasFood;
+        st.retreating = false;
 
-        if (!st.retreating && hpPct <= 0.45f) {
-            st.retreating = true;
-            st.retreatTriggers++;
-        } else if (st.retreating && (hpPct >= 0.70f || (!hasConsumable && hpPct >= 0.55f))) {
-            st.retreating = false;
+        if (st.hotTicksLeft <= 0 && (hasDrink || hasFood)) {
+            boolean wantDrink = hasDrink && hpPct <= 0.50f;
+            boolean wantFood = !wantDrink && hasFood && hpPct <= 0.70f;
+            if (wantDrink || wantFood) {
+                float healAmt = wantDrink ? 8.0f : 6.0f;
+                String consumedFoodId = null;
+                if (rosterRec != null && playerSim instanceof ServerPlayer ownerPlayer) {
+                    var list = SquadRosterManager.loadRoster(ownerPlayer);
+                    SoldierRecord live = SquadRosterManager.findById(list, rosterRec.id);
+                    if (live != null) {
+                        var used = live.consumeBest(wantDrink ? live.drinks : live.foods);
+                        if (used != null) {
+                            healAmt = used.healAmount;
+                            if (!wantDrink) consumedFoodId = used.item;
+                        }
+                        SquadRosterManager.saveRoster(ownerPlayer, list);
+                    }
+                } else {
+                    if (wantDrink) st.drinkPotions--; else st.foods--;
+                }
+                st.hotTicksLeft = SquadMemberState.DEFAULT_HOT_DURATION_TICKS;
+                st.hotHealPerTick = Math.max(0.01f, healAmt / (float) SquadMemberState.DEFAULT_HOT_DURATION_TICKS);
+                if (wantDrink) {
+                    st.drinkHeals++;
+                    level.playSound(null, mob.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.NEUTRAL, 0.6f, 1.0f);
+                } else {
+                    st.foodHeals++;
+                    level.playSound(null, mob.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.6f, 1.0f);
+                    if (consumedFoodId != null) {
+                        int applied = applyFoodEffects(level, mob, consumedFoodId);
+                        st.foodBuffsApplied += applied;
+                    }
+                }
+                level.sendParticles(ParticleTypes.HEART, mob.getX(), mob.getY() + 1.8, mob.getZ(), 2, 0.25, 0.1, 0.25, 0.0);
+            }
         }
-
         double nearestEnemyDist = enemies.isEmpty() ? 999.0 : enemies.stream().mapToDouble(e -> e.distanceTo(mob)).min().orElse(999.0);
-        if (st.retreating && hasConsumable) {
-            if (nearestEnemyDist <= 4.8) {
-                // Retreat away from threat first (toward healthy squadmates / leader when available)
-                if (st.stepCd <= 0) {
-                    performStep(mob, level, centroid, enemies, st);
+
+        // 3) Anti-stuck blink ONLY when sealed away from OWNER (never teleport into an enemy's wall trap!)
+        if (mode == SquadCoordinator.AlgoMode.COORD_TACTICAL && st.stuckTicks >= 40 && st.stepCd <= 0) {
+            if (!st.isPlayerSim && playerSim != null && playerSim.isAlive() && mob.distanceTo(playerSim) > 4.5) {
+                if (teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex)) {
+                    st.unstuckBlinks++;
+                    st.stuckTicks = 0;
+                    st.noReachTicks = 0;
+                    st.lastNavTargetPos = null;
+                    st.stepCd = 28;
                     return;
                 }
-                Vec3 away = mob.position().subtract(centroid);
-                Vec3 safeAnchor = findHealthyAllyAnchor(mob, level, playerSim);
-                Vec3 dir = (away.horizontalDistanceSqr() > 0.01) ? away.normalize() : Vec3.ZERO;
-                if (safeAnchor != null && safeAnchor.distanceTo(mob.position()) > 2.5) {
-                    Vec3 toAlly = safeAnchor.subtract(mob.position());
-                    if (toAlly.horizontalDistanceSqr() > 0.01) dir = dir.scale(0.6).add(toAlly.normalize().scale(0.4));
-                }
-                if (dir.horizontalDistanceSqr() > 0.01) {
-                    mob.getNavigation().moveTo(mob.getX() + dir.x * 5.0, mob.getY(), mob.getZ() + dir.z * 5.0, 1.35);
-                }
-                return;
-            }
-            // Safely separated: consume potion or food (food applies real food_overhaul / FD / Vanilla buffs!)
-            boolean wantDrink = hasDrink;
-            float healAmt = wantDrink ? 8.0f : 6.0f;
-            int chanTicks = wantDrink ? 24 : 36;
-            String consumedFoodId = null;
-            if (rosterRec != null && playerSim instanceof ServerPlayer ownerPlayer) {
-                var list = SquadRosterManager.loadRoster(ownerPlayer);
-                SoldierRecord live = SquadRosterManager.findById(list, rosterRec.id);
-                if (live != null) {
-                    var used = live.consumeBest(wantDrink ? live.drinks : live.foods);
-                    if (used != null) {
-                        healAmt = used.healAmount;
-                        chanTicks = Math.max(10, used.channelTicks);
-                        if (!wantDrink) consumedFoodId = used.item;
-                    }
-                    SquadRosterManager.saveRoster(ownerPlayer, list);
-                }
-            } else {
-                if (wantDrink) st.drinkPotions--; else st.foods--;
-            }
-            st.channelType = wantDrink ? SquadMemberState.ChannelType.DRINK_POTION : SquadMemberState.ChannelType.EAT_FOOD;
-            st.pendingHealAmount = healAmt;
-            st.pendingFoodItemId = consumedFoodId;
-            st.channelTicksLeft = chanTicks;
-            return;
-        }
-
-        // Mild out-of-danger food heal (no retreat needed when safe)
-        if (!st.retreating && hasFood && hpPct <= 0.65f && closeCount == 0 && nearestEnemyDist > 5.0) {
-            float healAmt = 6.0f;
-            int chanTicks = 36;
-            String consumedFoodId = null;
-            if (rosterRec != null && playerSim instanceof ServerPlayer ownerPlayer) {
-                var list = SquadRosterManager.loadRoster(ownerPlayer);
-                SoldierRecord live = SquadRosterManager.findById(list, rosterRec.id);
-                if (live != null) {
-                    var used = live.consumeBest(live.foods);
-                    if (used != null) {
-                        healAmt = used.healAmount;
-                        chanTicks = Math.max(10, used.channelTicks);
-                        consumedFoodId = used.item;
-                    }
-                    SquadRosterManager.saveRoster(ownerPlayer, list);
-                }
-            } else {
-                st.foods--;
-            }
-            st.channelType = SquadMemberState.ChannelType.EAT_FOOD;
-            st.pendingHealAmount = healAmt;
-            st.pendingFoodItemId = consumedFoodId;
-            st.channelTicksLeft = chanTicks;
-            return;
-        }
-
-        // 3) Anti-stuck blink through doorways / narrow stairs / uneven blocks (after 2.0s stuck)
-        if (mode == SquadCoordinator.AlgoMode.COORD_TACTICAL && st.stuckTicks >= 40 && st.stepCd <= 0) {
-            Vec3 anchor = (!st.isPlayerSim && playerSim != null && playerSim.isAlive())
-                    ? playerSim.position() : enemies.get(0).position();
-            if (teleportNearAnchor(mob, level, anchor, st.slotIndex)) {
-                st.unstuckBlinks++;
-                st.stuckTicks = 0;
-                st.stepCd = 28;
-                return;
             }
         }
 
-        // 4) Sharp Evasive Roll / Step (healthy NPCs hold ground vs 1-2 foes to clash & parry!)
-        boolean dangerBlink = closeCount >= 3 || st.stunTicksConsecutive >= 2 || (hpPct < 0.55f && closeCount >= 1);
-        if (dangerBlink && st.stepCd <= 0) {
-            if (performStep(mob, level, centroid, enemies, st)) {
-                st.stunTicksConsecutive = 0;
-                return;
+        // Reset hitDealtThisSwing when NPC is no longer inside an AttackAnimation
+        if (st.hitDealtThisSwing && (patch == null
+                || !(patch.getServerAnimator().getPlayerFor(null).getAnimation().get() instanceof AttackAnimation))) {
+            st.hitDealtThisSwing = false;
+        }
+
+        // 4) Sharp Evasive Roll / Step (STYLE_02 & STYLE_03 only; STYLE_01 rushes in like a zombie!)
+        if (isStyle02) {
+            boolean isStyle03 = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+            boolean dangerBlink = isStyle03
+                    ? ((hpPct < 0.40f && closeCount >= 1)
+                        || st.stunTicksConsecutive >= 2)
+                    : ((hpPct < 0.35f && closeCount >= 1)
+                        || st.stunTicksConsecutive >= 2);
+            if (dangerBlink && st.stepCd <= 0) {
+                if (hpPct < 0.45f && nearestEnemyDist > 3.6) mob.setTarget(null);
+                if (performStep(mob, level, centroid, enemies, st, false)) {
+                    st.stunTicksConsecutive = 0;
+                    return;
+                }
             }
         }
 
@@ -355,14 +378,22 @@ public class SquadTactics {
             }
         }
 
-        // 5) Select optimal target (skips |dY| > 10b & blacklisted unreachable mobs)
-        Monster target = selectTarget(mob, playerSim, enemies, nowTick, isFlanker, st);
+        // 5) Check ranged capability first so melee NPCs skip flying / unreachable high-ledge enemies
+        var mainKey = ForgeRegistries.ITEMS.getKey(mob.getMainHandItem().getItem());
+        var rangedCfg = (mainKey != null) ? SquadConfigLoader.findRangedWeapon(mainKey.toString()) : null;
+        boolean isRanged = (rangedCfg != null);
+
+        Mob target = selectTarget(mob, playerSim, enemies, nowTick, isFlanker, st, isRanged);
         if (target == null) {
-            // No reachable enemy on this level — stay close to owner instead of freezing
+            // No reachable enemy on this level — return to owner instead of staring at walls/sky
+            SquadCoordinator.claimTarget(mob.getUUID(), st.claimedTargetId, null);
+            st.claimedTargetId = null;
+            mob.setTarget(null);
             if (!st.isPlayerSim && playerSim != null && playerSim.isAlive() && mob.distanceTo(playerSim) > 3.8) {
-                if (nowTick % 4 == 0 || !mob.getNavigation().isInProgress()) {
+                if (nowTick % 6 == 0 || mob.getNavigation().isDone()) {
                     mob.getNavigation().moveTo(playerSim, 1.2);
                 }
+                SquadPathing.applyAllySeparation(mob, level);
             }
             return;
         }
@@ -371,18 +402,41 @@ public class SquadTactics {
         mob.setTarget(target);
         faceEntity(mob, target);
 
-        double dist = target.distanceTo(mob);
+        double dist = SquadCoordinator.edgeDistance(mob, target);
         double targetDy = Math.abs(target.getY() - mob.getY());
 
         // 5b) Data-driven p1nero_bow ranged AI (when holding an item listed in ranged_weapons.json)
-        var mainKey = ForgeRegistries.ITEMS.getKey(mob.getMainHandItem().getItem());
-        var rangedCfg = (mainKey != null) ? SquadConfigLoader.findRangedWeapon(mainKey.toString()) : null;
         if (rangedCfg != null) {
             handleRangedCombat(mob, level, patch, target, enemies, dist, rangedCfg, st, nowTick);
             return;
         }
 
-        // 6) Snappy matched-duration offense (require |dY| <= 2.5 so NPCs don't swing at ceilings/floors)
+        // 6) Offense (via mobs_epicfied AnimatedAttackGoal) + smart pathing & unreachable target drop
+        boolean hasAnimatedGoal = false;
+        for (var wg : mob.goalSelector.getAvailableGoals()) {
+            if (wg.getGoal() instanceof AnimatedAttackGoal) {
+                hasAnimatedGoal = true;
+                break;
+            }
+        }
+        if (!hasAnimatedGoal && st.attackCd <= 0 && dist <= 3.0 && targetDy <= 2.5 && (eState == null || !eState.hurt())) {
+            mob.swing(InteractionHand.MAIN_HAND);
+            float baseDmg = (rosterRec != null) ? rosterRec.calcAttackDamage() : 6.0f;
+            float dmg = (isStyle02 && st.riposteBonus) ? (baseDmg * 1.5f) : baseDmg;
+            if (isStyle02) st.riposteBonus = false;
+            target.hurt(level.damageSources().mobAttack(mob), dmg);
+            st.attackCd = 18;
+        }
+        if (eState == null || !eState.inaction()) {
+            SquadPathing.moveSmart(mob, target, st.slotIndex, enemies.size(), dist, targetDy, st, nowTick);
+            SquadPathing.applyAllySeparation(mob, level);
+        }
+        if (SquadPathing.dropIfUnreachable(mob, target, st, nowTick, false)) {
+            return;
+        }
+        if (true) return;
+
+        //    STYLE_01: snappy matched-duration offense (require |dY| <= 2.5 so NPCs don't swing at ceilings/floors)
         if (st.attackCd <= 0 && targetDy <= 2.5 && (eState == null || !eState.hurt())) {
             if (closeCount >= 3 && st.whirlwindCd <= 0) {
                 playFastAttack(patch, "epicfight:biped/combat/mob_uchigatana2", mob, dist);
@@ -457,11 +511,11 @@ public class SquadTactics {
     }
 
     private static void handleRangedCombat(PathfinderMob mob, ServerLevel level, LivingEntityPatch<?> patch,
-                                           Monster target, List<Monster> enemies, double dist,
+                                           Mob target, List<Mob> enemies, double dist,
                                            SquadConfigLoader.RangedWeaponEntry cfg, SquadMemberState st, long nowTick) {
         boolean los = mob.hasLineOfSight(target);
         if (los && dist < cfg.preferredMinDist && st.stepCd <= 0) {
-            performStep(mob, level, target.position(), enemies, st);
+            performStep(mob, level, target.position(), enemies, st, false);
             return;
         }
         if (los && dist <= cfg.range && st.attackCd <= 0) {
@@ -539,7 +593,7 @@ public class SquadTactics {
         return best;
     }
 
-    private static boolean isSpecialThreat(Monster e) {
+    private static boolean isSpecialThreat(Mob e) {
         return e.getOffhandItem().is(Items.TNT)
                 || e instanceof AbstractSkeleton
                 || e instanceof Pillager
@@ -547,16 +601,21 @@ public class SquadTactics {
                 || e.getMainHandItem().is(Items.CROSSBOW);
     }
 
-    private static Monster selectTarget(PathfinderMob mob, LivingEntity playerSim, List<Monster> enemies,
-                                        long nowTick, boolean isFlanker, SquadMemberState st) {
-        Monster best = null;
+    private static Mob selectTarget(PathfinderMob mob, LivingEntity playerSim, List<Mob> enemies,
+                                    long nowTick, boolean isFlanker, SquadMemberState st, boolean isRanged) {
+        Mob best = null;
         double bestScore = -1e9;
         int validCount = 0;
-        Monster loneValid = null;
-        for (Monster e : enemies) {
+        Mob loneValid = null;
+        for (Mob e : enemies) {
             double dy = Math.abs(e.getY() - mob.getY());
             if (dy > 10.0) continue; // Ignore mobs far above or below
             if (st.isUnreachable(e.getUUID(), nowTick)) continue; // Ignore temporarily blacklisted unreachable mobs
+            if (!isRanged && SquadPathing.isFlyingUnreachable(mob, e, false)) {
+                st.markUnreachable(e.getUUID(), nowTick, SquadPathing.UNREACHABLE_BLACKLIST_TICKS);
+                st.pathSkips++;
+                continue;
+            }
             validCount++;
             loneValid = e;
 
@@ -610,13 +669,13 @@ public class SquadTactics {
     }
 
     private static void throwSplashHealing(PathfinderMob mob, LivingEntity ally, ServerLevel level,
-                                           List<Monster> enemies, SquadMemberState st, float healAmount) {
+                                           List<Mob> enemies, SquadMemberState st, float healAmount) {
         if (st.splashPotions > 0) st.splashPotions--;
         st.splashCd = 60;
         st.splashThrows++;
         float before = ally.getHealth();
         ally.heal(healAmount);
-        for (Monster e : enemies) {
+        for (Mob e : enemies) {
             if (e.isAlive() && e.distanceTo(ally) <= 3.5 && e.isInvertedHealAndHarm()) {
                 e.hurt(level.damageSources().indirectMagic(mob, mob), 6.0f);
             }
@@ -626,16 +685,16 @@ public class SquadTactics {
         if (ally.getHealth() > before) st.peels++;
     }
 
-    private static void applySquadCleave(PathfinderMob mob, ServerLevel level, List<Monster> enemies,
+    private static void applySquadCleave(PathfinderMob mob, ServerLevel level, List<Mob> enemies,
                                          double radius, double coneDeg, int maxTargets, float baseDmg, SquadMemberState st) {
         Vec3 pos = mob.position();
         Vec3 lookFlat = new Vec3(mob.getLookAngle().x, 0.0, mob.getLookAngle().z);
         if (lookFlat.lengthSqr() > 0.001) lookFlat = lookFlat.normalize();
         double cosHalf = Math.cos(Math.toRadians(coneDeg * 0.5));
         int hit = 0;
-        for (Monster e : enemies) {
-            if (!e.isAlive() || hit >= maxTargets || SquadCoordinator.isAlly(e)) continue;
-            if (e.distanceTo(mob) > radius) continue;
+        for (Mob e : enemies) {
+            if (!e.isAlive() || hit >= maxTargets || SquadCoordinator.isSameSquad(mob, e)) continue;
+            if (SquadCoordinator.edgeDistance(mob, e) > radius) continue;
             if (coneDeg < 359.0) {
                 Vec3 toE = new Vec3(e.getX() - pos.x, 0.0, e.getZ() - pos.z);
                 if (toE.lengthSqr() > 0.001 && toE.normalize().dot(lookFlat) < cosHalf) continue;
@@ -649,32 +708,81 @@ public class SquadTactics {
         }
     }
 
-    private static boolean performStep(PathfinderMob mob, ServerLevel level, Vec3 threatPos,
-                                       List<Monster> enemies, SquadMemberState st) {
+    public static boolean performStep(PathfinderMob mob, ServerLevel level, Vec3 threatPos,
+                                      List<Mob> enemies, SquadMemberState st, boolean isTntEvade) {
         Vec3 origin = mob.position();
         Vec3 best = null;
         double bestScore = -1e9;
+        boolean isStyle03Step = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
         for (int i = 0; i < 12; i++) {
             double ang = (2.0 * Math.PI * i) / 12.0;
-            double dist = 3.8 + (i % 2) * 1.4;
+            double dist = isStyle03Step ? (4.5 + (i % 2) * 1.0) : (3.0 + (i % 2) * 0.5);
             BlockPos candBp = findSafeY(level, Mth.floor(origin.x + Math.cos(ang) * dist), Mth.floor(origin.y), Mth.floor(origin.z + Math.sin(ang) * dist));
             if (candBp == null) continue;
             Vec3 cand = new Vec3(candBp.getX() + 0.5, candBp.getY(), candBp.getZ() + 0.5);
             double minE = 15.0;
-            for (Monster e : enemies) {
+            for (Mob e : enemies) {
                 double d = cand.distanceTo(e.position());
                 if (d < minE) minE = d;
             }
             double sc = minE * 2.2 + cand.distanceTo(threatPos) * 1.2;
             if (sc > bestScore) { bestScore = sc; best = cand; }
         }
-        if (best == null) return false;
-        level.sendParticles(ParticleTypes.PORTAL, origin.x, origin.y + 0.9, origin.z, 10, 0.3, 0.5, 0.3, 0.1);
-        level.playSound(null, mob.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.5f, 1.3f);
-        mob.teleportTo(best.x, best.y, best.z);
+        Vec3 dir;
+        if (best != null) {
+            dir = new Vec3(best.x - origin.x, 0.0, best.z - origin.z);
+        } else {
+            dir = new Vec3(origin.x - threatPos.x, 0.0, origin.z - threatPos.z);
+        }
+        double hLen = dir.horizontalDistance();
+        if (hLen < 0.001) return false;
+        dir = dir.scale(1.0 / hLen);
+
+        boolean isStyle03 = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        LivingEntityPatch<?> patch = CombatAiBrain.getPatch(mob);
+
+        if (isStyle03) {
+            // S3: WOM-style Ender Step — instant safe blink (~3.2-4.4 blocks), portal particles,
+            // zero roll animation lock, immediately interrupts any current action!
+            Vec3 dest = (best != null) ? best : origin.add(dir.scale(3.6));
+            BlockPos destBp = findSafeY(level, Mth.floor(dest.x), Mth.floor(origin.y), Mth.floor(dest.z));
+            if (destBp != null) {
+                // Real Ender Step silhouette (WHITE_AFTERIMAGE) with zero extra root-motion drift after teleportTo
+                SquadNetwork.sendAfterimage(level, mob.getId(), origin.x, origin.y, origin.z);
+                level.playSound(null, mob.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.8f, 1.2f);
+                mob.teleportTo(destBp.getX() + 0.5, destBp.getY(), destBp.getZ() + 0.5);
+                if (patch != null) {
+                    CombatAiBrain.playAnim(patch, "epicfight:biped/living/idle");
+                }
+                mob.getNavigation().stop();
+                st.steps++;
+                st.hitDealtThisSwing = false;
+                st.stepIframeTicks = isTntEvade ? 10 : 6; // 0.3s normal Ender Step i-frame, 0.5s TNT
+                st.stepCd = isTntEvade ? 20 : 60;         // 3.0s normal Ender Step CD, 1.0s TNT
+                return true;
+            }
+        }
+
+        // S2 (or S3 fallback): Snappy step_backward (cancels cleanly to idle when stepIframeTicks reaches 0)
+        CombatAiBrain.playAnim(patch, "epicfight:biped/skill/step_backward");
+        double rollSpeed = 0.22;
+        double rx = dir.x * rollSpeed;
+        double ry = Math.max(mob.getDeltaMovement().y, 0.05);
+        double rz = dir.z * rollSpeed;
+        if (Double.isFinite(rx) && Double.isFinite(ry) && Double.isFinite(rz)) {
+            mob.setDeltaMovement(rx, Math.min(0.4, ry), rz);
+            mob.hasImpulse = true;
+            mob.hurtMarked = true;
+        }
+        mob.getNavigation().stop();
+
+        level.sendParticles(ParticleTypes.POOF, origin.x, origin.y + 0.3, origin.z, 6, 0.25, 0.1, 0.25, 0.04);
+        level.playSound(null, mob.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 0.45f, 1.35f);
         st.steps++;
         st.stepIframeTicks = 10; // 0.5s clean evade window
-        st.stepCd = 28;          // Sharp 1.4s cooldown
+        boolean isS2Only = mob.getTags().contains(SquadRosterManager.TAG_STYLE_02)
+                && !mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        st.stepCd = (!isTntEvade && isS2Only) ? 45 : 20; // S2 normal: 2.25s, TNT/S3: 1.0s
         return true;
     }
 
@@ -762,7 +870,7 @@ public class SquadTactics {
                 st.lastNavTargetPos = null;
                 SquadCoordinator.claimTarget(mob.getUUID(), st.claimedTargetId, null);
                 st.claimedTargetId = null;
-                if (attacker instanceof Monster m && m.isAlive()) {
+                if (attacker instanceof Mob m && m.isAlive() && !SquadCoordinator.isSameSquad(mob, m)) {
                     mob.setTarget(m);
                 }
                 LOGGER.info(String.format(Locale.ROOT,

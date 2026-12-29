@@ -401,13 +401,13 @@
   },
   {
     "id": "wom:moonless",
-    "tab": "T4",
-    "stage": "stage_craft_wom_t4_blades",
-    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
-    "an": 15.0,
-    "imp": 1.2,
+    "tab": "T5",
+    "stage": "stage_craft_t5_moonless",
+    "source": "Mở từ Cổ Thư Thần Binh (Mythic Scroll) — Hầm ngục Bậc 5 (100%) / Bậc 4 (15%)",
+    "an": 35.0,
+    "imp": 1.8,
     "ms": 3,
-    "note": ""
+    "note": "DMG 16 · Đã nâng lên T5"
   },
   {
     "id": "wom:ender_blaster",
@@ -2040,6 +2040,26 @@
     "note": "DMG 15 · 20% hút máu"
   },
   {
+    "id": "efn:yamato_dmc_in_sheath",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Smithing: Nether Star (template) + Uchigatana + Trứng Rồng",
+    "an": 75.0,
+    "imp": 1.5,
+    "ms": 8,
+    "note": "Tự gắn trọn bộ enchant & mở skill độc quyền EFN Yamato"
+  },
+  {
+    "id": "efn:yamato_dmc4_in_sheath",
+    "tab": "GOD",
+    "stage": "",
+    "source": "Smithing: Trứng Rồng (template) + Uchigatana + Nether Star",
+    "an": 75.0,
+    "imp": 1.5,
+    "ms": 8,
+    "note": "Tự gắn trọn bộ enchant & mở skill độc quyền EFN Yamato"
+  },
+  {
     "id": "wom:satsujin",
     "tab": "GOD",
     "stage": "",
@@ -2313,300 +2333,1080 @@
     "id": "fantasy_armor:chess_board_knight_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Đào Nhanh I, Hồi Máu I, Sức Mạnh I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:crucible_knight_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Kháng Lửa I, Hồi Máu I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:dark_cover_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I, Sức Mạnh I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:dark_lord_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Nhìn Đêm I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:dawncrest_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:dead_gladiator_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:dragonslayer_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:eclipse_soldier_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Kháng Cự I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:evening_ghost_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I, Nhìn Đêm I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:flesh_of_the_feaster_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Kháng Cự I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:fog_guard_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Kháng Lửa I, Kháng Cự I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:forgotten_trace_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Đào Nhanh I, Hồi Máu I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:gilded_hunt_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Nhảy Cao I, Sức Mạnh I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:golden_execution_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:golden_horns_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Đào Nhanh II\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:grave_sentinel_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:hero_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:lady_maria_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Hồi Máu I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:malenia_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:old_knight_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Kháng Cự I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:ornstein_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I, Kháng Cự I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:redeemer_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Sức Mạnh I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:ronin_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Nhảy Cao I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:silver_knight_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: May Mắn I, Sức Mạnh I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:spark_of_dawn_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Nhìn Đêm I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:sunset_wings_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Nhảy Cao I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:thief_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Nhảy Cao I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:twinned_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Hồi Máu I, Đào Nhanh II\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:wandering_wizard_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Thở Dưới Nước I, Nhìn Đêm I, Kháng Lửa I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
   },
   {
     "id": "fantasy_armor:wind_worshipper_chestplate",
     "tab": "ARMOR",
     "stage": "",
-    "source": "Swap từ giáp Sắt (+0), nâng +1→+5 giữ nguyên Enchant (Polymorph)",
+    "source": "1. Cắt giáp Sắt ở Stonecutter (+0).\n2. Ghép Ấn +1(Vàng) +2(Ngọc+KC) +3(KC) +4(Neth+Táo) +5(Sao/Tim).\n3. Mặc giáp (hoặc tay phụ), chuột phải Ấn nâng bậc. Giữ Enchant!",
     "an": 0,
     "imp": 0,
     "ms": 0,
-    "note": "Thời trang: +0 (10/0) → +5 (35/25, W 64, SA 20)"
+    "note": "★ 4/4 +5: Nhảy Cao I\n+0 Sắt 10/0 • +1 Vàng 10/4\n+2 Ngọc 15/10 • +3 KC 15/15\n+4 Neth 25/20 • +5 End 35/25\nNặng W: 45/22/50/56/60/64 | SA: 7.5→20"
+  },
+  {
+    "id": "efn:exsiliumgladius",
+    "tab": "T5",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Tech Knight (epic_mobs:tech_knight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • 15 DMG"
+  },
+  {
+    "id": "epic_mobs:frost_reaver",
+    "tab": "T5",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Frost Knight: Reborn (epic_mobs:frost_knight_reborn)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • 15 DMG"
+  },
+  {
+    "id": "epic_mobs:incrision",
+    "tab": "T4",
+    "stage": "",
+    "source": "Đã gỡ công thức mở (Epic Mobs) — Vật phẩm đặc biệt",
+    "an": 100.0,
+    "imp": 2.3,
+    "ms": 5,
+    "note": "13 DMG • 100% Xuyên Giáp"
+  },
+  {
+    "id": "epic_mobs:the_gun",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Hunter Corvus (epic_mobs:black_hat)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • 12 DMG"
+  },
+  {
+    "id": "epicfight_dd:iudex_gundyr_halberd",
+    "tab": "T5",
+    "stage": "stage_craft_t5_iudex_gundyr_halberd",
+    "source": "Cổ Thư Thần Binh (Mythic Scroll) hoặc rơi từ Boss Đỉnh (25%)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "16 DMG • SPD 1.60"
+  },
+  {
+    "id": "epicfight_dd:sanguineus",
+    "tab": "T5",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Arachne (epicfight_arachne:arachne)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • 15 DMG"
+  },
+  {
+    "id": "essence:withered_greataxe",
+    "tab": "T5",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Withered Slave Knight (essence:withered_slave_knight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • 16 DMG • SPD 1.60"
+  },
+  {
+    "id": "simplyswords:iron_chakram",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_chakram",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Nguyệt Luân Chakram (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_chakram",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_chakram",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Nguyệt Luân Chakram (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_chakram",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_chakram",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Nguyệt Luân Chakram (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_chakram",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_chakram",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Nguyệt Luân Chakram (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_claymore",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_claymore",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Kiếm Claymore (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_claymore",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_claymore",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Kiếm Claymore (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_claymore",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_claymore",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Kiếm Claymore (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_claymore",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_claymore",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Kiếm Claymore (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_cutlass",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Hải Tặc Đao Cutlass (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_cutlass",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Hải Tặc Đao Cutlass (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_cutlass",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Hải Tặc Đao Cutlass (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_cutlass",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_cutlass",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Hải Tặc Đao Cutlass (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_glaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_glaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Đao Glaive (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_glaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_glaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Đao Glaive (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_glaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_glaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Đao Glaive (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_glaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_glaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Đao Glaive (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Rìu Chiến Greataxe (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Rìu Chiến Greataxe (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Rìu Chiến Greataxe (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_greataxe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greataxe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Rìu Chiến Greataxe (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_greathammer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Chùy Greathammer (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_greathammer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Chùy Greathammer (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_greathammer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Chùy Greathammer (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_greathammer",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_greathammer",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Đại Chùy Greathammer (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kích Halberd (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kích Halberd (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kích Halberd (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_halberd",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_halberd",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kích Halberd (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_katana",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_katana",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Katana SimplySwords (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_katana",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_katana",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Katana SimplySwords (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_katana",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_katana",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Katana SimplySwords (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_katana",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_katana",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Katana SimplySwords (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kiếm Longsword (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kiếm Longsword (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kiếm Longsword (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_longsword",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_longsword",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Kiếm Longsword (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Liễu Kiếm Rapier (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Liễu Kiếm Rapier (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Liễu Kiếm Rapier (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Liễu Kiếm Rapier (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Lưỡi Hái Scythe (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Lưỡi Hái Scythe (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Lưỡi Hái Scythe (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_scythe",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_scythe",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Lưỡi Hái Scythe (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_spear",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Thương Spear (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_spear",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Thương Spear (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_spear",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Thương Spear (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_spear",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_spear",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Trường Thương Spear (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_twinblade",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_twinblade",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Song Đao Twinblade (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_twinblade",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_twinblade",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Song Đao Twinblade (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_twinblade",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_twinblade",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Song Đao Twinblade (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_twinblade",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_twinblade",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Song Đao Twinblade (Netherite)"
+  },
+  {
+    "id": "simplyswords:iron_warglaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_warglaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Chiến Đao Warglaive (Iron)"
+  },
+  {
+    "id": "simplyswords:gold_warglaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_warglaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Chiến Đao Warglaive (Gold)"
+  },
+  {
+    "id": "simplyswords:diamond_warglaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_warglaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Chiến Đao Warglaive (Diamond)"
+  },
+  {
+    "id": "simplyswords:netherite_warglaive",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_warglaive",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Hầm ngục Bậc 3–4",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Chiến Đao Warglaive (Netherite)"
+  },
+  {
+    "id": "epicfight:bokken",
+    "tab": "T2",
+    "stage": "",
+    "source": "Mở mặc định từ đầu game (Crafting Table)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Vũ khí luyện tập cơ bản"
+  },
+  {
+    "id": "epicfight:glove",
+    "tab": "T2",
+    "stage": "",
+    "source": "Mở mặc định từ đầu game (Crafting Table)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Găng tay chiến đấu cơ bản"
+  },
+  {
+    "id": "epicfight_dd:blood_knife",
+    "tab": "T4",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Dòng Daggers",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Dao Găm Huyết (DawnDay)"
+  },
+  {
+    "id": "epicfight_dd:stone_knife",
+    "tab": "T2",
+    "stage": "stage_craft_epicfight_dagger",
+    "source": "Mở từ Cuộn Sơ Cấp (Common Scroll) — Dòng Daggers",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Dao Găm Đá (DawnDay)"
+  },
+  {
+    "id": "refm:amethyst_rapier",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Dòng Rapier",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Liễu Kiếm Thạch Anh Tím"
+  },
+  {
+    "id": "refm:misery",
+    "tab": "T4",
+    "stage": "stage_craft_simplyswords_rapier",
+    "source": "Mở từ Cuộn Cổ Đại (Ancient Scroll) — Dòng Rapier",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "Liễu Kiếm Misery"
+  },
+  {
+    "id": "epic_mobs:karapier",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Karin (epic_mobs:karin)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Nhẹ • 850 HP"
+  },
+  {
+    "id": "epic_mobs:emerald_machete",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: General Phoenix (epic_mobs:phoenix_fight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Nhẹ • 800 HP"
+  },
+  {
+    "id": "epic_mobs:bronzeaxe",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Bronze Champion (epic_mobs:bronzer)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Nhẹ • 800 HP"
+  },
+  {
+    "id": "epic_mobs:froststabber",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Frost Knight P1 (epic_mobs:frost_knight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Nhẹ • 800 HP"
+  },
+  {
+    "id": "epic_mobs:knightsword",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: The Knight (epic_mobs:the_knight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Nhẹ • 800 HP"
+  },
+  {
+    "id": "epic_mobs:trailblaze",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Dragon Huntress Infernal (epic_mobs:infernal_fight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Trung • 1,200 HP"
+  },
+  {
+    "id": "epic_mobs:frost_trident",
+    "tab": "T4",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Frost Marshal Orion (epic_mobs:frost_marshall_fight)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Trung • 1,200 HP"
+  },
+  {
+    "id": "efn:flag_bearer",
+    "tab": "T5",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Leonidas (epicfight_leonidas:leonidas)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Đỉnh • 1,500 HP"
+  },
+  {
+    "id": "essence:enlightened_staff",
+    "tab": "T5",
+    "stage": "",
+    "source": "Độc quyền hạ gục lần đầu: Enlightened One (essence:enlightened_one)",
+    "an": 0.0,
+    "imp": 0.0,
+    "ms": 0,
+    "note": "First-Kill Exclusive • Boss Essence • 1,000 HP"
   }
 ]

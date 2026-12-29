@@ -92,7 +92,7 @@ public class SquadConfigLoader {
     public static class RosterRules {
         public int baseMaxSoldiers = 2;
         public int reviveCooldownSeconds = 180;
-        public float offlineRegenHpPerTick = 0.02f; // +1 HP / 50 ticks (Regen I)
+        public float offlineRegenHpPerTick = 0.05f; // +1 HP / 20 ticks (1 HP/s)
         public float baseMaxHp = 24.0f;
         public float baseDamage = 5.0f;
         public float baseMoveSpeed = 0.34f;
@@ -162,13 +162,19 @@ public class SquadConfigLoader {
         public int tier;
         public String name;
         public float bonusMaxHp;
+        public float armorPoints;
         public int costXpLevels;
         public Map<String, Integer> costItems = new LinkedHashMap<>();
         public String helmet, chestplate, leggings, boots;
         public ArmorTier() {}
         public ArmorTier(int tier, String name, float bonusMaxHp, int costXpLevels, Map<String, Integer> costItems,
                          String helmet, String chestplate, String leggings, String boots) {
-            this.tier = tier; this.name = name; this.bonusMaxHp = bonusMaxHp; this.costXpLevels = costXpLevels;
+            this(tier, name, bonusMaxHp, 0.0f, costXpLevels, costItems, helmet, chestplate, leggings, boots);
+        }
+        public ArmorTier(int tier, String name, float bonusMaxHp, float armorPoints, int costXpLevels, Map<String, Integer> costItems,
+                         String helmet, String chestplate, String leggings, String boots) {
+            this.tier = tier; this.name = name; this.bonusMaxHp = bonusMaxHp; this.armorPoints = armorPoints;
+            this.costXpLevels = costXpLevels;
             this.costItems = new LinkedHashMap<>(costItems);
             this.helmet = helmet; this.chestplate = chestplate; this.leggings = leggings; this.boots = boots;
         }
@@ -181,10 +187,15 @@ public class SquadConfigLoader {
         public int costXpLevels;
         public Map<String, Integer> costItems = new LinkedHashMap<>();
         public String item;
+        public String itemStyle02;
         public WeaponTier() {}
         public WeaponTier(int tier, String name, float bonusDamage, int costXpLevels, Map<String, Integer> costItems, String item) {
             this.tier = tier; this.name = name; this.bonusDamage = bonusDamage; this.costXpLevels = costXpLevels;
             this.costItems = new LinkedHashMap<>(costItems); this.item = item;
+        }
+        public String resolveItem(boolean isStyle02Only) {
+            if (isStyle02Only && itemStyle02 != null && !itemStyle02.isBlank()) return itemStyle02;
+            return item;
         }
     }
 

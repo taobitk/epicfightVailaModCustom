@@ -13,7 +13,11 @@
     "VoodooMagicSkillMixin",
     "LatentRetributionSkillMixin",
     "CriticalKnowledgeSkillMixin",
-    "LethalFocusSkillMixin"
+    "LethalFocusSkillMixin",
+    "EnderStepSatsujinMixin"
+  ],
+  "client": [
+    "SkillBookScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

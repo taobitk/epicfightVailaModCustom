@@ -1,6 +1,7 @@
 package com.newgame.combatai.mixin;
 
 import com.newgame.combatai.CombatAiMod;
+import com.newgame.combatai.roster.SquadRosterManager;
 import com.newgame.combatai.squad.SquadCoordinator;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,9 +43,10 @@ public abstract class AnimatedAttackGoalMixin<T extends MobPatch<?>> {
     private boolean combatAi$shouldPace() {
         if (!(this.mobpatch instanceof HumanoidMobPatch<?>)) return false;
         LivingEntity orig = this.mobpatch.getOriginal();
+        if (orig.getTags().contains(SquadRosterManager.TAG_STYLE_02)) return false;
+        if (orig.getTags().contains(SquadCoordinator.TAG_ALLY)) return true; // STYLE_01 matches zombie 18t cadence
         if (!(orig instanceof Monster monster)) return false;
-        return !monster.getTags().contains(SquadCoordinator.TAG_ALLY)
-                && !monster.getTags().contains(CombatAiMod.TAG_MASTER);
+        return !monster.getTags().contains(CombatAiMod.TAG_MASTER);
     }
 
     @Unique
@@ -82,10 +84,19 @@ public abstract class AnimatedAttackGoalMixin<T extends MobPatch<?>> {
     )
     private boolean combatAi$gateComboProceed(EntityState state) {
         boolean can = state.canBasicAttack();
-        if (!can || !combatAi$shouldPace()) return can;
+        if (!can || !(this.mobpatch instanceof HumanoidMobPatch<?>)) return can;
         LivingEntity mob = this.mobpatch.getOriginal();
+        // STYLE_02 / STYLE_03 squad allies: keep crisp mobs_epicfied cadence (no 18t throttle),
+        // but still stop air-swinging when the target moves outside weapon reach (hitbox edge-to-edge!).
+        if (mob.getTags().contains(SquadRosterManager.TAG_STYLE_02)) {
+            LivingEntity target = this.mobpatch.getTarget();
+            return target != null && target.isAlive()
+                    && SquadCoordinator.edgeDistance(mob, target) <= combatAi$maxMeleeReach();
+        }
+        if (!combatAi$shouldPace()) return can;
         LivingEntity target = this.mobpatch.getTarget();
-        if (target == null || !target.isAlive() || mob.distanceTo(target) > combatAi$maxMeleeReach()) {
+        if (target == null || !target.isAlive()
+                || SquadCoordinator.edgeDistance(mob, target) > combatAi$maxMeleeReach()) {
             return false;
         }
         return (mob.tickCount - this.combatAi$lastExecuteTick) >= MIN_COMBO_STEP_TICKS;

@@ -1,9 +1,11 @@
 package com.taobitk.attackstamina;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 import yesman.epicfight.api.animation.types.AttackAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
@@ -12,6 +14,10 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.capabilities.item.WeaponCategory;
 import yesman.epicfight.world.entity.ai.attribute.EpicFightAttributes;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * 4-tier weapon stamina multiplier detector using:
  *   1) Actual AttackAnimation totalTime (so light-feeling "great" weapons aren't over-penalized)
@@ -19,9 +25,59 @@ import yesman.epicfight.world.entity.ai.attribute.EpicFightAttributes;
  *   3) Real player combat stats (attack_speed & impact)
  */
 public final class WeaponStaminaHelper {
+    private static final Map<UUID, Integer> LAST_DRAIN_TICK = new ConcurrentHashMap<>();
+
     private WeaponStaminaHelper() {}
 
+    public static boolean isZeroStaminaWeapon(Player player) {
+        ItemStack mainHand = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (mainHand.isEmpty()) return false;
+        ResourceLocation rl = ForgeRegistries.ITEMS.getKey(mainHand.getItem());
+        if (rl == null) return false;
+        String id = rl.toString();
+        var list = AttackStaminaConfig.ZERO_STAMINA_WEAPONS.get();
+        return list != null && list.contains(id);
+    }
+
+    /**
+     * Drains attack stamina once per swing (deduped across BasicAttackMixin and AttackAnimationStaminaMixin
+     * so custom combo engines like EFN Nightfall & DevilMineCraft cannot bypass stamina drain).
+     */
+    public static void drainAttackStamina(ServerPlayerPatch patch, boolean forceAir) {
+        if (!AttackStaminaConfig.ENABLE_ATTACK_STAMINA.get() || patch == null) return;
+        Player player = patch.getOriginal();
+        if (player == null || player.isCreative() || player.isSpectator()) return;
+        if (isZeroStaminaWeapon(player)) return;
+
+        int now = player.tickCount;
+        Integer prev = LAST_DRAIN_TICK.get(player.getUUID());
+        if (prev != null && now >= prev && (now - prev) <= 1) return;
+
+        boolean isAir = forceAir || (!player.onGround() && !player.isInWater());
+        float baseCost = isAir
+                ? AttackStaminaConfig.AIR_ATTACK_COST.get().floatValue()
+                : AttackStaminaConfig.BASIC_ATTACK_COST.get().floatValue();
+
+        float mult = getWeaponMultiplier(patch, player);
+        float finalCost = baseCost * mult;
+        if (finalCost <= 0.0001f) return;
+
+        LAST_DRAIN_TICK.put(player.getUUID(), now);
+
+        float before = patch.getStamina();
+        float after = Math.max(0.0f, before - finalCost);
+        patch.setStamina(after);
+        patch.resetActionTick();
+
+        if (before < finalCost || after <= 0.01f) {
+            ((ExhaustionAccessor) patch).attackStamina$triggerExhaustion(
+                    AttackStaminaConfig.EXHAUSTED_DURATION_TICKS.get()
+            );
+        }
+    }
+
     public static float getWeaponMultiplier(ServerPlayerPatch patch, Player player) {
+        if (isZeroStaminaWeapon(player)) return 0.0f;
         ItemStack mainHand = player.getItemInHand(InteractionHand.MAIN_HAND);
         CapabilityItem cap = EpicFightCapabilities.getItemStackCapability(mainHand);
         WeaponCategory cat = cap != null ? cap.getWeaponCategory() : CapabilityItem.WeaponCategories.FIST;

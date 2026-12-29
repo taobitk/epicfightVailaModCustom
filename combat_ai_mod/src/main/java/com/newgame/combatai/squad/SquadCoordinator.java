@@ -3,12 +3,25 @@ package com.newgame.combatai.squad;
 import com.newgame.combatai.roster.SoldierRecord;
 import com.newgame.combatai.roster.SquadRosterManager;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,6 +41,101 @@ public class SquadCoordinator {
     public static final String TAG_ALLY = "squad_ally";
     public static final String NBT_OWNER = "CombatAiOwner";
     public static final String NBT_SLOT = "CombatAiSlot";
+
+    /**
+     * Exact edge-to-edge Euclidean distance between two entities' AABB hitboxes.
+     * Returns 0.0 when hitboxes overlap so large bosses (dragon, giant modded mobs) are never missed.
+     */
+    public static double edgeDistance(Entity a, Entity b) {
+        if (a == null || b == null) return Double.MAX_VALUE;
+        AABB ba = a.getBoundingBox();
+        AABB bb = b.getBoundingBox();
+        double dx = Math.max(0.0, Math.max(ba.minX - bb.maxX, bb.minX - ba.maxX));
+        double dy = Math.max(0.0, Math.max(ba.minY - bb.maxY, bb.minY - ba.maxY));
+        double dz = Math.max(0.0, Math.max(ba.minZ - bb.maxZ, bb.minZ - ba.maxZ));
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /** Returns true for peaceful/friendly creatures excluded by HOSTILES_ONLY scope. */
+    public static boolean isPeacefulEntity(Mob mob) {
+        if (mob == null) return true;
+        if (mob instanceof AbstractVillager || mob instanceof IronGolem) return true;
+        if (mob instanceof Animal || mob instanceof WaterAnimal || mob instanceof AmbientCreature) return true;
+        if (mob instanceof TamableAnimal ta && ta.isTame()) return true;
+        ResourceLocation typeId = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+        if (typeId != null) {
+            String ns = typeId.getNamespace();
+            if ("guardvillagers".equals(ns) || "easy_npc".equals(ns)) return true;
+        }
+        return false;
+    }
+
+    public static SoldierRecord.TargetScope getTargetScope(Entity npc) {
+        if (npc == null) return SoldierRecord.TargetScope.HOSTILES_ONLY;
+        var tags = npc.getTags();
+        if (tags.contains(SquadRosterManager.TAG_SCOPE_ALL)) return SoldierRecord.TargetScope.ALL;
+        if (tags.contains(SquadRosterManager.TAG_SCOPE_DEFENSIVE)) return SoldierRecord.TargetScope.DEFENSIVE;
+        return SoldierRecord.TargetScope.HOSTILES_ONLY;
+    }
+
+    /**
+     * Central target filter for all 3 TargetScope modes:
+     *   ALL:           any alive Mob except owner & same squad.
+     *   HOSTILES_ONLY: any alive Mob except owner, same squad, and peaceful/tamed creatures.
+     *   DEFENSIVE:     only Mobs currently targeting/hurting the NPC, targeting/hurting owner,
+     *                  or marked as owner's focusTarget.
+     */
+    public static boolean isValidTargetForScope(
+            Entity npc,
+            LivingEntity owner,
+            Mob candidate,
+            SoldierRecord.TargetScope scope,
+            long nowTick
+    ) {
+        if (candidate == null || !candidate.isAlive() || candidate == npc) return false;
+        if (isSameSquad(npc, candidate)) return false;
+        if (scope == SoldierRecord.TargetScope.ALL) return true;
+        if (scope == SoldierRecord.TargetScope.HOSTILES_ONLY) {
+            return !isPeacefulEntity(candidate);
+        }
+        // DEFENSIVE:
+        if (candidate.getTarget() == npc) return true;
+        if (owner != null && candidate.getTarget() == owner) return true;
+        if (npc instanceof LivingEntity ln && ln.getLastHurtByMob() == candidate && (ln.tickCount - ln.getLastHurtByMobTimestamp()) <= 160) {
+            return true;
+        }
+        if (owner != null && owner.getLastHurtByMob() == candidate && (owner.tickCount - owner.getLastHurtByMobTimestamp()) <= 160) {
+            return true;
+        }
+        if (userTargetId != null && nowTick <= userTargetUntilTick && userTargetId.equals(candidate.getUUID())) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Derives Epic Fight playSpeed from the NPC's main-hand ATTACK_SPEED modifiers
+     * (base 4.0, iron sword = 1.6 -> 1.30f), clamped to [0.75f, 1.45f].
+     */
+    public static float calcWeaponPlaySpeed(LivingEntity entity) {
+        ItemStack stack = entity.getMainHandItem();
+        if (stack.isEmpty()) return 1.30f;
+        double base = 4.0;
+        double add = 0.0;
+        double mulBase = 0.0;
+        double mulTotal = 1.0;
+        for (AttributeModifier mod : stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_SPEED)) {
+            switch (mod.getOperation()) {
+                case ADDITION -> add += mod.getAmount();
+                case MULTIPLY_BASE -> mulBase += mod.getAmount();
+                case MULTIPLY_TOTAL -> mulTotal *= (1.0 + mod.getAmount());
+            }
+        }
+        double weaponSpeed = (base + add) * (1.0 + mulBase) * mulTotal;
+        if (!Double.isFinite(weaponSpeed) || weaponSpeed <= 0.1) return 1.30f;
+        float scaled = (float) (1.30 * (weaponSpeed / 1.6));
+        return Math.max(0.75f, Math.min(1.45f, scaled));
+    }
 
     public enum AlgoMode {
         NAIVE_CLOSEST,
@@ -102,22 +210,65 @@ public class SquadCoordinator {
         return data.contains(NBT_SLOT) ? data.getInt(NBT_SLOT) : 0;
     }
 
-    /** True when two entities belong to the same squad (supports real Player owners & sim benchmarks). */
+    // Cached reflection handles for optional FTB Teams compatibility
+    private static boolean ftbTeamsChecked = false;
+    private static java.lang.reflect.Method ftbApiMethod = null;
+    private static java.lang.reflect.Method ftbGetManagerMethod = null;
+    private static java.lang.reflect.Method ftbAreSameTeamMethod = null;
+
+    /** True when two player UUIDs are identical or belong to the same FTB Team (if FTB Teams is loaded). */
+    public static boolean areSameOwnerOrFtbTeam(UUID a, UUID b) {
+        if (a == null || b == null) return false;
+        if (a.equals(b)) return true;
+        if (!ftbTeamsChecked) {
+            ftbTeamsChecked = true;
+            try {
+                Class<?> apiCls = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
+                ftbApiMethod = apiCls.getMethod("api");
+                Class<?> apiInner = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI$API");
+                ftbGetManagerMethod = apiInner.getMethod("getManager");
+                Class<?> mgrCls = Class.forName("dev.ftb.mods.ftbteams.api.TeamManager");
+                ftbAreSameTeamMethod = mgrCls.getMethod("arePlayersInSameTeam", UUID.class, UUID.class);
+            } catch (Throwable ignored) {
+                ftbApiMethod = null;
+                ftbGetManagerMethod = null;
+                ftbAreSameTeamMethod = null;
+            }
+        }
+        if (ftbApiMethod != null && ftbGetManagerMethod != null && ftbAreSameTeamMethod != null) {
+            try {
+                Object api = ftbApiMethod.invoke(null);
+                if (api == null) return false;
+                Object mgr = ftbGetManagerMethod.invoke(api);
+                if (mgr == null) return false;
+                Object res = ftbAreSameTeamMethod.invoke(mgr, a, b);
+                return Boolean.TRUE.equals(res);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /** True when two entities belong to the same squad or same FTB Team (supports real Player owners & sim benchmarks). */
     public static boolean isSameSquad(Entity a, Entity b) {
         if (a == null || b == null) return false;
         if (a.getUUID().equals(b.getUUID())) return true;
         if (isAlly(a) && isAlly(b)) {
             UUID oa = getOwnerUUID(a);
             UUID ob = getOwnerUUID(b);
-            return oa == null || ob == null || oa.equals(ob);
+            return oa == null || ob == null || areSameOwnerOrFtbTeam(oa, ob);
         }
         if (a instanceof Player && b.getTags().contains(TAG_ALLY)) {
             UUID ob = getOwnerUUID(b);
-            return ob != null && ob.equals(a.getUUID());
+            return ob != null && areSameOwnerOrFtbTeam(a.getUUID(), ob);
         }
         if (b instanceof Player && a.getTags().contains(TAG_ALLY)) {
             UUID oa = getOwnerUUID(a);
-            return oa != null && oa.equals(b.getUUID());
+            return oa != null && areSameOwnerOrFtbTeam(oa, b.getUUID());
+        }
+        if (a instanceof Player && b instanceof Player) {
+            return areSameOwnerOrFtbTeam(a.getUUID(), b.getUUID());
         }
         return false;
     }

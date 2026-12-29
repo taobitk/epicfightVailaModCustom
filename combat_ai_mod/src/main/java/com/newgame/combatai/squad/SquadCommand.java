@@ -2,6 +2,7 @@ package com.newgame.combatai.squad;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.newgame.combatai.roster.OriginClassHelper;
 import com.newgame.combatai.roster.SoldierRecord;
 import com.newgame.combatai.roster.SquadConfigLoader;
 import com.newgame.combatai.roster.SquadRosterManager;
@@ -47,6 +48,13 @@ public class SquadCommand {
                                     ctx.getSource().sendSuccess(() -> Component.literal("§a[Squad] Đã tải lại config JSON!"), false);
                                     return 1;
                                 }))
+                        .then(Commands.literal("resetcd")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(SquadCommand::resetCdForSender))
+                        .then(Commands.literal("testswap")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.literal("on").executes(ctx -> setTestSwap(ctx, true)))
+                                .then(Commands.literal("off").executes(ctx -> setTestSwap(ctx, false))))
                         .then(Commands.literal("summon")
                                 .executes(ctx -> summonForSender(ctx, -1))
                                 .then(Commands.literal("hove").executes(ctx -> summonForSender(ctx, 0)))
@@ -62,6 +70,39 @@ public class SquadCommand {
             return 1;
         } catch (Exception e) {
             ctx.getSource().sendFailure(Component.literal("§cChỉ người chơi trong game mới mở được GUI."));
+            return 0;
+        }
+    }
+
+    private static int setTestSwap(CommandContext<CommandSourceStack> ctx, boolean enabled) {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            if (enabled) {
+                player.addTag(OriginClassHelper.TAG_TEST_SWAP);
+                ctx.getSource().sendSuccess(() -> Component.literal("§a[Squad] Đã BẬT nút đổi hệ ẩn (01 ⇄ 02 ⇄ 03) trong GUI!"), false);
+            } else {
+                player.removeTag(OriginClassHelper.TAG_TEST_SWAP);
+                ctx.getSource().sendSuccess(() -> Component.literal("§e[Squad] Đã TẮT nút đổi hệ ẩn (khóa theo class Origin)."), false);
+            }
+            return 1;
+        } catch (Exception e) {
+            ctx.getSource().sendFailure(Component.literal("§cChỉ người chơi trong game mới dùng được lệnh này!"));
+            return 0;
+        }
+    }
+
+    private static int resetCdForSender(CommandContext<CommandSourceStack> ctx) {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            int cleared = SquadRosterManager.resetAllReviveCooldowns(player);
+            if (cleared > 0) {
+                ctx.getSource().sendSuccess(() -> Component.literal("§a[Squad] Đã huỷ cooldown hồi sinh cho " + cleared + " lính!"), false);
+            } else {
+                ctx.getSource().sendSuccess(() -> Component.literal("§e[Squad] Không có lính nào đang chờ hồi sinh."), false);
+            }
+            return cleared;
+        } catch (Exception e) {
+            ctx.getSource().sendFailure(Component.literal("§cChỉ người chơi trong game mới dùng được lệnh này!"));
             return 0;
         }
     }

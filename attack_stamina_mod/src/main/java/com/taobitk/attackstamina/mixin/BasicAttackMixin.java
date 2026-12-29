@@ -33,31 +33,6 @@ public abstract class BasicAttackMixin {
      */
     @Inject(method = "executeOnServer", at = @At("TAIL"))
     private void attackStamina$drainAttackStamina(SkillContainer container, FriendlyByteBuf args, CallbackInfo ci) {
-        if (!AttackStaminaConfig.ENABLE_ATTACK_STAMINA.get()) return;
-
-        ServerPlayerPatch patch = container.getServerExecutor();
-        if (patch == null) return;
-
-        Player player = patch.getOriginal();
-        if (player == null || player.isCreative() || player.isSpectator()) return;
-
-        boolean isAir = !player.onGround() && !player.isInWater();
-        float baseCost = isAir
-                ? AttackStaminaConfig.AIR_ATTACK_COST.get().floatValue()
-                : AttackStaminaConfig.BASIC_ATTACK_COST.get().floatValue();
-
-        float mult = WeaponStaminaHelper.getWeaponMultiplier(patch, player);
-        float finalCost = baseCost * mult;
-
-        float before = patch.getStamina();
-        float after = Math.max(0.0f, before - finalCost);
-        patch.setStamina(after);
-        patch.resetActionTick();
-
-        if (before < finalCost || after <= 0.01f) {
-            ((ExhaustionAccessor) patch).attackStamina$triggerExhaustion(
-                    AttackStaminaConfig.EXHAUSTED_DURATION_TICKS.get()
-            );
-        }
+        WeaponStaminaHelper.drainAttackStamina(container.getServerExecutor(), false);
     }
 }

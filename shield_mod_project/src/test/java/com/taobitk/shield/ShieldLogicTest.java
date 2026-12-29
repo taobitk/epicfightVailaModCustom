@@ -123,29 +123,35 @@ public class ShieldLogicTest {
     }
 
     /**
-     * Test 4: Kiểm tra công thức hồi khiên:
-     * Regen/s = (HP * 15%) + (Armor * 5%) + (Toughness * 5%)
+     * Test 4: Kiểm tra công thức hồi khiên (đã nerf 50% mặc định):
+     * Regen/s = ((HP * 15%) + (Armor * 5%) + (Toughness * 5%)) * 0.5
      */
     public static void testRegenFormula() {
-        // 1. Giáp Da: HP 20, Armor 7, Toughness 0 -> 20*0.15 + 7*0.05 + 0 = 3.0 + 0.35 = 3.35/s
+        // 1. Giáp Da: HP 20, Armor 7, Toughness 0 -> 3.35 * 0.5 = 1.675/s
         double rDa = ShieldLogic.calculateRegenPerSecond(20.0, 7.0, 0.0);
-        assertEquals(true, Math.abs(rDa - 3.35) < 0.0001, "Regen giáp da phải là 3.35/s");
-        assertEquals(true, Math.abs(ShieldLogic.calculateRegenPerStep(20.0, 7.0, 0.0) - 0.335) < 0.0001,
-                "Regen per step giáp da phải là 0.335");
+        assertEquals(true, Math.abs(rDa - 1.675) < 0.0001, "Regen giáp da phải là 1.675/s");
+        assertEquals(true, Math.abs(ShieldLogic.calculateRegenPerStep(20.0, 7.0, 0.0) - 0.1675) < 0.0001,
+                "Regen per step giáp da phải là 0.1675");
 
-        // 2. Giáp Sắt: HP 20, Armor 15, Toughness 0 -> 20*0.15 + 15*0.05 + 0 = 3.0 + 0.75 = 3.75/s
+        // 2. Giáp Sắt: HP 20, Armor 15, Toughness 0 -> 3.75 * 0.5 = 1.875/s
         double rSat = ShieldLogic.calculateRegenPerSecond(20.0, 15.0, 0.0);
-        assertEquals(true, Math.abs(rSat - 3.75) < 0.0001, "Regen giáp sắt phải là 3.75/s");
+        assertEquals(true, Math.abs(rSat - 1.875) < 0.0001, "Regen giáp sắt phải là 1.875/s");
 
-        // 3. Kim Cương (HP 20): HP 20, Armor 20, Toughness 8 -> 20*0.15 + 20*0.05 + 8*0.05 = 3.0 + 1.0 + 0.4 = 4.40/s
+        // 3. Kim Cương (HP 20): HP 20, Armor 20, Toughness 8 -> 4.40 * 0.5 = 2.20/s
         double rKC = ShieldLogic.calculateRegenPerSecond(20.0, 20.0, 8.0);
-        assertEquals(true, Math.abs(rKC - 4.40) < 0.0001, "Regen kim cương HP 20 phải là 4.40/s");
+        assertEquals(true, Math.abs(rKC - 2.20) < 0.0001, "Regen kim cương HP 20 phải là 2.20/s");
 
-        // 4. Netherite (HP 50): HP 50, Armor 20, Toughness 12 -> 50*0.15 + 20*0.05 + 12*0.05 = 7.5 + 1.0 + 0.6 = 9.10/s
+        // 4. Netherite (HP 50): HP 50, Armor 20, Toughness 12 -> 9.10 * 0.5 = 4.55/s
         double rNether = ShieldLogic.calculateRegenPerSecond(50.0, 20.0, 12.0);
-        assertEquals(true, Math.abs(rNether - 9.10) < 0.0001, "Regen netherite HP 50 phải là 9.10/s");
+        assertEquals(true, Math.abs(rNether - 4.55) < 0.0001, "Regen netherite HP 50 phải là 4.55/s");
 
-        System.out.println("-> Test 4 (Regen Formula): PASSED");
+        // 5. Nhánh Hộ Khiên (origin_shield): x2 tốc độ mặc định -> về đúng 100% gốc (9.10/s)
+        double rNetherOrigin = ShieldLogic.calculateRegenPerSecond(50.0, 20.0, 12.0, true);
+        assertEquals(true, Math.abs(rNetherOrigin - 9.10) < 0.0001, "Regen Hộ Khiên netherite HP 50 phải là 9.10/s");
+        double rSatOrigin = ShieldLogic.calculateRegenPerSecond(20.0, 15.0, 0.0, true);
+        assertEquals(true, Math.abs(rSatOrigin - 3.75) < 0.0001, "Regen Hộ Khiên giáp sắt phải là 3.75/s");
+
+        System.out.println("-> Test 4 (Regen Formula - 50% default / 2x origin_shield): PASSED");
     }
 
     private static void assertEquals(Object expected, Object actual, String msg) {

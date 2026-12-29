@@ -390,15 +390,20 @@ public class RecipeCodexScreen extends Screen {
                 drawWrapped(g, title, rx + 30, ry + 6, rw - 36, 0xFFFFE599, 2);
                 g.drawString(this.font, un ? "✓ ĐÃ MỞ KHOÁ" : "🔒 CHƯA MỞ KHOÁ", rx + 8, ry + 30, un ? 0xFF55E08A : 0xFFFF7A8A);
                 int yCur = ry + 45;
+                int yLimit = py + ph - 33;
                 yCur = drawItemStats(g, st, selected, rx + 8, yCur, rw - 16);
                 if (selected.note != null && !selected.note.isEmpty()) {
                     yCur += 2;
-                    yCur = drawWrapped(g, selected.note, rx + 8, yCur, rw - 16, 0xFF7EE0FF, 2);
+                    int availNote = Math.max(0, (yLimit - yCur - 18) / 9);
+                    yCur = drawWrapped(g, selected.note, rx + 8, yCur, rw - 16, 0xFF7EE0FF, Math.min(6, Math.max(2, availNote)));
                 }
                 yCur += 4;
-                g.drawString(this.font, "Lấy ở đâu:", rx + 8, yCur, 0xFFD4AF37);
-                yCur += 10;
-                drawWrapped(g, selected.source != null ? selected.source : "Không rõ", rx + 8, yCur, rw - 16, 0xFFCCCCCC, 4);
+                if (yCur + 10 <= yLimit) {
+                    g.drawString(this.font, "Lấy ở đâu:", rx + 8, yCur, 0xFFD4AF37);
+                    yCur += 10;
+                    int availSrc = Math.max(1, (yLimit - yCur) / 9);
+                    drawWrapped(g, selected.source != null ? selected.source : "Không rõ", rx + 8, yCur, rw - 16, 0xFFCCCCCC, Math.min(6, availSrc));
+                }
             } else {
                 g.drawString(this.font, "Không có mục phù hợp", rx + 14, ry + 20, 0xFFAAAAAA);
             }

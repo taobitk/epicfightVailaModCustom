@@ -3,35 +3,51 @@ package com.newgame.combatai.roster;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
  * Persistent record for a single soldier owned by a player.
- * Tracks role, lifecycle state (ACTIVE / RECALLED / DEAD_CD), offline HP regen timestamp,
- * revive cooldown epoch, 4 upgrade tracks, and deposited consumable stacks.
+ * Tracks role, combat style (STYLE_01 agile / STYLE_02 fixed 1.30f / STYLE_03 weapon attack speed),
+ * lifecycle state (ACTIVE / RECALLED / DEAD_CD), offline HP regen timestamp,
+ * revive cooldown epoch, 4 upgrade tracks, custom gear slots, and deposited consumable stacks.
  */
 public class SoldierRecord {
     public enum SoldierState { ACTIVE, RECALLED, DEAD_CD }
     public enum SoldierRole { BODYGUARD, FRONTLINE }
+    public enum CombatStyle { STYLE_01, STYLE_02, STYLE_03 }
+    public enum TargetScope { ALL, HOSTILES_ONLY, DEFENSIVE }
 
     public UUID id;
     public String name;
     public SoldierRole role = SoldierRole.BODYGUARD;
+    public CombatStyle combatStyle = CombatStyle.STYLE_01;
+    public TargetScope targetScope = TargetScope.HOSTILES_ONLY;
     public SoldierState state = SoldierState.RECALLED;
     public UUID entityUuid = null;
 
+    // Custom gear for STYLE_02: 0=MAINHAND, 1=HEAD, 2=CHEST, 3=LEGS, 4=FEET
+    public final ItemStack[] customGear = new ItemStack[5];
+
     public float hp = 24.0f;
     public float maxHp = 24.0f;
+    public float savedMaxHp = 0.0f; // Live maxHp captured on recall (includes armor/buff modifiers)
     public long lastUpdateTick = 0L;
+    public long effectSavedTick = 0L;
     public long reviveReadyEpochSec = 0L;
+    public final List<CompoundTag> savedEffects = new ArrayList<>();
 
     public int armorTier = 0;
     public int weaponTier = 0;
     public int protLevel = 0;
     public int sharpLevel = 0;
+    public int bonusHpLevels = 0; // +1 Max HP per level
 
     // itemId -> count (deposited directly from player's real inventory)
     public final Map<String, Integer> foods = new LinkedHashMap<>();
@@ -42,6 +58,7 @@ public class SoldierRecord {
         this.id = id;
         this.name = name;
         this.role = role;
+        Arrays.fill(this.customGear, ItemStack.EMPTY);
         this.maxHp = SquadConfigLoader.ROSTER.baseMaxHp;
         this.hp = this.maxHp;
     }
@@ -92,8 +109,12 @@ public class SoldierRecord {
         for (SquadConfigLoader.ArmorTier t : SquadConfigLoader.UPGRADES.armorTiers) {
             if (t.tier == armorTier) { bonus = t.bonusMaxHp; break; }
         }
-        this.maxHp = SquadConfigLoader.ROSTER.baseMaxHp + bonus;
-        if (this.hp > this.maxHp) this.hp = this.maxHp;
+        float styleBaseHp = (combatStyle == CombatStyle.STYLE_02)
+                ? 30.0f
+                : SquadConfigLoader.ROSTER.baseMaxHp;
+        this.maxHp = styleBaseHp + bonus + bonusHpLevels;
+        float cap = (savedMaxHp > this.maxHp) ? savedMaxHp : this.maxHp;
+        if (this.hp > cap) this.hp = cap;
     }
 
     public float calcAttackDamage() {
@@ -112,8 +133,9 @@ public class SoldierRecord {
         }
         long dt = nowTick - lastUpdateTick;
         float heal = dt * SquadConfigLoader.ROSTER.offlineRegenHpPerTick;
-        if (heal > 0.0f && hp < maxHp) {
-            hp = Math.min(maxHp, hp + heal);
+        float cap = (savedMaxHp > maxHp) ? savedMaxHp : maxHp;
+        if (heal > 0.0f && hp < cap) {
+            hp = Math.min(cap, hp + heal);
         }
         lastUpdateTick = nowTick;
     }
@@ -128,19 +150,35 @@ public class SoldierRecord {
         tag.putUUID("id", id);
         tag.putString("name", name != null ? name : "Lính");
         tag.putString("role", role.name());
+        tag.putString("style", combatStyle.name());
+        tag.putString("scope", targetScope.name());
         tag.putString("state", state.name());
         if (entityUuid != null) tag.putUUID("entityUuid", entityUuid);
         tag.putFloat("hp", hp);
         tag.putFloat("maxHp", maxHp);
+        tag.putFloat("savedMaxHp", savedMaxHp);
         tag.putLong("lastTick", lastUpdateTick);
+        tag.putLong("effectSavedTick", effectSavedTick);
         tag.putLong("reviveAt", reviveReadyEpochSec);
+        ListTag effList = new ListTag();
+        for (CompoundTag et : savedEffects) {
+            if (et != null) effList.add(et.copy());
+        }
+        tag.put("savedEffects", effList);
         tag.putInt("armor", armorTier);
         tag.putInt("weapon", weaponTier);
         tag.putInt("prot", protLevel);
         tag.putInt("sharp", sharpLevel);
+        tag.putInt("bonusHp", bonusHpLevels);
         tag.put("foods", saveMap(foods));
         tag.put("drinks", saveMap(drinks));
         tag.put("splashes", saveMap(splashes));
+        ListTag gearList = new ListTag();
+        for (int i = 0; i < customGear.length; i++) {
+            ItemStack st = (customGear[i] != null) ? customGear[i] : ItemStack.EMPTY;
+            gearList.add(st.save(new CompoundTag()));
+        }
+        tag.put("customGear", gearList);
         return tag;
     }
 
@@ -150,19 +188,42 @@ public class SoldierRecord {
         SoldierRole role = SoldierRole.BODYGUARD;
         try { role = SoldierRole.valueOf(tag.getString("role")); } catch (Exception ignored) {}
         SoldierRecord r = new SoldierRecord(id, name.isEmpty() ? "Lính" : name, role);
+        try {
+            if (tag.contains("style")) r.combatStyle = CombatStyle.valueOf(tag.getString("style"));
+        } catch (Exception ignored) {}
+        try {
+            if (tag.contains("scope")) r.targetScope = TargetScope.valueOf(tag.getString("scope"));
+        } catch (Exception ignored) {}
         try { r.state = SoldierState.valueOf(tag.getString("state")); } catch (Exception ignored) {}
         if (tag.hasUUID("entityUuid")) r.entityUuid = tag.getUUID("entityUuid");
         r.armorTier = tag.getInt("armor");
         r.weaponTier = tag.getInt("weapon");
         r.protLevel = tag.getInt("prot");
         r.sharpLevel = tag.getInt("sharp");
+        r.bonusHpLevels = tag.getInt("bonusHp");
+        r.savedMaxHp = tag.contains("savedMaxHp") ? tag.getFloat("savedMaxHp") : 0.0f;
         r.recalcMaxHp();
-        r.hp = Math.min(r.maxHp, tag.contains("hp") ? tag.getFloat("hp") : r.maxHp);
+        float cap = (r.savedMaxHp > r.maxHp) ? r.savedMaxHp : r.maxHp;
+        r.hp = Math.min(cap, tag.contains("hp") ? tag.getFloat("hp") : r.maxHp);
         r.lastUpdateTick = tag.getLong("lastTick");
+        r.effectSavedTick = tag.getLong("effectSavedTick");
         r.reviveReadyEpochSec = tag.getLong("reviveAt");
+        r.savedEffects.clear();
+        if (tag.contains("savedEffects", Tag.TAG_LIST)) {
+            ListTag effList = tag.getList("savedEffects", Tag.TAG_COMPOUND);
+            for (int i = 0; i < effList.size(); i++) {
+                r.savedEffects.add(effList.getCompound(i).copy());
+            }
+        }
         loadMap(tag.getList("foods", Tag.TAG_COMPOUND), r.foods);
         loadMap(tag.getList("drinks", Tag.TAG_COMPOUND), r.drinks);
         loadMap(tag.getList("splashes", Tag.TAG_COMPOUND), r.splashes);
+        if (tag.contains("customGear", Tag.TAG_LIST)) {
+            ListTag gearList = tag.getList("customGear", Tag.TAG_COMPOUND);
+            for (int i = 0; i < r.customGear.length && i < gearList.size(); i++) {
+                r.customGear[i] = ItemStack.of(gearList.getCompound(i));
+            }
+        }
         return r;
     }
 

@@ -1,5 +1,6 @@
 package com.newgame.combatai.mixin;
 
+import com.newgame.combatai.roster.SquadRosterManager;
 import com.newgame.combatai.squad.SquadClientHooks;
 import com.newgame.combatai.squad.SquadCoordinator;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,6 +38,25 @@ public abstract class SquadAttackSpeedMixin {
                     || name.contains("[Đánh Biên]") || name.contains("[Player]");
         }
         if (!isSquad) return;
-        cir.setReturnValue(1.8f);
+        boolean isStyle03 = orig.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        if (!isStyle03 && orig.level().isClientSide) {
+            isStyle03 = SquadClientHooks.isSyncedStyle03(orig.getId());
+        }
+        if (!isStyle03 && orig.hasCustomName()) {
+            isStyle03 = orig.getCustomName().getString().contains("[03]");
+        }
+        if (isStyle03) {
+            cir.setReturnValue(1.35f);
+            return;
+        }
+        boolean isStyle02 = orig.getTags().contains(SquadRosterManager.TAG_STYLE_02);
+        if (!isStyle02 && orig.level().isClientSide) {
+            isStyle02 = SquadClientHooks.isSyncedStyle02(orig.getId());
+        }
+        if (!isStyle02 && orig.hasCustomName()) {
+            isStyle02 = orig.getCustomName().getString().contains("[02]");
+        }
+        if (!isStyle02) return; // STYLE_01: keep default mobs_epicfied zombie attack speed!
+        cir.setReturnValue(1.25f);
     }
 }

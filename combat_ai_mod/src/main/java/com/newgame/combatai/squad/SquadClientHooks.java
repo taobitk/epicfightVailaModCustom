@@ -12,6 +12,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import yesman.epicfight.particle.EpicFightParticles;
 
 import java.util.List;
 import java.util.Set;
@@ -23,6 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class SquadClientHooks {
     public static final Set<Integer> SYNCED_ALLY_IDS = ConcurrentHashMap.newKeySet();
+    public static final Set<Integer> SYNCED_STYLE02_IDS = ConcurrentHashMap.newKeySet();
+    public static final Set<Integer> SYNCED_STYLE03_IDS = ConcurrentHashMap.newKeySet();
 
     public static final KeyMapping OPEN_GUI_KEY = new KeyMapping(
             "key.combat_ai_mod.squad_gui",
@@ -42,13 +45,25 @@ public class SquadClientHooks {
         event.enqueueWork(() -> MenuScreens.register(SquadMenus.SOLDIER_MENU.get(), SoldierContainerScreen::new));
     }
 
-    public static void setSyncedAllyIds(List<Integer> ids) {
+    public static void setSyncedAllyIds(List<Integer> ids, List<Integer> style02Ids, List<Integer> style03Ids) {
         SYNCED_ALLY_IDS.clear();
         SYNCED_ALLY_IDS.addAll(ids);
+        SYNCED_STYLE02_IDS.clear();
+        SYNCED_STYLE02_IDS.addAll(style02Ids);
+        SYNCED_STYLE03_IDS.clear();
+        SYNCED_STYLE03_IDS.addAll(style03Ids);
     }
 
     public static boolean isSyncedAlly(int entityId) {
         return SYNCED_ALLY_IDS.contains(entityId);
+    }
+
+    public static boolean isSyncedStyle02(int entityId) {
+        return SYNCED_STYLE02_IDS.contains(entityId);
+    }
+
+    public static boolean isSyncedStyle03(int entityId) {
+        return SYNCED_STYLE03_IDS.contains(entityId);
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -64,8 +79,23 @@ public class SquadClientHooks {
         }
     }
 
-    public static void openRosterScreen(int maxSoldiers, float bgRange, float flRange,
+    public static void openRosterScreen(int maxSoldiers, String originClass, float bgRange, float flRange,
                                         List<SquadNetwork.SoldierDTO> soldiers) {
-        Minecraft.getInstance().setScreen(new SquadRosterScreen(maxSoldiers, bgRange, flRange, soldiers));
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof SquadRosterScreen cur) {
+            cur.updateData(maxSoldiers, originClass, bgRange, flRange, soldiers);
+            return;
+        }
+        mc.setScreen(new SquadRosterScreen(maxSoldiers, originClass, bgRange, flRange, soldiers));
+    }
+
+    public static void spawnAfterimage(int entityId, double x, double y, double z) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        mc.level.addParticle(
+                EpicFightParticles.WHITE_AFTERIMAGE.get(),
+                x, y, z,
+                Double.longBitsToDouble(entityId), 0.0, 0.0
+        );
     }
 }

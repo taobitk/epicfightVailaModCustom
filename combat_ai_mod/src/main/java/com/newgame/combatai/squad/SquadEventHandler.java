@@ -1,21 +1,31 @@
 package com.newgame.combatai.squad;
 
 import com.newgame.combatai.CombatAiBrain;
+import com.newgame.combatai.roster.OriginClassHelper;
 import com.newgame.combatai.roster.SquadRosterManager;
+import yesman.epicfight.world.entity.ai.goal.AnimatedAttackGoal;
+import yesman.epicfight.world.entity.ai.goal.TargetChasingGoal;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -43,8 +53,103 @@ public class SquadEventHandler {
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
+            SquadRosterManager.recallAll(sp);
             SquadNetwork.syncAllyEntityIds(sp);
         }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            SquadRosterManager.recallAll(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            SquadNetwork.syncAllyEntityIds(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerClone(PlayerEvent.Clone event) {
+        if (event.getEntity().level().isClientSide) return;
+        var oldData = event.getOriginal().getPersistentData();
+        var newData = event.getEntity().getPersistentData();
+        if (oldData.contains(SquadRosterManager.NBT_ROSTER)) {
+            newData.put(SquadRosterManager.NBT_ROSTER, oldData.get(SquadRosterManager.NBT_ROSTER).copy());
+        }
+        if (oldData.contains(SquadPlayerConfig.NBT_KEY)) {
+            newData.put(SquadPlayerConfig.NBT_KEY, oldData.get(SquadPlayerConfig.NBT_KEY).copy());
+        }
+        if (oldData.contains(OriginClassHelper.NBT_EXTRA_SLOTS)) {
+            newData.putInt(OriginClassHelper.NBT_EXTRA_SLOTS, oldData.getInt(OriginClassHelper.NBT_EXTRA_SLOTS));
+        }
+        if (event.isWasDeath() && event.getEntity() instanceof ServerPlayer newPlayer) {
+            SquadRosterManager.recallAll(newPlayer);
+        }
+    }
+
+    private static final class SquadTargetGoal extends NearestAttackableTargetGoal<PathfinderMob> {
+        SquadTargetGoal(Monster monster) {
+            super(monster, PathfinderMob.class, 2, false, false,
+                    e -> e != null && e.isAlive() && !e.isRemoved() && SquadCoordinator.isAlly(e));
+        }
+
+        @Override
+        protected void findTarget() {
+            double range = Math.max(24.0, this.getFollowDistance());
+            List<PathfinderMob> allies = this.mob.level().getEntitiesOfClass(
+                    PathfinderMob.class,
+                    this.mob.getBoundingBox().inflate(range, 8.0, range),
+                    e -> e.isAlive() && !e.isRemoved() && SquadCoordinator.isAlly(e) && this.mob.canAttack(e)
+            );
+            PathfinderMob nearest = null;
+            double bestSq = Double.MAX_VALUE;
+            for (PathfinderMob a : allies) {
+                double dSq = this.mob.distanceToSqr(a);
+                if (dSq < bestSq) {
+                    bestSq = dSq;
+                    nearest = a;
+                }
+            }
+            this.target = nearest;
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity cur = this.mob.getTarget();
+            if (cur != null && cur.isAlive() && !cur.isRemoved()) return false;
+            this.findTarget();
+            return this.target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.mob.getTarget();
+            if (target == null || !target.isAlive() || target.isRemoved()) {
+                this.mob.setTarget(null);
+                this.target = null;
+                return false;
+            }
+            return super.canContinueToUse();
+        }
+    }
+
+    @SubscribeEvent
+    public void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide) return;
+        if (!(event.getEntity() instanceof Monster monster)) return;
+        if (SquadCoordinator.isAlly(monster)) return;
+        // Remove EasyNPC's buggy NearestAttackableEasyNPCTargetGoal which locks onto discarded/recalled NPCs forever!
+        monster.targetSelector.getAvailableGoals().removeIf(wg ->
+                wg.getGoal().getClass().getSimpleName().equals("NearestAttackableEasyNPCTargetGoal"));
+        // Check live targetSelector instead of a persistent NBT tag so chunk/world reload re-attaches it!
+        for (var wg : monster.targetSelector.getAvailableGoals()) {
+            if (wg.getGoal() instanceof SquadTargetGoal) return;
+        }
+        monster.targetSelector.addGoal(2, new SquadTargetGoal(monster));
     }
 
     @SubscribeEvent
@@ -61,7 +166,12 @@ public class SquadEventHandler {
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || !(entity instanceof Mob mob)) return;
+        if (entity.level().isClientSide) return;
+        if (entity instanceof ServerPlayer sp) {
+            SquadRosterManager.recallAll(sp);
+            return;
+        }
+        if (!(entity instanceof Mob mob)) return;
         if (mob.getTags().contains(SquadCoordinator.TAG_ALLY) && mob.level() instanceof ServerLevel sl) {
             SquadRosterManager.handleSoldierDeath(sl, mob);
         }
@@ -77,17 +187,72 @@ public class SquadEventHandler {
         }
     }
 
+    private int serverAggroTick = 0;
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        serverAggroTick++;
+        if (serverAggroTick % 10 != 0) return;
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            java.util.List<PathfinderMob> allies = new java.util.ArrayList<>();
+            java.util.List<Monster> idleMonsters = new java.util.ArrayList<>();
+            for (Entity ent : level.getAllEntities()) {
+                if (!ent.isAlive() || ent.isRemoved()) continue;
+                if (ent instanceof PathfinderMob pm && SquadCoordinator.isAlly(pm)) {
+                    allies.add(pm);
+                } else if (ent instanceof Monster m && !SquadCoordinator.isAlly(m)) {
+                    LivingEntity t = m.getTarget();
+                    if (t == null || !t.isAlive() || t.isRemoved()) {
+                        idleMonsters.add(m);
+                    }
+                }
+            }
+            if (allies.isEmpty() || idleMonsters.isEmpty()) continue;
+            for (Monster m : idleMonsters) {
+                PathfinderMob nearest = null;
+                double bestSq = 24.0 * 24.0;
+                for (PathfinderMob a : allies) {
+                    if (Math.abs(a.getY() - m.getY()) > 8.0) continue;
+                    double dSq = m.distanceToSqr(a);
+                    if (dSq < bestSq && m.canAttack(a)) {
+                        bestSq = dSq;
+                        nearest = a;
+                    }
+                }
+                if (nearest != null) {
+                    m.setTarget(nearest);
+                }
+            }
+        }
+    }
+
     @SubscribeEvent
     public void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide || !entity.isAlive() || !(entity instanceof PathfinderMob mob)) return;
         if (!SquadCoordinator.isAlly(mob)) return;
 
-        // Strip Easy NPC / Epic Fight built-in AnimatedAttackGoal & MeleeAttackGoal so they NEVER
-        // hijack the NPC with slow 1.1s-2.5s animations behind SquadTactics' back!
+        // Strip Easy NPC / Epic Fight built-in goals while keeping AnimatedAttackGoal + TargetChasingGoal
+        // so STYLE_01 (zombie-style brawler), STYLE_02, and STYLE_03 all use mobs_epicfied weapon combos.
         SquadMemberState st = SquadCoordinator.getState(mob);
         if (st.goalStripTimer <= 0) {
-            mob.goalSelector.removeAllGoals(g -> !(g instanceof FloatGoal));
+            mob.goalSelector.removeAllGoals(g -> !(g instanceof FloatGoal)
+                    && !(g instanceof OpenDoorGoal)
+                    && !(g instanceof AnimatedAttackGoal)
+                    && !(g instanceof TargetChasingGoal));
+            boolean hasAnimatedGoal = false;
+            boolean hasOpenDoorGoal = false;
+            for (var wg : mob.goalSelector.getAvailableGoals()) {
+                if (wg.getGoal() instanceof AnimatedAttackGoal) hasAnimatedGoal = true;
+                if (wg.getGoal() instanceof OpenDoorGoal) hasOpenDoorGoal = true;
+            }
+            if (!hasOpenDoorGoal) {
+                mob.goalSelector.addGoal(1, new OpenDoorGoal(mob, false));
+            }
+            if (!hasAnimatedGoal) {
+                SquadRosterManager.refreshEpicFightWeaponAI(mob);
+            }
             mob.targetSelector.removeAllGoals(g -> true);
             st.goalStripTimer = 40;
         } else {
@@ -118,6 +283,16 @@ public class SquadEventHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onExplosionDetonate(ExplosionEvent.Detonate event) {
+        if (event.getLevel().isClientSide) return;
+        event.getAffectedEntities().removeIf(ent -> {
+            if (!(ent instanceof LivingEntity le) || !le.getTags().contains(SquadRosterManager.TAG_STYLE_03)) return false;
+            SquadMemberState st = SquadCoordinator.getState(le);
+            return st.stepIframeTicks > 0 || st.parryIframeTicks > 0;
+        });
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onLivingAttack(LivingAttackEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) return;
@@ -138,14 +313,53 @@ public class SquadEventHandler {
             return;
         }
 
-        if (rawAttacker instanceof LivingEntity attacker && victim.distanceTo(attacker) <= 4.2 && st.parryCd <= 0 && st.channelTicksLeft <= 0) {
+        // Priority #1 S3 Explosion Dodge: if explosion damage reaches S3 (TNT/Creeper/instant fuse),
+        // cancel ALL animations, blink in-place with WHITE_AFTERIMAGE, and grant 0.6s i-frames.
+        if (victim.getTags().contains(SquadRosterManager.TAG_STYLE_03)
+                && event.getSource().is(DamageTypeTags.IS_EXPLOSION)
+                && victim.level() instanceof ServerLevel slExp) {
+            Vec3 pos = victim.position();
+            SquadNetwork.sendAfterimage(slExp, victim.getId(), pos.x, pos.y, pos.z);
+            slExp.playSound(null, victim.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.85f, 1.3f);
+            LivingEntityPatch<?> expPatch = CombatAiBrain.getPatch(victim);
+            if (expPatch != null) {
+                CombatAiBrain.playAnim(expPatch, "epicfight:biped/living/idle");
+            }
+            if (victim instanceof Mob vm) vm.getNavigation().stop();
+            st.hitDealtThisSwing = false;
+            st.stepIframeTicks = 12;
+            st.steps++;
+            event.setCanceled(true);
+            return;
+        }
+
+        // Pure STYLE_01 = zombie-style rush-in brawler (no parry!)
+        boolean isStyle02 = victim.getTags().contains(SquadRosterManager.TAG_STYLE_02);
+        if (isStyle02 && rawAttacker instanceof LivingEntity attacker && SquadCoordinator.edgeDistance(victim, attacker) <= 4.2 && st.parryCd <= 0) {
+            boolean isStyle03 = victim.getTags().contains(SquadRosterManager.TAG_STYLE_03);
             event.setCanceled(true);
             st.parries++;
-            st.parryCd = 14;         // Sharp 0.7s parry cooldown
-            st.parryIframeTicks = 6; // 0.3s active window
-            st.riposteBonus = true;
-            if (victim.getHealth() < victim.getMaxHealth()) {
-                victim.heal(2.5f);   // Reward clean parry with modest sustain
+            float hpPct = victim.getHealth() / Math.max(1.0f, victim.getMaxHealth());
+            int closeFoes = 0;
+            if (victim.level() instanceof ServerLevel slCnt) {
+                closeFoes = slCnt.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(3.5),
+                        e -> e.isAlive() && !SquadCoordinator.isSameSquad(victim, e)
+                                && (e instanceof Monster || e.getTarget() == victim || e == attacker)).size();
+            }
+            boolean pressured = (hpPct < 0.45f || closeFoes >= 2);
+            if (isStyle03) {
+                st.parryCd = pressured ? 10 : 28; // S3: 1.4s normal, 0.5s when pressured (restored!)
+                st.parryIframeTicks = 8;          // S3: 0.4s active window
+            } else {
+                st.parryCd = pressured ? 24 : 36; // S2: 1.8s normal, 1.2s when pressured
+                st.parryIframeTicks = 6;          // S2: 0.3s active window
+            }
+            st.riposteBonus = true; // Next hit deals 1.5x damage
+
+            // STYLE_02 buff: 20% chance on successful parry to restore 2.0 HP
+            if (!isStyle03 && victim.level() instanceof ServerLevel slHeal && slHeal.random.nextFloat() < 0.20f) {
+                victim.heal(2.0f);
+                slHeal.sendParticles(ParticleTypes.HEART, victim.getX(), victim.getY() + 1.8, victim.getZ(), 2, 0.25, 0.1, 0.25, 0.0);
             }
 
             LivingEntityPatch<?> patch = CombatAiBrain.getPatch(victim);
@@ -153,18 +367,53 @@ public class SquadEventHandler {
             st.parryAnimStep++;
 
             if (victim.level() instanceof ServerLevel sl) {
-                for (Monster nearby : sl.getEntitiesOfClass(Monster.class, victim.getBoundingBox().inflate(3.0), LivingEntity::isAlive)) {
+                for (Mob nearby : sl.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(3.6),
+                        e -> e.isAlive() && !SquadCoordinator.isSameSquad(victim, e)
+                                && (e instanceof Monster || e.getTarget() == victim || e == attacker))) {
                     Vec3 push = nearby.position().subtract(victim.position());
                     double hSq = push.x * push.x + push.z * push.z;
                     if (Double.isFinite(hSq) && hSq > 0.001) {
                         double len = Math.sqrt(hSq);
-                        double px = Math.max(-1.0, Math.min(1.0, (push.x / len) * 0.6));
-                        double pz = Math.max(-1.0, Math.min(1.0, (push.z / len) * 0.6));
-                        if (Double.isFinite(px) && Double.isFinite(pz)) nearby.setDeltaMovement(px, 0.22, pz);
+                        double strength = isStyle03
+                                ? ((nearby == attacker) ? 0.20 : 0.15)
+                                : ((nearby == attacker) ? 0.15 : 0.12);
+                        double px = Math.max(-0.85, Math.min(0.85, (push.x / len) * strength));
+                        double pz = Math.max(-0.85, Math.min(0.85, (push.z / len) * strength));
+                        if (Double.isFinite(px) && Double.isFinite(pz)) nearby.setDeltaMovement(px, 0.08, pz);
                     }
                 }
                 sl.playSound(null, victim.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.35f, 1.8f);
                 sl.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 1.2, victim.getZ(), 8, 0.3, 0.3, 0.3, 0.2);
+            }
+            return;
+        }
+
+        // Reactive pre-hit evade: when parry is on CD but roll/Ender Step is ready,
+        // cancel the incoming hit and evade BEFORE taking damage.
+        // For S3, don't cut off an AttackAnimation before it has dealt damage (allows instant cancel right after hit!).
+        if (isStyle02 && victim instanceof PathfinderMob pm
+                && rawAttacker instanceof LivingEntity attacker
+                && SquadCoordinator.edgeDistance(victim, attacker) <= 4.2
+                && st.parryCd > 0 && st.stepCd <= 0
+                && victim.level() instanceof ServerLevel slEvade) {
+            boolean isStyle03 = victim.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+            boolean canEvadeNow = true;
+            if (isStyle03) {
+                LivingEntityPatch<?> evPatch = CombatAiBrain.getPatch(pm);
+                if (evPatch != null) {
+                    var curAnim = evPatch.getServerAnimator().getPlayerFor(null).getAnimation().get();
+                    boolean inSwing = curAnim instanceof yesman.epicfight.api.animation.types.AttackAnimation;
+                    if (inSwing && !st.hitDealtThisSwing && !evPatch.getEntityState().canBasicAttack()) {
+                        canEvadeNow = false;
+                    }
+                }
+            }
+            if (canEvadeNow) {
+                var nearbyEnemies = slEvade.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(8.0),
+                        e -> e.isAlive() && !SquadCoordinator.isSameSquad(victim, e));
+                if (SquadTactics.performStep(pm, slEvade, attacker.position(), nearbyEnemies, st, false)) {
+                    event.setCanceled(true);
+                }
             }
         }
     }
@@ -181,16 +430,32 @@ public class SquadEventHandler {
             return;
         }
 
+        // Mark that this squad NPC dealt damage during its current swing (unlocks S3 post-hit Ender Step cancel),
+        // and apply STYLE_02/03 riposteBonus (1.5x counterattack damage) on real Epic Fight hits!
+        if (rawAttacker instanceof LivingEntity atk && SquadCoordinator.isAlly(atk)) {
+            SquadMemberState atkSt = SquadCoordinator.getState(atk);
+            atkSt.lastCombatTick = atk.level().getGameTime();
+            if (atk.getTags().contains(SquadRosterManager.TAG_STYLE_02)) {
+                atkSt.hitDealtThisSwing = true;
+                if (atkSt.riposteBonus) {
+                    atkSt.riposteBonus = false;
+                    event.setAmount(event.getAmount() * 1.5f);
+                    if (victim.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 1.1, victim.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
+                    }
+                }
+            }
+        }
+
         if (SquadCoordinator.isAlly(victim)) {
             SquadMemberState st = SquadCoordinator.getState(victim);
+            if (st.stepIframeTicks > 0 || st.parryIframeTicks > 0) {
+                event.setCanceled(true);
+                return;
+            }
+            st.lastCombatTick = victim.level().getGameTime();
             st.hitsTaken++;
             st.dmgTaken += event.getAmount();
-            // Taking real damage while drinking/eating interrupts the heal channel
-            if (st.channelTicksLeft > 0) {
-                st.healInterrupts++;
-                st.channelTicksLeft = 0;
-                st.channelType = SquadMemberState.ChannelType.NONE;
-            }
             return;
         }
 
