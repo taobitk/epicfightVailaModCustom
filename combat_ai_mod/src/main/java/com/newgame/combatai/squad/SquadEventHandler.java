@@ -233,28 +233,46 @@ public class SquadEventHandler {
         if (entity.level().isClientSide || !entity.isAlive() || !(entity instanceof PathfinderMob mob)) return;
         if (!SquadCoordinator.isAlly(mob)) return;
 
-        // Strip Easy NPC / Epic Fight built-in goals while keeping AnimatedAttackGoal + TargetChasingGoal
-        // so STYLE_01 (zombie-style brawler), STYLE_02, and STYLE_03 all use mobs_epicfied weapon combos.
+        // Strip Easy NPC / Epic Fight built-in goals while keeping AnimatedAttackGoal
+        // (TargetChasingGoal is stripped so SquadPathing has uncontested navigation control!)
         SquadMemberState st = SquadCoordinator.getState(mob);
-        if (st.goalStripTimer <= 0) {
-            mob.goalSelector.removeAllGoals(g -> !(g instanceof FloatGoal)
-                    && !(g instanceof OpenDoorGoal)
-                    && !(g instanceof AnimatedAttackGoal)
-                    && !(g instanceof TargetChasingGoal));
-            boolean hasAnimatedGoal = false;
-            boolean hasOpenDoorGoal = false;
-            for (var wg : mob.goalSelector.getAvailableGoals()) {
-                if (wg.getGoal() instanceof AnimatedAttackGoal) hasAnimatedGoal = true;
-                if (wg.getGoal() instanceof OpenDoorGoal) hasOpenDoorGoal = true;
+        LivingEntity curTarget = mob.getTarget();
+        boolean blockedByWall = (curTarget != null && !SquadPathing.hasPhysicalLineOfSight(mob, curTarget));
+        if (blockedByWall) {
+            mob.goalSelector.removeAllGoals(g -> g instanceof AnimatedAttackGoal);
+        }
+        if (st.goalStripTimer <= 0 || !blockedByWall) {
+            if (st.goalStripTimer <= 0) {
+                mob.goalSelector.removeAllGoals(g -> !(g instanceof FloatGoal)
+                        && !(g instanceof OpenDoorGoal)
+                        && !(g instanceof AnimatedAttackGoal));
+                boolean hasOpenDoorGoal = false;
+                for (var wg : mob.goalSelector.getAvailableGoals()) {
+                    if (wg.getGoal() instanceof OpenDoorGoal) {
+                        hasOpenDoorGoal = true;
+                        break;
+                    }
+                }
+                if (!hasOpenDoorGoal) {
+                    mob.goalSelector.addGoal(1, new OpenDoorGoal(mob, false));
+                }
+                mob.targetSelector.removeAllGoals(g -> true);
+                st.goalStripTimer = 40;
+            } else {
+                st.goalStripTimer--;
             }
-            if (!hasOpenDoorGoal) {
-                mob.goalSelector.addGoal(1, new OpenDoorGoal(mob, false));
+            if (!blockedByWall) {
+                boolean hasAnimatedGoal = false;
+                for (var wg : mob.goalSelector.getAvailableGoals()) {
+                    if (wg.getGoal() instanceof AnimatedAttackGoal) {
+                        hasAnimatedGoal = true;
+                        break;
+                    }
+                }
+                if (!hasAnimatedGoal) {
+                    SquadRosterManager.refreshEpicFightWeaponAI(mob);
+                }
             }
-            if (!hasAnimatedGoal) {
-                SquadRosterManager.refreshEpicFightWeaponAI(mob);
-            }
-            mob.targetSelector.removeAllGoals(g -> true);
-            st.goalStripTimer = 40;
         } else {
             st.goalStripTimer--;
         }
@@ -302,6 +320,14 @@ public class SquadEventHandler {
         if (SquadCoordinator.isSameSquad(victim, rawAttacker)) {
             event.setCanceled(true);
             SquadCoordinator.recordFriendlyFireBlocked();
+            return;
+        }
+        // Block stray melee hits through solid walls/glass
+        if (rawAttacker instanceof PathfinderMob attackerMob
+                && SquadCoordinator.isAlly(attackerMob)
+                && event.getSource().getDirectEntity() == attackerMob
+                && !SquadPathing.hasPhysicalLineOfSight(attackerMob, victim)) {
+            event.setCanceled(true);
             return;
         }
 

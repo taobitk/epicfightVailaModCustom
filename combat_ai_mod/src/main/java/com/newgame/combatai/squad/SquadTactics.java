@@ -107,9 +107,12 @@ public class SquadTactics {
         if (nowTick % 10 == 0) {
             Vec3 cur = mob.position();
             boolean movedLittle = (st.lastCheckPos != null && cur.distanceTo(st.lastCheckPos) < 0.45);
+            var navPath = mob.getNavigation().getPath();
+            boolean ownerPathReachable = (navPath != null && navPath.canReach() && !mob.getNavigation().isDone());
             boolean sealedFromOwner = (!st.isPlayerSim && playerSim != null && playerSim.isAlive()
                     && mob.distanceTo(playerSim) > 4.5 && !mob.hasLineOfSight(playerSim)
-                    && (mob.getNavigation().isDone() || mob.getNavigation().getPath() == null || !mob.getNavigation().getPath().canReach()));
+                    && !ownerPathReachable
+                    && !SquadPathing.hasClosedWoodenDoorAhead(mob, level, playerSim.position()));
             if (movedLittle && (mob.getNavigation().isInProgress() || sealedFromOwner)) {
                 st.stuckTicks += 10;
                 st.stuckTotalTicks += 10;
@@ -240,11 +243,34 @@ public class SquadTactics {
                 if (dOwner > idleTpDist) {
                     teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex);
                 } else if (dOwner > 3.8) {
-                    if (nowTick % 6 == 0 || mob.getNavigation().isDone()) {
+                    SquadPathing.tryOpenNearbyDoor(mob, level, playerSim.position());
+                    var curNavPath = mob.getNavigation().getPath();
+                    boolean hasActiveOwnerPath = (curNavPath != null && curNavPath.canReach() && !mob.getNavigation().isDone());
+                    if (mob.getNavigation().isDone() || (!hasActiveOwnerPath && nowTick % 8 == 0) || nowTick % 40 == 0) {
                         mob.getNavigation().moveTo(playerSim, 1.2);
                     }
-                    SquadPathing.tryOpenNearbyDoor(mob, level);
                     SquadPathing.applyAllySeparation(mob, level);
+
+                    // Idle anti-stuck blink: only when genuinely sealed off (no LoS, no reachable path, no door ahead)
+                    if (mode == SquadCoordinator.AlgoMode.COORD_TACTICAL
+                            && st.stuckTicks >= 40 && st.stepCd <= 0 && dOwner > 4.5
+                            && !mob.hasLineOfSight(playerSim)
+                            && !SquadPathing.hasClosedWoodenDoorAhead(mob, level, playerSim.position())) {
+                        var ownerPath = mob.getNavigation().getPath();
+                        boolean pathOk = (ownerPath != null && ownerPath.canReach());
+                        if (!pathOk) {
+                            var probe = mob.getNavigation().createPath(playerSim, 1);
+                            pathOk = (probe != null && probe.canReach());
+                        }
+                        if (!pathOk && teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex)) {
+                            st.unstuckBlinks++;
+                            st.stuckTicks = 0;
+                            st.noReachTicks = 0;
+                            st.lastNavTargetPos = null;
+                            st.stepCd = 28;
+                            return;
+                        }
+                    }
                 }
             }
             return;
@@ -331,10 +357,18 @@ public class SquadTactics {
         }
         double nearestEnemyDist = enemies.isEmpty() ? 999.0 : enemies.stream().mapToDouble(e -> e.distanceTo(mob)).min().orElse(999.0);
 
-        // 3) Anti-stuck blink ONLY when sealed away from OWNER (never teleport into an enemy's wall trap!)
+        // 3) Anti-stuck blink ONLY when sealed away from OWNER (never teleport into an enemy's wall trap or across valid detours!)
         if (mode == SquadCoordinator.AlgoMode.COORD_TACTICAL && st.stuckTicks >= 40 && st.stepCd <= 0) {
-            if (!st.isPlayerSim && playerSim != null && playerSim.isAlive() && mob.distanceTo(playerSim) > 4.5) {
-                if (teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex)) {
+            if (!st.isPlayerSim && playerSim != null && playerSim.isAlive()
+                    && mob.distanceTo(playerSim) > 4.5 && !mob.hasLineOfSight(playerSim)
+                    && !SquadPathing.hasClosedWoodenDoorAhead(mob, level, playerSim.position())) {
+                var ownerPath = mob.getNavigation().getPath();
+                boolean pathOk = (ownerPath != null && ownerPath.canReach());
+                if (!pathOk) {
+                    var probe = mob.getNavigation().createPath(playerSim, 0);
+                    pathOk = (probe != null && probe.canReach());
+                }
+                if (!pathOk && teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex)) {
                     st.unstuckBlinks++;
                     st.stuckTicks = 0;
                     st.noReachTicks = 0;
@@ -400,6 +434,9 @@ public class SquadTactics {
         SquadCoordinator.claimTarget(mob.getUUID(), st.claimedTargetId, target.getUUID());
         st.claimedTargetId = target.getUUID();
         mob.setTarget(target);
+        if (!SquadPathing.hasPhysicalLineOfSight(mob, target)) {
+            mob.goalSelector.removeAllGoals(g -> g instanceof AnimatedAttackGoal);
+        }
         faceEntity(mob, target);
 
         double dist = SquadCoordinator.edgeDistance(mob, target);
@@ -427,7 +464,7 @@ public class SquadTactics {
             target.hurt(level.damageSources().mobAttack(mob), dmg);
             st.attackCd = 18;
         }
-        if (eState == null || !eState.inaction()) {
+        if (eState == null || !eState.inaction() || !mob.hasLineOfSight(target)) {
             SquadPathing.moveSmart(mob, target, st.slotIndex, enemies.size(), dist, targetDy, st, nowTick);
             SquadPathing.applyAllySeparation(mob, level);
         }
@@ -610,7 +647,10 @@ public class SquadTactics {
         for (Mob e : enemies) {
             double dy = Math.abs(e.getY() - mob.getY());
             if (dy > 10.0) continue; // Ignore mobs far above or below
-            if (st.isUnreachable(e.getUUID(), nowTick)) continue; // Ignore temporarily blacklisted unreachable mobs
+            if (st.isUnreachable(e.getUUID(), nowTick)
+                    && !SquadPathing.tryEarlyReacquire(mob, e, st, nowTick, isRanged)) {
+                continue; // Ignore temporarily blacklisted unreachable mobs until re-check passes
+            }
             if (!isRanged && SquadPathing.isFlyingUnreachable(mob, e, false)) {
                 st.markUnreachable(e.getUUID(), nowTick, SquadPathing.UNREACHABLE_BLACKLIST_TICKS);
                 st.pathSkips++;

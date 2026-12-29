@@ -58,6 +58,10 @@ public final class SquadPathing {
                 gn.getNodeEvaluator().setCanPassDoors(true);
             }
         }
+        var followAttr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        if (followAttr != null && followAttr.getBaseValue() < 32.0) {
+            followAttr.setBaseValue(32.0);
+        }
     }
 
     /** True if the mob is a flying/hovering threat that a melee NPC cannot reach on foot. */
@@ -104,19 +108,8 @@ public final class SquadPathing {
             BlockPos ep = end.asBlockPos();
             int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
             for (int[] d : dirs) {
-                if (isClosedHandDoor(level, ep.offset(d[0], 0, d[1]))) return true;
-            }
-        }
-        return false;
-    }
-
-    /** True if there is a closed hand-openable wooden door within radius blocks horizontally. */
-    public static boolean hasClosedWoodenDoorNearby(PathfinderMob mob, ServerLevel level, int radius) {
-        BlockPos base = mob.blockPosition();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                if (isClosedHandDoor(level, base.offset(dx, 0, dz))
-                        || isClosedHandDoor(level, base.offset(dx, 1, dz))) {
+                if (isClosedHandDoor(level, ep.offset(d[0], 0, d[1]))
+                        || isClosedHandDoor(level, ep.offset(d[0], 1, d[1]))) {
                     return true;
                 }
             }
@@ -124,13 +117,105 @@ public final class SquadPathing {
         return false;
     }
 
+    /** True if there is a closed hand-openable wooden door directly ahead toward target/movement (never behind solid walls). */
+    public static boolean hasClosedWoodenDoorAhead(PathfinderMob mob, ServerLevel level, Vec3 targetPos) {
+        BlockPos door = findAheadDoor(mob, level, targetPos, true);
+        return door != null;
+    }
+
     private static boolean isClosedHandDoor(ServerLevel level, BlockPos bp) {
         BlockState bs = level.getBlockState(bp);
         return bs.getBlock() instanceof DoorBlock db && db.type().canOpenByHand() && !bs.getValue(DoorBlock.OPEN);
     }
 
-    /** Proactively opens any closed hand-openable wooden door right along the NPC's path or within 2 blocks. */
-    public static void tryOpenNearbyDoor(PathfinderMob mob, ServerLevel level) {
+    private static boolean isAnyPassableOrHandDoor(ServerLevel level, BlockPos bp) {
+        BlockState bs = level.getBlockState(bp);
+        if (!(bs.getBlock() instanceof DoorBlock db)) return false;
+        return db.type().canOpenByHand() || bs.getValue(DoorBlock.OPEN);
+    }
+
+    /**
+     * Finds a door on the NPC's active path or directly ahead along the path-end / target vector,
+     * supporting both lower/upper halves and 1-block-up thresholds without touching unrelated doors behind walls.
+     */
+    private static BlockPos findAheadDoor(PathfinderMob mob, ServerLevel level, Vec3 targetPos, boolean closedHandOnly) {
+        Path path = mob.getNavigation().getPath();
+        if (path != null) {
+            int idx = path.getNextNodeIndex();
+            int end = Math.min(path.getNodeCount(), idx + 4);
+            for (int i = Math.max(0, idx - 1); i < end; i++) {
+                BlockPos np = path.getNode(i).asBlockPos();
+                if (np.distToCenterSqr(mob.position()) <= 9.0) {
+                    for (int dy = 0; dy <= 1; dy++) {
+                        BlockPos c = np.offset(0, dy, 0);
+                        if (closedHandOnly ? isClosedHandDoor(level, c) : isAnyPassableOrHandDoor(level, c)) {
+                            return normalizeDoorBase(level, c);
+                        }
+                    }
+                }
+            }
+        }
+        // If path ends short before a doorway (or is null), probe 1-2 blocks ahead along movement / target direction
+        Vec3 aim = null;
+        if (path != null && path.getEndNode() != null && !path.canReach()) {
+            var en = path.getEndNode();
+            if (targetPos != null) {
+                aim = targetPos.subtract(en.x + 0.5, en.y, en.z + 0.5);
+            }
+        }
+        if ((aim == null || aim.horizontalDistanceSqr() < 0.04) && targetPos != null) {
+            aim = targetPos.subtract(mob.position());
+        }
+        if (aim == null || aim.horizontalDistanceSqr() < 0.01) return null;
+        double hx = aim.x;
+        double hz = aim.z;
+        int stepX = Math.abs(hx) >= Math.abs(hz) * 0.5 ? (hx > 0 ? 1 : -1) : 0;
+        int stepZ = Math.abs(hz) >= Math.abs(hx) * 0.5 ? (hz > 0 ? 1 : -1) : 0;
+        BlockPos base = mob.blockPosition();
+        int[][] offsets = {
+                {stepX, 0, stepZ}, {stepX, 1, stepZ},
+                {stepX, 0, 0}, {stepX, 1, 0},
+                {0, 0, stepZ}, {0, 1, stepZ},
+                {stepX * 2, 0, stepZ * 2}, {stepX * 2, 1, stepZ * 2}
+        };
+        for (int[] off : offsets) {
+            if (off[0] == 0 && off[2] == 0) continue;
+            BlockPos c = base.offset(off[0], off[1], off[2]);
+            if (c.distToCenterSqr(mob.position()) > 6.25) continue;
+            if (closedHandOnly ? isClosedHandDoor(level, c) : isAnyPassableOrHandDoor(level, c)) {
+                BlockPos doorBase = normalizeDoorBase(level, c);
+                if (canReachDoorWithoutWall(mob, level, doorBase)) {
+                    return doorBase;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** True if a collider ray from the NPC's torso reaches the door itself without hitting another solid block first. */
+    private static boolean canReachDoorWithoutWall(PathfinderMob mob, ServerLevel level, BlockPos doorBase) {
+        Vec3 start = new Vec3(mob.getX(), mob.getY() + 1.0, mob.getZ());
+        Vec3 end = new Vec3(doorBase.getX() + 0.5, doorBase.getY() + 0.5, doorBase.getZ() + 0.5);
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(
+                start, end,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE,
+                mob));
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return true;
+        BlockPos hp = hit.getBlockPos();
+        return hp.equals(doorBase) || hp.equals(doorBase.above());
+    }
+
+    private static BlockPos normalizeDoorBase(ServerLevel level, BlockPos bp) {
+        BlockState bs = level.getBlockState(bp);
+        if (bs.getBlock() instanceof DoorBlock && bs.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) {
+            return bp.below();
+        }
+        return bp;
+    }
+
+    /** Proactively opens closed hand-openable doors along the NPC's route and assists stepping up 1-block thresholds. */
+    public static void tryOpenNearbyDoor(PathfinderMob mob, ServerLevel level, Vec3 targetPos) {
         Path path = mob.getNavigation().getPath();
         if (path != null) {
             int idx = path.getNextNodeIndex();
@@ -143,14 +228,59 @@ public final class SquadPathing {
                 }
             }
         }
-        BlockPos base = mob.blockPosition();
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                if (dx == 0 && dz == 0) continue;
-                openDoorIfClosed(mob, level, base.offset(dx, 0, dz));
-                openDoorIfClosed(mob, level, base.offset(dx, 1, dz));
+        BlockPos aheadDoor = findAheadDoor(mob, level, targetPos, false);
+        if (aheadDoor != null) {
+            openDoorIfClosed(mob, level, aheadDoor);
+            // Assist 1-block step-up and clearing narrow doorways (WalkNodeEvaluator treats open door on +1 block as 2m tall!)
+            double dyDoor = aheadDoor.getY() - mob.getY();
+            Vec3 safeCenter = openDoorSafeCenter(level, aheadDoor);
+            double dx = safeCenter.x - mob.getX();
+            double dz = safeCenter.z - mob.getZ();
+            double hDistSq = dx * dx + dz * dz;
+            Path curPath = mob.getNavigation().getPath();
+            boolean pathBlocked = (curPath == null || !curPath.canReach());
+            if (isDoorNowOpen(level, aheadDoor) && pathBlocked && dyDoor >= -0.25 && dyDoor <= 1.25 && hDistSq <= 3.2) {
+                // Aim slightly past the door center along approach direction so NPC clears the doorway
+                double hLen = Math.sqrt(hDistSq);
+                double pastX = safeCenter.x + (hLen > 0.05 ? (dx / hLen) * 0.85 : 0.0);
+                double pastZ = safeCenter.z + (hLen > 0.05 ? (dz / hLen) * 0.85 : 0.0);
+                mob.getMoveControl().setWantedPosition(pastX, aheadDoor.getY(), pastZ, 1.25);
+                if (dyDoor >= 0.35 && mob.onGround() && hDistSq <= 2.25) {
+                    mob.getJumpControl().jump();
+                }
             }
         }
+    }
+
+    /** Computes a passable center inside an open doorway, shifted 0.10b away from the open door leaf. */
+    private static Vec3 openDoorSafeCenter(ServerLevel level, BlockPos bp) {
+        double cx = bp.getX() + 0.5;
+        double cz = bp.getZ() + 0.5;
+        BlockState bs = level.getBlockState(bp);
+        if (bs.getBlock() instanceof DoorBlock && bs.getValue(DoorBlock.OPEN)) {
+            var facing = bs.getValue(DoorBlock.FACING);
+            var hinge = bs.getValue(DoorBlock.HINGE);
+            boolean left = (hinge == net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT);
+            switch (facing) {
+                case EAST -> cz += (left ? 0.10 : -0.10);
+                case WEST -> cz += (left ? -0.10 : 0.10);
+                case SOUTH -> cx += (left ? -0.10 : 0.10);
+                case NORTH -> cx += (left ? 0.10 : -0.10);
+                default -> {}
+            }
+        }
+        return new Vec3(cx, bp.getY(), cz);
+    }
+
+    /** Overload kept for compatibility when no explicit targetPos is passed. */
+    public static void tryOpenNearbyDoor(PathfinderMob mob, ServerLevel level) {
+        LivingEntity t = mob.getTarget();
+        tryOpenNearbyDoor(mob, level, t != null ? t.position() : null);
+    }
+
+    private static boolean isDoorNowOpen(ServerLevel level, BlockPos bp) {
+        BlockState bs = level.getBlockState(bp);
+        return bs.getBlock() instanceof DoorBlock && bs.getValue(DoorBlock.OPEN);
     }
 
     private static void openDoorIfClosed(PathfinderMob mob, ServerLevel level, BlockPos bp) {
@@ -164,13 +294,16 @@ public final class SquadPathing {
     public static void moveSmart(PathfinderMob mob, Mob target, int slotIndex, int enemyCount,
                                  double dist, double targetDy, SquadMemberState st, long nowTick) {
         if (mob.level() instanceof ServerLevel sl) {
-            tryOpenNearbyDoor(mob, sl);
+            tryOpenNearbyDoor(mob, sl, target.position());
         }
-        if (dist <= 2.4 && targetDy <= 2.2) return;
+        // Only stop pathing at close range when we actually have direct LoS (never stop across a wall!)
+        if (dist <= 1.25 && targetDy <= 2.2 && mob.hasLineOfSight(target)) return;
+        Path curPath = mob.getNavigation().getPath();
+        boolean hasActiveReachablePath = (curPath != null && curPath.canReach() && !mob.getNavigation().isDone());
         boolean needRepath = (st.lastNavTargetPos == null)
                 || (target.position().distanceToSqr(st.lastNavTargetPos) >= 2.25)
                 || mob.getNavigation().isDone()
-                || (nowTick % 12 == 0);
+                || (!hasActiveReachablePath && nowTick % 12 == 0);
         if (needRepath) {
             st.lastNavTargetPos = target.position();
             boolean moved;
@@ -190,6 +323,26 @@ public final class SquadPathing {
             }
             if (!moved && dist > 3.2) {
                 st.noReachTicks += 4;
+            }
+        }
+        // If a valid detour path is active and NPC stalls at a waypoint (e.g. near lava edge or wall corner), drive along next node
+        if (hasActiveReachablePath && (st.stuckTicks >= 10 || mob.horizontalCollision)) {
+            Vec3 nextPos = curPath.getNextEntityPos(mob);
+            mob.getMoveControl().setWantedPosition(nextPos.x, nextPos.y, nextPos.z, 1.25);
+            if (mob.onGround() && mob.getDeltaMovement().horizontalDistanceSqr() < 0.015) {
+                Vec3 step = new Vec3(nextPos.x - mob.getX(), 0.0, nextPos.z - mob.getZ());
+                // If clipping a wall corner while rounding an obstacle, bias along the dominant tangential axis first
+                if (mob.horizontalCollision && Math.abs(step.x) > 0.05 && Math.abs(step.z) > 0.05) {
+                    if (Math.abs(step.x) >= Math.abs(step.z)) {
+                        step = new Vec3(0.0, 0.0, Math.signum(step.z));
+                    } else {
+                        step = new Vec3(Math.signum(step.x), 0.0, 0.0);
+                    }
+                }
+                double hLen = step.horizontalDistance();
+                if (hLen > 0.01) {
+                    mob.setDeltaMovement((step.x / hLen) * 0.22, mob.getDeltaMovement().y, (step.z / hLen) * 0.22);
+                }
             }
         }
         // Anti-freeze nudge ONLY with direct LoS & same floor (never ram into walls!)
@@ -220,7 +373,7 @@ public final class SquadPathing {
 
         double dist = SquadCoordinator.edgeDistance(mob, target);
         double dy = target.getY() - mob.getY();
-        boolean hasLos = mob.hasLineOfSight(target);
+        boolean hasLos = hasPhysicalLineOfSight(mob, target);
 
         // Fast-drop flying mobs hovering out of melee reach
         if (isFlyingUnreachable(mob, target, false)) {
@@ -234,9 +387,20 @@ public final class SquadPathing {
         }
 
         Path navPath = mob.getNavigation().getPath();
+        boolean pathCanReach = (navPath != null && navPath.canReach());
         boolean doorNear = (mob.level() instanceof ServerLevel slDoor)
-                && (pathHasClosedWoodenDoor(slDoor, navPath) || hasClosedWoodenDoorNearby(mob, slDoor, 2));
-        boolean reachable = pathReachesTarget(navPath, target) && (hasLos || dist > 3.2 || doorNear);
+                && (pathHasClosedWoodenDoor(slDoor, navPath)
+                    || hasClosedWoodenDoorAhead(mob, slDoor, target.position())
+                    || (navPath != null && pathPassesThroughOpenDoor(slDoor, navPath)));
+        boolean reachable = pathCanReach || (pathReachesTarget(navPath, target) && (hasLos || dist > 3.2 || doorNear));
+        if (!reachable && mob.getNavigation().isDone() && !hasLos && dy <= 2.5) {
+            Path detour = mob.getNavigation().createPath(target, 1);
+            if (detour != null && detour.canReach()) {
+                mob.getNavigation().moveTo(detour, 1.25);
+                st.noReachTicks = 0;
+                return false;
+            }
+        }
         if (reachable || doorNear) {
             st.noReachTicks = Math.max(0, st.noReachTicks - 2);
         } else {
@@ -250,10 +414,67 @@ public final class SquadPathing {
         }
 
         boolean failedNoReach = st.noReachTicks >= NO_REACH_THRESHOLD_TICKS;
-        boolean failedStuck = st.stuckTicks >= STUCK_DROP_TARGET_TICKS;
+        boolean failedStuck = st.stuckTicks >= STUCK_DROP_TARGET_TICKS && !pathCanReach;
         if (failedNoReach || failedStuck) {
             String reason = (dy > 2.8) ? "high_ledge" : (failedNoReach ? "no_path" : "stuck_wall");
             return blacklist(mob, target, st, nowTick, dist, dy, reason);
+        }
+        return false;
+    }
+
+    /**
+     * Periodically (every 12t) re-evaluates a blacklisted target when conditions may have changed
+     * (e.g. iron door powered open or flying Vex landed). Returns true if cleared and reachable now.
+     */
+    public static boolean tryEarlyReacquire(PathfinderMob mob, Mob target, SquadMemberState st,
+                                            long nowTick, boolean isRanged) {
+        Long nextCheck = st.unreachableNextRecheck.get(target.getUUID());
+        if (nextCheck != null && nowTick < nextCheck) {
+            return false;
+        }
+        st.unreachableNextRecheck.put(target.getUUID(), nowTick + 12L);
+        if (!isRanged && isFlyingUnreachable(mob, target, false)) {
+            return false;
+        }
+        double dist = SquadCoordinator.edgeDistance(mob, target);
+        double dy = Math.abs(target.getY() - mob.getY());
+        if (hasPhysicalLineOfSight(mob, target) && dist <= 3.2 && dy <= 2.2) {
+            st.clearUnreachable(target.getUUID());
+            return true;
+        }
+        Path probe = mob.getNavigation().createPath(target, 1);
+        if (probe != null && (probe.canReach()
+                || (mob.level() instanceof ServerLevel sl && pathPassesThroughOpenDoor(sl, probe)))) {
+            st.clearUnreachable(target.getUUID());
+            return true;
+        }
+        return false;
+    }
+
+    /** Physical collider LoS check (blocks through solid glass/barriers that visual LoS ignores). */
+    public static boolean hasPhysicalLineOfSight(LivingEntity from, LivingEntity to) {
+        if (from == null || to == null || from.level() != to.level()) return false;
+        Vec3 start = new Vec3(from.getX(), from.getEyeY(), from.getZ());
+        Vec3 end = new Vec3(to.getX(), to.getEyeY(), to.getZ());
+        if (end.distanceToSqr(start) > 128.0 * 128.0) return false;
+        var hit = from.level().clip(new net.minecraft.world.level.ClipContext(
+                start, end,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE,
+                from));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    private static boolean pathPassesThroughOpenDoor(ServerLevel level, Path path) {
+        int[][] dirs = {{0,0},{1,0},{-1,0},{0,1},{0,-1}};
+        for (int i = 0; i < path.getNodeCount(); i++) {
+            BlockPos bp = path.getNode(i).asBlockPos();
+            for (int[] d : dirs) {
+                BlockPos c = bp.offset(d[0], 0, d[1]);
+                if (isDoorNowOpen(level, c) || isDoorNowOpen(level, c.above())) {
+                    return true;
+                }
+            }
         }
         return false;
     }

@@ -59,12 +59,14 @@ public class SquadMemberState {
     public boolean pathingConfigured = false;
     public int goalStripTimer = 0;
     public final Map<UUID, Long> unreachableUntil = new HashMap<>();
+    public final Map<UUID, Long> unreachableNextRecheck = new HashMap<>();
 
     public boolean isUnreachable(UUID enemyId, long nowTick) {
         Long until = unreachableUntil.get(enemyId);
         if (until == null) return false;
         if (nowTick >= until) {
             unreachableUntil.remove(enemyId);
+            unreachableNextRecheck.remove(enemyId);
             return false;
         }
         return true;
@@ -72,6 +74,12 @@ public class SquadMemberState {
 
     public void markUnreachable(UUID enemyId, long nowTick, long durationTicks) {
         unreachableUntil.put(enemyId, nowTick + durationTicks);
+        unreachableNextRecheck.put(enemyId, nowTick + 12L);
+    }
+
+    public void clearUnreachable(UUID enemyId) {
+        unreachableUntil.remove(enemyId);
+        unreachableNextRecheck.remove(enemyId);
     }
 
     // Telemetry
