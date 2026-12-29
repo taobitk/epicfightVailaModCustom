@@ -54,6 +54,7 @@ public class SquadMemberState {
     public UUID lastNoReachTargetId = null;
     public Vec3 lastCheckPos = null;
     public Vec3 lastNavTargetPos = null;
+    public double lastCheckOwnerDist = -1.0;
     public int stuckTicks = 0;
     public int noReachTicks = 0;
     public boolean pathingConfigured = false;

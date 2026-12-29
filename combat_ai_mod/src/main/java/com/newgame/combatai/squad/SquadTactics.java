@@ -103,23 +103,28 @@ public class SquadTactics {
             st.regenCounter = 0;
         }
 
-        // Anti-stuck tracker (every 10 ticks): also detects being sealed away from owner with no path!
+        // Anti-stuck tracker (every 10 ticks): detects stalls & being sealed away from owner (even with colliding squadmates!)
         if (nowTick % 10 == 0) {
             Vec3 cur = mob.position();
             boolean movedLittle = (st.lastCheckPos != null && cur.distanceTo(st.lastCheckPos) < 0.45);
+            double distToOwner = (!st.isPlayerSim && playerSim != null && playerSim.isAlive()) ? mob.distanceTo(playerSim) : -1.0;
+            boolean noProgressToOwner = (distToOwner > 4.5)
+                    && (st.lastCheckOwnerDist < 0.0 || distToOwner > st.lastCheckOwnerDist - 0.35);
             var navPath = mob.getNavigation().getPath();
-            boolean ownerPathReachable = (navPath != null && navPath.canReach() && !mob.getNavigation().isDone());
+            boolean ownerPathReachable = (navPath != null && (navPath.canReach() || SquadPathing.pathPassesThroughOpenDoor(level, navPath))
+                    && !mob.getNavigation().isDone());
             boolean sealedFromOwner = (!st.isPlayerSim && playerSim != null && playerSim.isAlive()
-                    && mob.distanceTo(playerSim) > 4.5 && !mob.hasLineOfSight(playerSim)
+                    && distToOwner > 4.5 && !mob.hasLineOfSight(playerSim)
                     && !ownerPathReachable
                     && !SquadPathing.hasClosedWoodenDoorAhead(mob, level, playerSim.position()));
-            if (movedLittle && (mob.getNavigation().isInProgress() || sealedFromOwner)) {
+            if ((movedLittle && mob.getNavigation().isInProgress()) || (sealedFromOwner && noProgressToOwner)) {
                 st.stuckTicks += 10;
                 st.stuckTotalTicks += 10;
             } else {
                 st.stuckTicks = Math.max(0, st.stuckTicks - 5);
             }
             st.lastCheckPos = cur;
+            st.lastCheckOwnerDist = distToOwner;
         }
 
         // Active Heal-over-Time (HoT): heals gradually over DEFAULT_HOT_DURATION_TICKS (5.0s)
@@ -249,28 +254,43 @@ public class SquadTactics {
                     if (mob.getNavigation().isDone() || (!hasActiveOwnerPath && nowTick % 8 == 0) || nowTick % 40 == 0) {
                         mob.getNavigation().moveTo(playerSim, 1.2);
                     }
+                    // If stuck next to a newly opened door slightly off-axis (e.g. iron door just powered open), align into it
+                    if (!hasActiveOwnerPath && st.stuckTicks >= 10) {
+                        var probe = mob.getNavigation().createPath(playerSim, 1);
+                        if (probe != null && (probe.canReach() || SquadPathing.pathPassesThroughOpenDoor(level, probe))) {
+                            mob.getNavigation().moveTo(probe, 1.2);
+                        }
+                    }
                     SquadPathing.applyAllySeparation(mob, level);
 
-                    // Idle anti-stuck blink: only when genuinely sealed off (no LoS, no reachable path, no door ahead)
+                    // Idle anti-stuck blink: only when genuinely sealed off (no LoS, no reachable path, no open/wood door ahead)
                     if (mode == SquadCoordinator.AlgoMode.COORD_TACTICAL
-                            && st.stuckTicks >= 40 && st.stepCd <= 0 && dOwner > 4.5
+                            && st.stuckTicks >= 50 && st.stepCd <= 0 && dOwner > 4.5
                             && !mob.hasLineOfSight(playerSim)
                             && !SquadPathing.hasClosedWoodenDoorAhead(mob, level, playerSim.position())) {
                         var ownerPath = mob.getNavigation().getPath();
-                        boolean pathOk = (ownerPath != null && ownerPath.canReach());
+                        boolean pathOk = (ownerPath != null && (ownerPath.canReach() || SquadPathing.pathPassesThroughOpenDoor(level, ownerPath)));
                         if (!pathOk) {
                             var probe = mob.getNavigation().createPath(playerSim, 1);
-                            pathOk = (probe != null && probe.canReach());
+                            if (probe != null && (probe.canReach() || SquadPathing.pathPassesThroughOpenDoor(level, probe))) {
+                                mob.getNavigation().moveTo(probe, 1.2);
+                                st.stuckTicks = 0;
+                                pathOk = true;
+                            }
                         }
                         if (!pathOk && teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex)) {
                             st.unstuckBlinks++;
                             st.stuckTicks = 0;
                             st.noReachTicks = 0;
                             st.lastNavTargetPos = null;
+                            st.lastCheckOwnerDist = -1.0;
                             st.stepCd = 28;
                             return;
                         }
                     }
+                } else {
+                    // Already close to owner with no enemies: stop moving so we don't step off a safe tile onto magma!
+                    mob.getNavigation().stop();
                 }
             }
             return;
@@ -362,12 +382,16 @@ public class SquadTactics {
             if (!st.isPlayerSim && playerSim != null && playerSim.isAlive()
                     && mob.distanceTo(playerSim) > 4.5 && !mob.hasLineOfSight(playerSim)
                     && !SquadPathing.hasClosedWoodenDoorAhead(mob, level, playerSim.position())) {
-                var ownerPath = mob.getNavigation().getPath();
-                boolean pathOk = (ownerPath != null && ownerPath.canReach());
-                if (!pathOk) {
-                    var probe = mob.getNavigation().createPath(playerSim, 0);
-                    pathOk = (probe != null && probe.canReach());
-                }
+                        var ownerPath = mob.getNavigation().getPath();
+                        boolean pathOk = (ownerPath != null && (ownerPath.canReach() || SquadPathing.pathPassesThroughOpenDoor(level, ownerPath)));
+                        if (!pathOk) {
+                            var probe = mob.getNavigation().createPath(playerSim, 1);
+                            if (probe != null && (probe.canReach() || SquadPathing.pathPassesThroughOpenDoor(level, probe))) {
+                                mob.getNavigation().moveTo(probe, 1.2);
+                                st.stuckTicks = 0;
+                                pathOk = true;
+                            }
+                        }
                 if (!pathOk && teleportNearAnchor(mob, level, playerSim.position(), st.slotIndex)) {
                     st.unstuckBlinks++;
                     st.stuckTicks = 0;
@@ -550,7 +574,7 @@ public class SquadTactics {
     private static void handleRangedCombat(PathfinderMob mob, ServerLevel level, LivingEntityPatch<?> patch,
                                            Mob target, List<Mob> enemies, double dist,
                                            SquadConfigLoader.RangedWeaponEntry cfg, SquadMemberState st, long nowTick) {
-        boolean los = mob.hasLineOfSight(target);
+        boolean los = SquadPathing.hasPhysicalLineOfSight(mob, target);
         if (los && dist < cfg.preferredMinDist && st.stepCd <= 0) {
             performStep(mob, level, target.position(), enemies, st, false);
             return;
@@ -581,9 +605,8 @@ public class SquadTactics {
             return;
         }
         if (!los || dist > cfg.range * 0.85) {
-            if (nowTick % 6 == 0 || !mob.getNavigation().isInProgress()) {
-                mob.getNavigation().moveTo(target, 1.25);
-            }
+            SquadPathing.moveSmart(mob, target, st.slotIndex, enemies.size(), dist, Math.abs(target.getY() - mob.getY()), st, nowTick);
+            SquadPathing.applyAllySeparation(mob, level);
         } else if (dist < cfg.preferredMinDist) {
             Vec3 away = mob.position().subtract(target.position());
             double h = away.horizontalDistance();
@@ -874,8 +897,15 @@ public class SquadTactics {
             double ang = (slotIndex * 2.1) + i * (Math.PI / 4.0);
             BlockPos bp = findSafeY(level, Mth.floor(anchor.x + Math.cos(ang) * 2.4), Mth.floor(anchor.y), Mth.floor(anchor.z + Math.sin(ang) * 2.4));
             if (bp != null) {
-                mob.teleportTo(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5);
-                level.sendParticles(ParticleTypes.PORTAL, bp.getX() + 0.5, bp.getY() + 1.0, bp.getZ() + 0.5, 8, 0.25, 0.4, 0.25, 0.08);
+                double lx = bp.getX() + 0.5;
+                double lz = bp.getZ() + 0.5;
+                mob.teleportTo(lx, bp.getY(), lz);
+                mob.getNavigation().stop();
+                mob.getMoveControl().setWantedPosition(lx, bp.getY(), lz, 0.0);
+                mob.setDeltaMovement(Vec3.ZERO);
+                mob.setZza(0.0f);
+                mob.setXxa(0.0f);
+                level.sendParticles(ParticleTypes.PORTAL, lx, bp.getY() + 1.0, lz, 8, 0.25, 0.4, 0.25, 0.08);
                 return true;
             }
         }
@@ -931,6 +961,9 @@ public class SquadTactics {
                     && !level.getFluidState(bp).is(FluidTags.LAVA)
                     && !level.getFluidState(bp.below()).is(FluidTags.LAVA)
                     && !feet.is(Blocks.FIRE)
+                    && !feet.is(Blocks.SOUL_FIRE)
+                    && !SquadPathing.isHazardBlock(level, bp)
+                    && !SquadPathing.isHazardBlock(level, bp.below())
                     && !below.is(Blocks.MAGMA_BLOCK)
                     && !below.is(Blocks.CAMPFIRE)) {
                 return bp;

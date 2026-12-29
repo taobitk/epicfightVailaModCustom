@@ -192,18 +192,26 @@ public final class SquadPathing {
         return null;
     }
 
-    /** True if a collider ray from the NPC's torso reaches the door itself without hitting another solid block first. */
+    /** True if two collider rays (foot & head height) reach the door itself without hitting walls or 1-block slab gaps. */
     private static boolean canReachDoorWithoutWall(PathfinderMob mob, ServerLevel level, BlockPos doorBase) {
-        Vec3 start = new Vec3(mob.getX(), mob.getY() + 1.0, mob.getZ());
-        Vec3 end = new Vec3(doorBase.getX() + 0.5, doorBase.getY() + 0.5, doorBase.getZ() + 0.5);
-        var hit = level.clip(new net.minecraft.world.level.ClipContext(
-                start, end,
-                net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                net.minecraft.world.level.ClipContext.Fluid.NONE,
-                mob));
-        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return true;
-        BlockPos hp = hit.getBlockPos();
-        return hp.equals(doorBase) || hp.equals(doorBase.above());
+        double baseY = Math.max(mob.getY(), doorBase.getY());
+        double[] offsets = {0.30, 1.50};
+        for (double oy : offsets) {
+            Vec3 start = new Vec3(mob.getX(), baseY + oy, mob.getZ());
+            Vec3 end = new Vec3(doorBase.getX() + 0.5, baseY + oy, doorBase.getZ() + 0.5);
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(
+                    start, end,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    mob));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                BlockPos hp = hit.getBlockPos();
+                if (!hp.equals(doorBase) && !hp.equals(doorBase.above())) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static BlockPos normalizeDoorBase(ServerLevel level, BlockPos bp) {
@@ -240,10 +248,34 @@ public final class SquadPathing {
             Path curPath = mob.getNavigation().getPath();
             boolean pathBlocked = (curPath == null || !curPath.canReach());
             if (isDoorNowOpen(level, aheadDoor) && pathBlocked && dyDoor >= -0.25 && dyDoor <= 1.25 && hDistSq <= 3.2) {
-                // Aim slightly past the door center along approach direction so NPC clears the doorway
-                double hLen = Math.sqrt(hDistSq);
-                double pastX = safeCenter.x + (hLen > 0.05 ? (dx / hLen) * 0.85 : 0.0);
-                double pastZ = safeCenter.z + (hLen > 0.05 ? (dz / hLen) * 0.85 : 0.0);
+                // Only assist while the door is still between NPC and target (never pull NPC backward past the door!)
+                double toDoorX = safeCenter.x - mob.getX();
+                double toDoorZ = safeCenter.z - mob.getZ();
+                double aimX = toDoorX;
+                double aimZ = toDoorZ;
+                if (targetPos != null) {
+                    double toTgtX = targetPos.x - mob.getX();
+                    double toTgtZ = targetPos.z - mob.getZ();
+                    double dot = toDoorX * toTgtX + toDoorZ * toTgtZ;
+                    if (dot <= 0.05) {
+                        return; // already passed the door toward target!
+                    }
+                    double dtX = targetPos.x - safeCenter.x;
+                    double dtZ = targetPos.z - safeCenter.z;
+                    double dtLen = Math.sqrt(dtX * dtX + dtZ * dtZ);
+                    if (dtLen > 0.05) {
+                        aimX = dtX / dtLen;
+                        aimZ = dtZ / dtLen;
+                    }
+                } else {
+                    double hLen = Math.sqrt(hDistSq);
+                    if (hLen > 0.05) {
+                        aimX = dx / hLen;
+                        aimZ = dz / hLen;
+                    }
+                }
+                double pastX = safeCenter.x + aimX * 0.85;
+                double pastZ = safeCenter.z + aimZ * 0.85;
                 mob.getMoveControl().setWantedPosition(pastX, aheadDoor.getY(), pastZ, 1.25);
                 if (dyDoor >= 0.35 && mob.onGround() && hDistSq <= 2.25) {
                     mob.getJumpControl().jump();
@@ -252,21 +284,22 @@ public final class SquadPathing {
         }
     }
 
-    /** Computes a passable center inside an open doorway, shifted 0.10b away from the open door leaf. */
+    /** Computes a passable center inside an open doorway by inspecting its actual collision box. */
     private static Vec3 openDoorSafeCenter(ServerLevel level, BlockPos bp) {
         double cx = bp.getX() + 0.5;
         double cz = bp.getZ() + 0.5;
         BlockState bs = level.getBlockState(bp);
         if (bs.getBlock() instanceof DoorBlock && bs.getValue(DoorBlock.OPEN)) {
-            var facing = bs.getValue(DoorBlock.FACING);
-            var hinge = bs.getValue(DoorBlock.HINGE);
-            boolean left = (hinge == net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT);
-            switch (facing) {
-                case EAST -> cz += (left ? 0.10 : -0.10);
-                case WEST -> cz += (left ? -0.10 : 0.10);
-                case SOUTH -> cx += (left ? -0.10 : 0.10);
-                case NORTH -> cx += (left ? 0.10 : -0.10);
-                default -> {}
+            var shape = bs.getCollisionShape(level, bp);
+            if (!shape.isEmpty()) {
+                var box = shape.bounds();
+                double wx = box.maxX - box.minX;
+                double wz = box.maxZ - box.minZ;
+                if (wz < wx) {
+                    cz = bp.getZ() + ((box.minZ + box.maxZ) * 0.5 < 0.5 ? 0.60 : 0.40);
+                } else {
+                    cx = bp.getX() + ((box.minX + box.maxX) * 0.5 < 0.5 ? 0.60 : 0.40);
+                }
             }
         }
         return new Vec3(cx, bp.getY(), cz);
@@ -307,7 +340,9 @@ public final class SquadPathing {
         if (needRepath) {
             st.lastNavTargetPos = target.position();
             boolean moved;
-            if (enemyCount == 1 && !st.isPlayerSim && dist <= 6.0 && targetDy <= 1.5 && mob.hasLineOfSight(target)) {
+            boolean hazardBetween = (mob.level() instanceof ServerLevel slHaz) && isHazardBetween(slHaz, mob.position(), target.position());
+            if (enemyCount == 1 && !st.isPlayerSim && dist <= 6.0 && targetDy <= 1.5
+                    && hasPhysicalLineOfSight(mob, target) && !hazardBetween) {
                 double ang = slotIndex * (2.0 * Math.PI / 3.0);
                 moved = mob.getNavigation().moveTo(
                         target.getX() + Math.cos(ang) * 2.0,
@@ -323,6 +358,44 @@ public final class SquadPathing {
             }
             if (!moved && dist > 3.2) {
                 st.noReachTicks += 4;
+            }
+        }
+        // Prevent diagonal corner-cutting & drift across lava/fire edges (e.g. 1-block lava bridge!)
+        if (hasActiveReachablePath && mob.level() instanceof ServerLevel slOrth && isNearHazard(slOrth, mob.blockPosition())) {
+            Vec3 cur = mob.getDeltaMovement();
+            double vx = cur.x;
+            double vz = cur.z;
+            boolean xPosHaz = isHazardAt(slOrth, mob.getX() + 0.55, mob.getY(), mob.getZ());
+            boolean xNegHaz = isHazardAt(slOrth, mob.getX() - 0.55, mob.getY(), mob.getZ());
+            boolean zPosHaz = isHazardAt(slOrth, mob.getX(), mob.getY(), mob.getZ() + 0.55);
+            boolean zNegHaz = isHazardAt(slOrth, mob.getX(), mob.getY(), mob.getZ() - 0.55);
+            if (xPosHaz && vx > 0.0) vx = -0.02;
+            if (xNegHaz && vx < 0.0) vx = 0.02;
+            if (zPosHaz && vz > 0.0) vz = -0.02;
+            if (zNegHaz && vz < 0.0) vz = 0.02;
+            Vec3 nextPos = curPath.getNextEntityPos(mob);
+            double dx = nextPos.x - mob.getX();
+            double dz = nextPos.z - mob.getZ();
+            // Steer strictly along the safe axis until aligned with the bridge/safe tile!
+            if (xPosHaz && dx > 0.1 && Math.abs(dz) > 0.15) {
+                vz = Math.signum(dz) * 0.16;
+                vx = Math.min(vx, -0.04);
+                mob.getMoveControl().setWantedPosition(mob.getX() - 0.35, nextPos.y, nextPos.z, 1.1);
+            } else if (xNegHaz && dx < -0.1 && Math.abs(dz) > 0.15) {
+                vz = Math.signum(dz) * 0.16;
+                vx = Math.max(vx, 0.04);
+                mob.getMoveControl().setWantedPosition(mob.getX() + 0.35, nextPos.y, nextPos.z, 1.1);
+            } else if (zPosHaz && dz > 0.1 && Math.abs(dx) > 0.15) {
+                vx = Math.signum(dx) * 0.16;
+                vz = Math.min(vz, -0.04);
+                mob.getMoveControl().setWantedPosition(nextPos.x, nextPos.y, mob.getZ() - 0.35, 1.1);
+            } else if (zNegHaz && dz < -0.1 && Math.abs(dx) > 0.15) {
+                vx = Math.signum(dx) * 0.16;
+                vz = Math.max(vz, 0.04);
+                mob.getMoveControl().setWantedPosition(nextPos.x, nextPos.y, mob.getZ() + 0.35, 1.1);
+            }
+            if (vx != cur.x || vz != cur.z) {
+                mob.setDeltaMovement(vx, cur.y, vz);
             }
         }
         // If a valid detour path is active and NPC stalls at a waypoint (e.g. near lava edge or wall corner), drive along next node
@@ -341,12 +414,17 @@ public final class SquadPathing {
                 }
                 double hLen = step.horizontalDistance();
                 if (hLen > 0.01) {
-                    mob.setDeltaMovement((step.x / hLen) * 0.22, mob.getDeltaMovement().y, (step.z / hLen) * 0.22);
+                    double vx = (step.x / hLen) * 0.22;
+                    double vz = (step.z / hLen) * 0.22;
+                    if (!(mob.level() instanceof ServerLevel slStep && isHazardAt(slStep, mob.getX() + vx * 2.5, mob.getY(), mob.getZ() + vz * 2.5))) {
+                        mob.setDeltaMovement(vx, mob.getDeltaMovement().y, vz);
+                    }
                 }
             }
         }
-        // Anti-freeze nudge ONLY with direct LoS & same floor (never ram into walls!)
-        if (dist > 2.6 && dist <= 8.0 && targetDy <= 1.0 && mob.hasLineOfSight(target)
+        // Anti-freeze nudge ONLY with direct LoS, same floor, and NO hazard in between (never ram walls or step into lava/campfire!)
+        if (dist > 2.6 && dist <= 8.0 && targetDy <= 1.0 && hasPhysicalLineOfSight(mob, target)
+                && !(mob.level() instanceof ServerLevel slNudge && isHazardBetween(slNudge, mob.position(), target.position()))
                 && mob.onGround() && mob.getDeltaMovement().horizontalDistanceSqr() < 0.015) {
             Vec3 dir = new Vec3(target.getX() - mob.getX(), 0.0, target.getZ() - mob.getZ());
             double hLen = dir.horizontalDistance();
@@ -465,9 +543,13 @@ public final class SquadPathing {
         return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
-    private static boolean pathPassesThroughOpenDoor(ServerLevel level, Path path) {
+    public static boolean pathPassesThroughOpenDoor(ServerLevel level, Path path) {
+        if (path == null || pathHasClosedIronDoor(level, path)) {
+            return false;
+        }
         int[][] dirs = {{0,0},{1,0},{-1,0},{0,1},{0,-1}};
-        for (int i = 0; i < path.getNodeCount(); i++) {
+        int start = Math.max(0, path.getNodeCount() - 2);
+        for (int i = start; i < path.getNodeCount(); i++) {
             BlockPos bp = path.getNode(i).asBlockPos();
             for (int[] d : dirs) {
                 BlockPos c = bp.offset(d[0], 0, d[1]);
@@ -475,6 +557,71 @@ public final class SquadPathing {
                     return true;
                 }
             }
+        }
+        return false;
+    }
+
+    private static boolean pathHasClosedIronDoor(ServerLevel level, Path path) {
+        if (path == null || path.canReach()) return false;
+        var end = path.getEndNode();
+        if (end == null) return false;
+        BlockPos ep = end.asBlockPos();
+        int[][] dirs = {{0,0},{1,0},{-1,0},{0,1},{0,-1}};
+        for (int[] d : dirs) {
+            for (int dy = 0; dy <= 1; dy++) {
+                BlockPos c = ep.offset(d[0], dy, d[1]);
+                BlockState bs = level.getBlockState(c);
+                if (bs.getBlock() instanceof DoorBlock db && !db.type().canOpenByHand() && !bs.getValue(DoorBlock.OPEN)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** True if the block at (x, y, z) or right beneath it is lava, fire, magma, or a lit campfire. */
+    public static boolean isHazardAt(ServerLevel level, double x, double y, double z) {
+        BlockPos bp = BlockPos.containing(x, y, z);
+        return isHazardBlock(level, bp) || isHazardBlock(level, bp.below());
+    }
+
+    public static boolean isHazardBlock(ServerLevel level, BlockPos bp) {
+        if (level.getFluidState(bp).is(net.minecraft.tags.FluidTags.LAVA)) return true;
+        BlockState bs = level.getBlockState(bp);
+        if (bs.is(net.minecraft.world.level.block.Blocks.FIRE)
+                || bs.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)
+                || bs.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) {
+            return true;
+        }
+        if ((bs.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
+                || bs.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE))
+                && bs.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) {
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean isNearHazard(ServerLevel level, BlockPos base) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (isHazardBlock(level, base.offset(dx, 0, dz))
+                        || isHazardBlock(level, base.offset(dx, -1, dz))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isHazardBetween(ServerLevel level, Vec3 from, Vec3 to) {
+        double dist = from.distanceTo(to);
+        int steps = Math.max(2, Math.min(16, (int) Math.ceil(dist * 2.0)));
+        for (int i = 1; i < steps; i++) {
+            double t = (double) i / (double) steps;
+            double x = from.x + (to.x - from.x) * t;
+            double y = from.y + (to.y - from.y) * t;
+            double z = from.z + (to.z - from.z) * t;
+            if (isHazardAt(level, x, y, z)) return true;
         }
         return false;
     }
@@ -496,9 +643,10 @@ public final class SquadPathing {
         return true;
     }
 
-    /** Gentle horizontal separation steering so squad allies don't jam narrow doors or corridors. */
+    /** Gentle horizontal separation steering so squad allies don't jam narrow doors — disabled near hazards like lava bridges! */
     public static void applyAllySeparation(PathfinderMob mob, ServerLevel level) {
         if (!mob.onGround()) return;
+        if (isNearHazard(level, mob.blockPosition())) return;
         List<LivingEntity> nearby = level.getEntitiesOfClass(LivingEntity.class,
                 mob.getBoundingBox().inflate(1.15, 0.6, 1.15),
                 e -> e.isAlive() && e != mob && SquadCoordinator.isSameSquad(mob, e) && !(e instanceof net.minecraft.world.entity.player.Player));
@@ -521,7 +669,8 @@ public final class SquadPathing {
             Vec3 cur = mob.getDeltaMovement();
             double nx = cur.x + (pushX / len) * strength;
             double nz = cur.z + (pushZ / len) * strength;
-            if (Double.isFinite(nx) && Double.isFinite(nz)) {
+            if (Double.isFinite(nx) && Double.isFinite(nz)
+                    && !isHazardAt(level, mob.getX() + (pushX / len) * 0.6, mob.getY(), mob.getZ() + (pushZ / len) * 0.6)) {
                 mob.setDeltaMovement(nx, cur.y, nz);
             }
         }
