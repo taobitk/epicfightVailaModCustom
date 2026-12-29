@@ -159,7 +159,7 @@ public class SquadRosterManager {
 
     public static String unlockSlot(ServerPlayer player) {
         OriginClassHelper.OriginClass oc = OriginClassHelper.getOrigin(player);
-        if (oc == OriginClassHelper.OriginClass.NONE || oc == OriginClassHelper.OriginClass.S3) {
+        if (oc == OriginClassHelper.OriginClass.NONE) {
             return "§c[Squad] Class hiện tại không thể mở thêm slot!";
         }
         int curMax = getMaxSoldiers(player);

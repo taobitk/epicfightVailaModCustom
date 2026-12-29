@@ -67,7 +67,7 @@ public class OriginClassHelper {
         return switch (oc) {
             case S1 -> 3;
             case S2 -> 1;
-            case S3 -> 1;
+            case S3 -> 0;
             case NONE -> SquadConfigLoader.ROSTER.baseMaxSoldiers;
         };
     }
@@ -119,6 +119,9 @@ public class OriginClassHelper {
         }
         if (oc == OriginClass.S2) {
             return (nextSlotNumber == 2 || nextSlotNumber == 3) ? Cost.of(IRON, 30) : null;
+        }
+        if (oc == OriginClass.S3) {
+            return (nextSlotNumber == 1) ? Cost.of(GOLD, 10) : null;
         }
         return null;
     }
