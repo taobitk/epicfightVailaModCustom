@@ -28,6 +28,8 @@ public class SquadClientHooks {
     public static final Set<Integer> SYNCED_STYLE03_IDS = ConcurrentHashMap.newKeySet();
     // entityId -> S3 speed level (0..3) only for unlocked S3 allies; absent means locked S3
     public static final java.util.Map<Integer, Integer> SYNCED_S3_SPEED = new ConcurrentHashMap<>();
+    // entityId -> 4-bit visual armor hide mask (bit0=HEAD, bit1=CHEST, bit2=LEGS, bit3=FEET)
+    public static final java.util.Map<Integer, Integer> SYNCED_ARMOR_HIDE = new ConcurrentHashMap<>();
 
     public static final KeyMapping OPEN_GUI_KEY = new KeyMapping(
             "key.combat_ai_mod.squad_gui",
@@ -48,7 +50,8 @@ public class SquadClientHooks {
     }
 
     public static void setSyncedAllyIds(List<Integer> ids, List<Integer> style02Ids, List<Integer> style03Ids,
-                                        java.util.Map<Integer, Integer> s3SpeedMap) {
+                                        java.util.Map<Integer, Integer> s3SpeedMap,
+                                        java.util.Map<Integer, Integer> armorHideMap) {
         SYNCED_ALLY_IDS.clear();
         SYNCED_ALLY_IDS.addAll(ids);
         SYNCED_STYLE02_IDS.clear();
@@ -57,6 +60,12 @@ public class SquadClientHooks {
         SYNCED_STYLE03_IDS.addAll(style03Ids);
         SYNCED_S3_SPEED.clear();
         if (s3SpeedMap != null) SYNCED_S3_SPEED.putAll(s3SpeedMap);
+        SYNCED_ARMOR_HIDE.clear();
+        if (armorHideMap != null) SYNCED_ARMOR_HIDE.putAll(armorHideMap);
+    }
+
+    public static int getSyncedArmorHideMask(int entityId) {
+        return SYNCED_ARMOR_HIDE.getOrDefault(entityId, 0);
     }
 
     public static int getSyncedS3SpeedLv(int entityId) {

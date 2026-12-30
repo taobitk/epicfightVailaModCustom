@@ -16,7 +16,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
@@ -28,7 +31,11 @@ public class MobAiEvents {
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.START && event.getServer() != null) {
-            RepathScheduler.beginTick(event.getServer().overworld().getGameTime());
+            long now = event.getServer().overworld().getGameTime();
+            RepathScheduler.beginTick(now);
+            for (ServerLevel sl : event.getServer().getAllLevels()) {
+                SiegeClusterCoordinator.tickPrune(sl, sl.getGameTime());
+            }
         }
     }
 
@@ -60,6 +67,7 @@ public class MobAiEvents {
         }
 
         if (!(entity instanceof Mob mob) || !MobAiBlacklist.isManagedHostile(mob)) return;
+        MobLoadoutHelper.restoreIfExpired(mob);
         // Check live GoalSelector instead of persisted NBT tag so goals re-attach after NBT/chunk reload!
         boolean hasAiGoals = mob.targetSelector.getAvailableGoals().stream()
                 .anyMatch(wg -> wg.getGoal() instanceof MobAiGoals.AwarenessXrayTargetGoal);
@@ -91,15 +99,19 @@ public class MobAiEvents {
         }
         mob.goalSelector.addGoal(5, new MobAiGoals.ItemUseAiGoal(mob));
 
-        // Undead sieger goals: dig, pillar, leap
+        // Undead sieger goals: dig (with swap), wall-climb (no ladder), coordinated pillar, leap, ring-catcher
         if (MobAiBlacklist.isUndeadSieger(mob) && !MobAiBlacklist.isBoss(mob)) {
             if (mob.getMainHandItem().isEmpty()
                     && event.getLevel().getRandom().nextDouble() < MobAiConfig.DIG_TOOL_GIFT_CHANCE) {
                 mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_PICKAXE));
             }
             mob.goalSelector.addGoal(3, new MobAiGoals.BlockDigGoal(mob));
+            mob.goalSelector.addGoal(1, new MobAiGoals.WallClimbGoal(mob));
             mob.goalSelector.addGoal(4, new MobAiGoals.PillarBuildGoal(mob));
             mob.goalSelector.addGoal(5, new MobAiGoals.JumpAtTargetGoal(mob));
+            if (mob instanceof PathfinderMob pm) {
+                mob.goalSelector.addGoal(6, new MobAiGoals.RingCatcherGoal(pm));
+            }
         }
 
         // AI-14: Skeleton extended 64-block bow range
@@ -116,8 +128,33 @@ public class MobAiEvents {
 
     @SubscribeEvent
     public void onLivingTick(LivingEvent.LivingTickEvent event) {
-        if (event.getEntity() instanceof Creeper creeper && !creeper.level().isClientSide) {
+        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity() instanceof Mob mob && mob.getTags().contains(MobLoadoutHelper.TAG_SWAPPED)) {
+            MobLoadoutHelper.tickRestore(mob);
+        }
+        if (event.getEntity() instanceof Creeper creeper) {
             MobAiSpecialHandlers.tickCreeper(creeper);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity() instanceof Mob mob) {
+            MobLoadoutHelper.restore(mob);
+            if (mob.level() instanceof ServerLevel sl) {
+                SiegeClusterCoordinator.releaseBuilder(sl, mob, mob.getTarget(), false);
+                SiegeClusterCoordinator.releaseClimber(sl, mob, mob.getTarget(), 0);
+                SiegeClusterCoordinator.releaseSapper(sl, mob, mob.getTarget());
+            }
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onLivingDrops(LivingDropsEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity() instanceof Mob mob) {
+            MobLoadoutHelper.restore(mob);
         }
     }
 }

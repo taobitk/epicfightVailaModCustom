@@ -6,7 +6,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -50,17 +53,24 @@ public final class MobAiBlacklist {
 
     /** Hostile mobs eligible for core MobAI (Awareness, Xray, RepathThrottle, ItemAI, Swim, etc.). */
     public static boolean isManagedHostile(Entity e) {
-        if (!(e instanceof Mob) || isExcluded(e)) return false;
+        if (!(e instanceof Mob) || isExcluded(e) || isBoss(e)) return false;
         return e instanceof Monster;
     }
 
-    /** Undead mobs allowed to dig blocks, pillar up, and leap at targets. */
+    /** Undead mobs allowed to dig blocks, pillar up, wall-climb, and leap at targets. */
     public static boolean isUndeadSieger(Entity e) {
-        if (!(e instanceof Mob) || isExcluded(e)) return false;
+        if (!(e instanceof Mob mob) || isExcluded(e) || isBoss(e)) return false;
         String id = entityId(e);
         if (MobAiConfig.UNDEAD_SIEGERS.contains(id)) return true;
-        // Also allow tkvm_undead melee zombies/skeletons (except bosses)
-        return id.startsWith("tkvm_undead:") && !id.contains("reaper");
+        if (id.startsWith("tkvm_undead:") && !id.contains("reaper")) return true;
+        return mob.getMobType() == MobType.UNDEAD && !id.contains("reaper");
+    }
+
+    /** True for skeletons or mobs currently holding a bow/crossbow (swap uses OFFHAND). */
+    public static boolean isRangedBowUser(Mob mob) {
+        if (mob == null) return false;
+        if (mob instanceof AbstractSkeleton) return true;
+        return mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem;
     }
 
     public static boolean isBoss(Entity e) {

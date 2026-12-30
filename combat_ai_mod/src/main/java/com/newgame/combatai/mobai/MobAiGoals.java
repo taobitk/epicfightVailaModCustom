@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Modular Forge Goals replacing Improved Mobs + Epic Siege without overriding vanilla navigation.
@@ -72,7 +73,7 @@ public final class MobAiGoals {
             double maxR = MobAiConfig.XRAY_DISTANCE;
             Player nearest = lv.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), maxR,
                     e -> e instanceof Player pl && pl.isAlive() && !pl.isCreative() && !pl.isSpectator());
-            if (nearest == null) return null;
+            if (nearest == null || !lv.isLoaded(nearest.blockPosition())) return null;
             double dist = mob.distanceTo(nearest);
             boolean los = mob.getSensing().hasLineOfSight(nearest);
             double losMax = (mob instanceof net.minecraft.world.entity.monster.AbstractSkeleton)
@@ -105,7 +106,7 @@ public final class MobAiGoals {
         }
     }
 
-    /** AI-10: Undead dig through blocking walls (respecting diggingBlacklist & tool check). */
+    /** AI-10: Undead dig through blocking walls (virtual tool swap, sapper quota, strict blacklist). */
     public static class BlockDigGoal extends Goal {
         private final Mob mob;
         private BlockPos targetBlock = null;
@@ -118,23 +119,17 @@ public final class MobAiGoals {
             this.scanCd = Math.abs(mob.getId() * 5) % MobAiConfig.DIG_SCAN_INTERVAL;
         }
 
-        private boolean hasDigTool() {
-            if (!MobAiConfig.DIG_REQUIRES_TOOL) return true;
-            ItemStack main = mob.getMainHandItem();
-            return !main.isEmpty() && (main.getItem().toString().contains("pickaxe")
-                    || main.getItem().toString().contains("axe")
-                    || main.getItem().toString().contains("shovel"));
-        }
-
         @Override
         public boolean canUse() {
+            if (!(mob.level() instanceof ServerLevel sl)) return false;
             LivingEntity t = mob.getTarget();
-            if (t == null || !t.isAlive() || !hasDigTool()) return false;
+            if (t == null || !t.isAlive()) return false;
             if (mob.getSensing().hasLineOfSight(t) && !mob.horizontalCollision) return false;
             if (--scanCd > 0) return false;
             scanCd = MobAiConfig.DIG_SCAN_INTERVAL;
             BlockPos bp = findBlockingBlock(t);
             if (bp == null) return false;
+            if (!SiegeClusterCoordinator.tryAcquireSapper(sl, mob, t)) return false;
             targetBlock = bp;
             return true;
         }
@@ -152,6 +147,7 @@ public final class MobAiGoals {
             BlockState st = mob.level().getBlockState(targetBlock);
             float hardness = Math.max(0.5f, st.getDestroySpeed(mob.level(), targetBlock));
             maxTicks = Mth.clamp(Math.round(hardness * 18.0f), 16, 120);
+            MobLoadoutHelper.swapIn(mob, MobLoadoutHelper.pickDigTool(st), maxTicks + 10);
         }
 
         @Override
@@ -159,6 +155,10 @@ public final class MobAiGoals {
             if (targetBlock != null) {
                 mob.level().destroyBlockProgress(mob.getId(), targetBlock, -1);
             }
+            if (mob.level() instanceof ServerLevel sl) {
+                SiegeClusterCoordinator.releaseSapper(sl, mob, mob.getTarget());
+            }
+            MobLoadoutHelper.restore(mob);
             targetBlock = null;
             breakProgress = 0;
         }
@@ -199,11 +199,136 @@ public final class MobAiGoals {
         }
     }
 
-    /** AI-11: Capped anti-pillar cobblestone climbing when target stands higher up. */
+    /** Siege v2: Straight vertical wall/pillar climbing without needing ladders (lightweight CPU). */
+    public static class WallClimbGoal extends Goal {
+        private final Mob mob;
+        private double lastY = 0.0;
+        private int stuckTicks = 0;
+        private int ceilingTicks = 0;
+        private UUID leasedTargetId = null;
+
+        public WallClimbGoal(Mob mob) {
+            this.mob = mob;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        private boolean hasWallToward(LivingEntity t) {
+            if (mob.horizontalCollision) return true;
+            double dx = t.getX() - mob.getX();
+            double dz = t.getZ() - mob.getZ();
+            double h = Math.hypot(dx, dz);
+            if (h < 0.05) return false;
+            double nx = dx / h;
+            double nz = dz / h;
+            // Probe slightly ahead at feet and chest height so slight turns do not drop the climb
+            Level lv = mob.level();
+            BlockPos fPos = BlockPos.containing(mob.getX() + nx * 0.72, mob.getY() + 0.3, mob.getZ() + nz * 0.72);
+            BlockPos cPos = BlockPos.containing(mob.getX() + nx * 0.72, mob.getY() + 1.2, mob.getZ() + nz * 0.72);
+            if (lv.isLoaded(fPos) && !lv.getBlockState(fPos).getCollisionShape(lv, fPos).isEmpty()) return true;
+            if (lv.isLoaded(cPos) && !lv.getBlockState(cPos).getCollisionShape(lv, cPos).isEmpty()) return true;
+            Direction dir = Direction.getNearest(dx, 0, dz);
+            BlockPos adj = mob.blockPosition().relative(dir);
+            return lv.isLoaded(adj) && !lv.getBlockState(adj).getCollisionShape(lv, adj).isEmpty();
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(mob.level() instanceof ServerLevel sl)) return false;
+            LivingEntity t = mob.getTarget();
+            if (t == null || !t.isAlive()) return false;
+            double dy = t.getY() - mob.getY();
+            double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
+            if (dy < 0.8 || hDist > 12.0) return false;
+            if (!hasWallToward(t)) return false;
+            return SiegeClusterCoordinator.tryAcquireClimber(sl, mob, t);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!(mob.level() instanceof ServerLevel sl)) return false;
+            LivingEntity t = mob.getTarget();
+            if (t == null || !t.isAlive()) return false;
+            if (leasedTargetId != null && !leasedTargetId.equals(t.getUUID())) return false;
+            if (ceilingTicks >= MobAiConfig.WALL_CLIMB_CEILING_TICKS) return false;
+            if (stuckTicks >= MobAiConfig.WALL_CLIMB_STUCK_TICKS) return false;
+            double dy = t.getY() - mob.getY();
+            double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
+            if (dy < -0.2 || hDist > 12.5) return false;
+            if (!hasWallToward(t)) return false;
+            return SiegeClusterCoordinator.tryAcquireClimber(sl, mob, t);
+        }
+
+        @Override
+        public void start() {
+            lastY = mob.getY();
+            stuckTicks = 0;
+            ceilingTicks = 0;
+            LivingEntity t = mob.getTarget();
+            leasedTargetId = t != null ? t.getUUID() : null;
+            mob.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity t = mob.getTarget();
+            if (t == null) return;
+            mob.getNavigation().stop();
+            mob.getLookControl().setLookAt(t, 30.0f, 30.0f);
+            double dx = t.getX() - mob.getX();
+            double dz = t.getZ() - mob.getZ();
+            double dy = t.getY() - mob.getY();
+            double h = Math.max(0.1, Math.hypot(dx, dz));
+            if (dy <= 0.5 && dy >= -0.2) {
+                // Mantle cleanly onto the top lip of the wall/platform
+                mob.setDeltaMovement(dx / h * 0.22, 0.36, dz / h * 0.22);
+            } else {
+                // Steady upward climb with slight inward pressure against the wall face
+                mob.setDeltaMovement(dx / h * 0.13, MobAiConfig.WALL_CLIMB_SPEED, dz / h * 0.13);
+            }
+            mob.hasImpulse = true;
+            mob.fallDistance = 0.0f;
+
+            if (mob.verticalCollision && !mob.verticalCollisionBelow) {
+                ceilingTicks++;
+            } else {
+                ceilingTicks = 0;
+            }
+
+            if (mob.getY() > lastY + 0.03) {
+                lastY = mob.getY();
+                stuckTicks = 0;
+            } else {
+                stuckTicks++;
+            }
+        }
+
+        @Override
+        public void stop() {
+            if (mob.level() instanceof ServerLevel sl) {
+                boolean stalled = stuckTicks >= MobAiConfig.WALL_CLIMB_STUCK_TICKS
+                        || ceilingTicks >= MobAiConfig.WALL_CLIMB_CEILING_TICKS;
+                int cd = stalled ? 60 : 0;
+                UUID releaseId = leasedTargetId != null ? leasedTargetId
+                        : (mob.getTarget() != null ? mob.getTarget().getUUID() : null);
+                SiegeClusterCoordinator.releaseClimberById(sl, mob, releaseId, cd);
+            }
+            stuckTicks = 0;
+            ceilingTicks = 0;
+            leasedTargetId = null;
+        }
+    }
+
+    /** AI-11 / Siege v2: Elected single-builder vertical cobblestone column with lease & fail handoff. */
     public static class PillarBuildGoal extends Goal {
         private final Mob mob;
-        private int cd = 20;
+        private int cd = 15;
         private int placed = 0;
+        private int failCount = 0;
 
         public PillarBuildGoal(Mob mob) {
             this.mob = mob;
@@ -211,19 +336,16 @@ public final class MobAiGoals {
 
         @Override
         public boolean canUse() {
+            if (!(mob.level() instanceof ServerLevel sl)) return false;
             if (placed >= MobAiConfig.PILLAR_MAX_PLACED_PER_MOB) return false;
             if (--cd > 0) return false;
             LivingEntity t = mob.getTarget();
             if (t == null || !t.isAlive()) return false;
             double dy = t.getY() - mob.getY();
             double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
-            if (dy < 0.8 || hDist > 10.0) return false;
+            if (dy < 1.2 || hDist > 10.0) return false;
             if (!mob.onGround()) return false;
-            // Local active builder density cap (uses expiring gameTime stamp instead of permanent tag)
-            long now = mob.level().getGameTime();
-            List<Mob> near = mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(10.0),
-                    m -> m != mob && m.isAlive() && m.getPersistentData().getLong("hs_pillar_until") > now);
-            return near.size() < MobAiConfig.PILLAR_LOCAL_MOB_CAP;
+            return SiegeClusterCoordinator.tryAcquireBuilder(sl, mob, t);
         }
 
         @Override
@@ -233,16 +355,28 @@ public final class MobAiGoals {
 
         @Override
         public void start() {
+            if (!(mob.level() instanceof ServerLevel sl)) return;
+            LivingEntity t = mob.getTarget();
             BlockPos feet = mob.blockPosition();
             BlockPos head = feet.above(2);
             if (!mob.level().getBlockState(head).isAir() || !mob.level().getBlockState(feet).isAir()) {
+                failCount++;
                 cd = MobAiConfig.PILLAR_COOLDOWN_TICKS;
+                if (failCount >= 2) {
+                    SiegeClusterCoordinator.releaseBuilder(sl, mob, t, true);
+                    failCount = 0;
+                }
                 return;
             }
-            mob.getPersistentData().putLong("hs_pillar_until", mob.level().getGameTime() + 80L);
+            failCount = 0;
+            MobLoadoutHelper.swapIn(mob, new ItemStack(Items.COBBLESTONE), MobAiConfig.SWAP_HOLD_TICKS);
+            mob.getPersistentData().putLong("hs_pillar_until", mob.level().getGameTime() + MobAiConfig.BUILDER_LEASE_TICKS);
             mob.setPos(feet.getX() + 0.5, feet.getY() + 1.05, feet.getZ() + 0.5);
             mob.level().setBlock(feet, Blocks.COBBLESTONE.defaultBlockState(), 3);
             mob.level().playSound(null, feet, SoundEvents.STONE_PLACE, SoundSource.HOSTILE, 0.7f, 1.0f);
+            if (t != null) {
+                SiegeClusterCoordinator.renewBuilder(sl, mob, t, feet);
+            }
             placed++;
             cd = MobAiConfig.PILLAR_COOLDOWN_TICKS;
         }
@@ -283,16 +417,17 @@ public final class MobAiGoals {
     }
 
     /**
-     * AI-08: Intelligent ItemAI replacing Improved Mobs' ItemUseGoal.
-     * Supports anti-pillar Safe TNT (ZERO block damage!), Fishing Rod pull-down, and Ender Pearl blink.
+     * AI-08 / Siege v2: Utility-scored ItemAI with real hand-swap (OFFHAND for Skeletons) & cluster quotas.
+     * Supports curved Lobbed Flank Pearl, Fishing Rod pull-down, and dynamic Safe AI TNT (0 block damage!).
      */
     public static class ItemUseAiGoal extends Goal {
         private final Mob mob;
         private int cd;
+        private SiegeClusterCoordinator.ActionType lastAction = SiegeClusterCoordinator.ActionType.NONE;
 
         public ItemUseAiGoal(Mob mob) {
             this.mob = mob;
-            this.cd = 40 + Math.abs(mob.getId() * 13) % 40;
+            this.cd = 20 + Math.abs(mob.getId() * 13) % 30;
         }
 
         @Override
@@ -314,65 +449,148 @@ public final class MobAiGoals {
             if (t == null || !(mob.level() instanceof ServerLevel sl)) return;
             double dist = mob.distanceTo(t);
             double dy = t.getY() - mob.getY();
-            var rng = sl.getRandom();
 
-            // Priority 1: If target is elevated (>= 2.5 blocks above), use Fishing Rod pull, Ender Pearl, or Safe TNT!
-            if (dy >= 2.5 && dist <= MobAiConfig.ITEM_PEARL_RANGE) {
-                int roll = rng.nextInt(3);
-                if (roll == 0 && dist <= MobAiConfig.ITEM_ROD_RANGE) {
-                    pullTargetDown(t, sl);
-                } else if (roll == 1 && dist >= 4.0) {
-                    throwEnderPearl(t, sl);
-                } else if (dist <= MobAiConfig.ITEM_TNT_RANGE) {
-                    throwSafeTnt(t, sl);
-                }
-                cd = MobAiConfig.ITEM_AI_COOLDOWN_TICKS;
+            // Tier-0 reflex: melee close same-level -> skip gadgets!
+            if (Math.abs(dy) < 1.2 && dist <= 3.0 && mob.getSensing().hasLineOfSight(t)) {
+                MobLoadoutHelper.restore(mob);
+                cd = 20;
                 return;
             }
 
-            // Priority 2: Mid-range safe TNT flush-out (knockback + damage, ZERO blocks destroyed)
-            if (dist >= 4.5 && dist <= MobAiConfig.ITEM_TNT_RANGE && mob.getSensing().hasLineOfSight(t)) {
-                throwSafeTnt(t, sl);
-                cd = MobAiConfig.ITEM_AI_COOLDOWN_TICKS + 40;
-            } else {
-                cd = 30;
+            boolean overhang = SiegeClusterCoordinator.hasOverhangCeiling(sl, t);
+            double hys = MobAiConfig.UTILITY_HYSTERESIS;
+
+            // Score candidate actions via Utility AI
+            double sPearl = 0.0;
+            SiegeClusterCoordinator.PearlShot pearlShot = null;
+            if (dy >= 2.5 && dist >= 4.0 && dist <= MobAiConfig.ITEM_PEARL_RANGE) {
+                sPearl = SiegeClusterCoordinator.scoreFlankPearl(sl, mob, t, dist, dy);
+                if (lastAction == SiegeClusterCoordinator.ActionType.FLANK_PEARL) sPearl += hys;
+                if (sPearl > 0.0 && SiegeClusterCoordinator.tryAcquirePearler(sl, mob, t)) {
+                    pearlShot = SiegeClusterCoordinator.solveFlankPearl(sl, mob, t);
+                    if (pearlShot == null) sPearl = 0.0;
+                } else {
+                    sPearl = 0.0;
+                }
             }
+
+            double sRod = 0.0;
+            if (dy >= 2.0 && dist <= MobAiConfig.ITEM_ROD_RANGE && mob.getSensing().hasLineOfSight(t)) {
+                sRod = 0.72 + (lastAction == SiegeClusterCoordinator.ActionType.FISHING_PULL ? hys : 0.0);
+            }
+
+            double sTnt = 0.0;
+            Vec3 tntVel = null;
+            if ((dy >= 2.0 || (dist >= 4.5 && mob.getSensing().hasLineOfSight(t))) && dist <= MobAiConfig.ITEM_TNT_RANGE) {
+                Vec3 candVel = SiegeClusterCoordinator.solveTntVelocity(mob.getEyePosition(), t.position());
+                if (SiegeClusterCoordinator.isTntArcClear(sl, mob, mob.getEyePosition(), candVel, t.position())) {
+                    tntVel = candVel;
+                    sTnt = (overhang ? 0.82 : 0.68) + (lastAction == SiegeClusterCoordinator.ActionType.SAFE_TNT ? hys : 0.0);
+                }
+            }
+
+            // Pick highest-utility action
+            if (sPearl > 0.0 && sPearl >= sRod && sPearl >= sTnt && pearlShot != null) {
+                throwFlankPearl(pearlShot, sl);
+                SiegeClusterCoordinator.markPearlThrown(sl, mob, t);
+                lastAction = SiegeClusterCoordinator.ActionType.FLANK_PEARL;
+                cd = MobAiConfig.ITEM_AI_COOLDOWN_TICKS;
+                return;
+            }
+            if (sRod >= sTnt && sRod > 0.0 && SiegeClusterCoordinator.tryAcquireDisruptor(sl, mob, t)) {
+                pullTargetDown(t, sl);
+                SiegeClusterCoordinator.markDisruptorUsed(sl, mob, t);
+                lastAction = SiegeClusterCoordinator.ActionType.FISHING_PULL;
+                cd = MobAiConfig.ITEM_AI_COOLDOWN_TICKS;
+                return;
+            }
+            if (sTnt > 0.0 && tntVel != null && SiegeClusterCoordinator.tryAcquireDisruptor(sl, mob, t)) {
+                throwSafeTnt(t, sl, tntVel);
+                SiegeClusterCoordinator.markDisruptorUsed(sl, mob, t);
+                lastAction = SiegeClusterCoordinator.ActionType.SAFE_TNT;
+                cd = MobAiConfig.ITEM_AI_COOLDOWN_TICKS + 20;
+                return;
+            }
+            cd = 25;
         }
 
-        private void throwSafeTnt(LivingEntity t, ServerLevel sl) {
+        private void throwSafeTnt(LivingEntity t, ServerLevel sl, Vec3 vel) {
+            MobLoadoutHelper.swapIn(mob, new ItemStack(Items.TNT), MobAiConfig.SWAP_HOLD_TICKS);
             PrimedTnt tnt = new PrimedTnt(sl, mob.getX(), mob.getEyeY(), mob.getZ(), mob);
             tnt.addTag(MobAiBlacklist.TAG_AI_TNT);
-            tnt.setFuse(45);
-            Vec3 d = t.position().add(0, 0.5, 0).subtract(mob.getEyePosition());
-            double h = Math.max(0.1, d.horizontalDistance());
-            tnt.setDeltaMovement(d.x / h * 0.52, Math.min(0.65, 0.25 + d.y / h * 0.3), d.z / h * 0.52);
+            tnt.setFuse(52);
+            tnt.setDeltaMovement(vel);
             sl.addFreshEntity(tnt);
             sl.playSound(null, mob.blockPosition(), SoundEvents.TNT_PRIMED, SoundSource.HOSTILE, 0.8f, 1.1f);
-            mob.swing(InteractionHand.MAIN_HAND);
+            mob.swing(MobLoadoutHelper.chooseSwapSlot(mob) == net.minecraft.world.entity.EquipmentSlot.OFFHAND
+                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         }
 
         private void pullTargetDown(LivingEntity t, ServerLevel sl) {
+            MobLoadoutHelper.swapIn(mob, new ItemStack(Items.FISHING_ROD), MobAiConfig.SWAP_HOLD_TICKS);
             Vec3 pull = mob.position().subtract(t.position());
             double len = Math.max(0.1, pull.horizontalDistance());
             t.setDeltaMovement(pull.x / len * 0.75, Math.min(-0.25, t.getDeltaMovement().y - 0.15), pull.z / len * 0.75);
             t.hurtMarked = true;
             sl.playSound(null, mob.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.HOSTILE, 0.9f, 0.9f);
-            mob.swing(InteractionHand.MAIN_HAND);
+            mob.swing(MobLoadoutHelper.chooseSwapSlot(mob) == net.minecraft.world.entity.EquipmentSlot.OFFHAND
+                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         }
 
-        private void throwEnderPearl(LivingEntity t, ServerLevel sl) {
+        private void throwFlankPearl(SiegeClusterCoordinator.PearlShot shot, ServerLevel sl) {
+            MobLoadoutHelper.swapIn(mob, new ItemStack(Items.ENDER_PEARL), MobAiConfig.SWAP_HOLD_TICKS);
             ThrownEnderpearl pearl = new ThrownEnderpearl(sl, mob);
-            double dx = t.getX() - mob.getX();
-            double dy = t.getY() + 0.5 - pearl.getY();
-            double dz = t.getZ() - mob.getZ();
-            pearl.shoot(dx, dy + Math.hypot(dx, dz) * 0.2, dz, 1.25f, 1.0f);
+            pearl.setDeltaMovement(shot.velocity());
             sl.addFreshEntity(pearl);
             sl.playSound(null, mob.blockPosition(), SoundEvents.ENDER_PEARL_THROW, SoundSource.HOSTILE, 0.9f, 1.0f);
-            mob.swing(InteractionHand.MAIN_HAND);
+            mob.swing(MobLoadoutHelper.chooseSwapSlot(mob) == net.minecraft.world.entity.EquipmentSlot.OFFHAND
+                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         }
     }
 
-    /** AI-07: Flee imminent primed TNT + subtle combat strafing. */
+    /** Siege v2: Anti-escape ring for excess mobs waiting around the base of an elevated target. */
+    public static class RingCatcherGoal extends Goal {
+        private final PathfinderMob mob;
+        private int repathCd = 20;
+
+        public RingCatcherGoal(PathfinderMob mob) {
+            this.mob = mob;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(mob.level() instanceof ServerLevel sl)) return false;
+            LivingEntity t = mob.getTarget();
+            if (t == null || !t.isAlive()) return false;
+            double dy = t.getY() - mob.getY();
+            if (dy < 2.5 || mob.horizontalCollision) return false;
+            if (--repathCd > 0) return false;
+            SiegeClusterCoordinator.SiegeCluster c = SiegeClusterCoordinator.getCluster(sl, t.getUUID());
+            if (c == null) return false;
+            UUID id = mob.getUUID();
+            return !id.equals(c.primaryBuilderId) && !id.equals(c.backupBuilderId)
+                    && !c.activeClimbers.containsKey(id) && !c.activeSappers.containsKey(id);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return false;
+        }
+
+        @Override
+        public void start() {
+            LivingEntity t = mob.getTarget();
+            if (t == null) return;
+            repathCd = 35;
+            double angle = ((mob.getId() * 137.508) % 360.0) * (Math.PI / 180.0);
+            double radius = 4.5 + (Math.abs(mob.getId()) % 3);
+            double tx = t.getX() + Math.cos(angle) * radius;
+            double tz = t.getZ() + Math.sin(angle) * radius;
+            mob.getNavigation().moveTo(tx, mob.getY(), tz, 1.0);
+        }
+    }
+
+    /** AI-07: Flee imminent dangerous TNT (ignores safe allied hs_ai_tnt). */
     public static class AvoidExplosionStrafeGoal extends Goal {
         private final PathfinderMob mob;
         private Vec3 fleeTarget = null;
@@ -384,7 +602,9 @@ public final class MobAiGoals {
 
         @Override
         public boolean canUse() {
-            List<PrimedTnt> tnts = mob.level().getEntitiesOfClass(PrimedTnt.class, mob.getBoundingBox().inflate(7.0));
+            List<PrimedTnt> tnts = mob.level().getEntitiesOfClass(PrimedTnt.class, mob.getBoundingBox().inflate(7.0),
+                    tnt -> !(tnt.getTags().contains(MobAiBlacklist.TAG_AI_TNT)
+                            && MobAiBlacklist.isManagedHostile(tnt.getOwner())));
             if (tnts.isEmpty()) return false;
             PrimedTnt nearest = tnts.get(0);
             Vec3 away = mob.position().subtract(nearest.position());
@@ -395,7 +615,9 @@ public final class MobAiGoals {
 
         @Override
         public boolean canContinueToUse() {
-            return fleeTarget != null && !mob.level().getEntitiesOfClass(PrimedTnt.class, mob.getBoundingBox().inflate(7.5)).isEmpty();
+            return fleeTarget != null && !mob.level().getEntitiesOfClass(PrimedTnt.class, mob.getBoundingBox().inflate(7.5),
+                    tnt -> !(tnt.getTags().contains(MobAiBlacklist.TAG_AI_TNT)
+                            && MobAiBlacklist.isManagedHostile(tnt.getOwner()))).isEmpty();
         }
 
         @Override

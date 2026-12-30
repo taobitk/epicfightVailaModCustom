@@ -54,6 +54,21 @@ public class SquadRosterManager {
     public static final String TAG_S3_SPD_3 = "squad_s3_spd_3";
     public static final String TAG_SCOPE_ALL = "squad_scope_all";
     public static final String TAG_SCOPE_DEFENSIVE = "squad_scope_defensive";
+    public static final String TAG_HIDE_HEAD = "hs_hide_head";
+    public static final String TAG_HIDE_CHEST = "hs_hide_chest";
+    public static final String TAG_HIDE_LEGS = "hs_hide_legs";
+    public static final String TAG_HIDE_FEET = "hs_hide_feet";
+
+    public static int getArmorHideMask(Entity e) {
+        if (e == null) return 0;
+        var tags = e.getTags();
+        int mask = 0;
+        if (tags.contains(TAG_HIDE_HEAD)) mask |= 1;
+        if (tags.contains(TAG_HIDE_CHEST)) mask |= 2;
+        if (tags.contains(TAG_HIDE_LEGS)) mask |= 4;
+        if (tags.contains(TAG_HIDE_FEET)) mask |= 8;
+        return mask;
+    }
 
     public static int getS3ParryLv(Entity e) {
         if (e == null) return 0;
@@ -166,6 +181,7 @@ public class SquadRosterManager {
             r.hp = r.maxHp;
             r.state = SoldierRecord.SoldierState.RECALLED;
             r.lastUpdateTick = nowTick;
+            assignRandomSkinIfMissing(roster, r);
             if (defStyle == SoldierRecord.CombatStyle.STYLE_02 || defStyle == SoldierRecord.CombatStyle.STYLE_03) {
                 r.customGear[0] = new ItemStack(net.minecraft.world.item.Items.STONE_SWORD);
                 r.customGear[1] = new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET);
@@ -231,6 +247,7 @@ public class SquadRosterManager {
         }
         r.lastUpdateTick = player.serverLevel().getGameTime();
         r.state = SoldierRecord.SoldierState.RECALLED;
+        assignRandomSkinIfMissing(roster, r);
         roster.add(r);
         saveRoster(player, roster);
         deploy(player, r.id);
@@ -272,6 +289,9 @@ public class SquadRosterManager {
         npc.setPersistenceRequired();
         npc.addTag(SquadCoordinator.TAG_ALLY);
         npc.getPersistentData().putUUID(NBT_SOLDIER_ID, r.id);
+        if (assignRandomSkinIfMissing(roster, r)) {
+            saveRoster(player, roster);
+        }
 
         applyRecordToEntity(npc, r);
         restoreSavedEffects(npc, r, level.getGameTime());
@@ -596,6 +616,49 @@ public class SquadRosterManager {
         return bestCfg;
     }
 
+    public static int toggleArmorHide(ServerPlayer player, UUID soldierId, int bit) {
+        List<SoldierRecord> roster = loadRoster(player);
+        SoldierRecord r = findById(roster, soldierId);
+        if (r == null) return 0;
+        int cleanBit = bit & 0xF;
+        if (cleanBit == 0) return r.armorHideMask;
+        r.armorHideMask = (r.armorHideMask ^ cleanBit) & 0xF;
+        saveRoster(player, roster);
+        syncActiveEntity(player, r);
+        SquadNetwork.syncAllyEntityIds(player);
+        return r.armorHideMask;
+    }
+
+    public static String cycleSkin(ServerPlayer player, UUID soldierId, int delta) {
+        List<SoldierRecord> roster = loadRoster(player);
+        SoldierRecord r = findById(roster, soldierId);
+        if (r == null) return "";
+        String next = SquadSkinHelper.cycleSkin(r.skinFile, delta);
+        if (next == null || next.isBlank()) return "";
+        r.skinFile = next;
+        saveRoster(player, roster);
+        syncActiveEntity(player, r);
+        return next;
+    }
+
+    private static boolean assignRandomSkinIfMissing(List<SoldierRecord> roster, SoldierRecord target) {
+        if (target == null || (target.skinFile != null && !target.skinFile.isBlank())) return false;
+        List<String> used = new ArrayList<>();
+        if (roster != null) {
+            for (SoldierRecord other : roster) {
+                if (other != null && other != target && other.skinFile != null && !other.skinFile.isBlank()) {
+                    used.add(other.skinFile);
+                }
+            }
+        }
+        String picked = SquadSkinHelper.pickRandomSkin(used);
+        if (picked != null && !picked.isBlank()) {
+            target.skinFile = picked;
+            return true;
+        }
+        return false;
+    }
+
     public static void syncActiveEntity(ServerPlayer player, SoldierRecord r) {
         if (r.entityUuid == null) return;
         Entity e = player.serverLevel().getEntity(r.entityUuid);
@@ -648,6 +711,10 @@ public class SquadRosterManager {
         String styleSuffix = isStyle03 ? " §e[03]" : (isStyle02 ? " §6[02]" : "");
         npc.setCustomName(Component.literal(prefix + r.name + styleSuffix));
         npc.setCustomNameVisible(true);
+        if (r.skinFile != null && !r.skinFile.isBlank()) {
+            SquadSkinHelper.applySkinToNpc(npc, r.skinFile);
+        }
+        applyArmorHideTagsAndEasyNpc(npc, r.armorHideMask & 0xF);
 
         // Apply gear FIRST so armor/item maxHP attribute modifiers are active before clamping health!
         if (isStyle02 || isStyle03) {
@@ -884,6 +951,38 @@ public class SquadRosterManager {
     public static SquadConfigLoader.EnchantStep findEnchant(List<SquadConfigLoader.EnchantStep> list, int lvl) {
         for (var s : list) if (s.level == lvl) return s;
         return null;
+    }
+
+    private static void applyArmorHideTagsAndEasyNpc(Mob npc, int mask) {
+        setTagFlag(npc, TAG_HIDE_HEAD, (mask & 1) != 0);
+        setTagFlag(npc, TAG_HIDE_CHEST, (mask & 2) != 0);
+        setTagFlag(npc, TAG_HIDE_LEGS, (mask & 4) != 0);
+        setTagFlag(npc, TAG_HIDE_FEET, (mask & 8) != 0);
+        try {
+            Object modelData = npc.getClass().getMethod("getEasyNPCModelData").invoke(npc);
+            if (modelData != null) {
+                Method setVis = null;
+                for (Method m : modelData.getClass().getMethods()) {
+                    if (m.getName().equals("setModelPartVisibility") && m.getParameterCount() == 2
+                            && m.getParameterTypes()[0] == EquipmentSlot.class
+                            && m.getParameterTypes()[1] == boolean.class) {
+                        setVis = m;
+                        break;
+                    }
+                }
+                if (setVis != null) {
+                    setVis.invoke(modelData, EquipmentSlot.HEAD, (mask & 1) == 0);
+                    setVis.invoke(modelData, EquipmentSlot.CHEST, (mask & 2) == 0);
+                    setVis.invoke(modelData, EquipmentSlot.LEGS, (mask & 4) == 0);
+                    setVis.invoke(modelData, EquipmentSlot.FEET, (mask & 8) == 0);
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void setTagFlag(Mob npc, String tag, boolean on) {
+        if (on) npc.addTag(tag);
+        else npc.removeTag(tag);
     }
 
     private static void configureEasyNpcCombat(Mob npc) {

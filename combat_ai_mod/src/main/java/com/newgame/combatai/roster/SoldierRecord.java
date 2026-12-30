@@ -31,6 +31,25 @@ public class SoldierRecord {
     public TargetScope targetScope = TargetScope.HOSTILES_ONLY;
     public SoldierState state = SoldierState.RECALLED;
     public UUID entityUuid = null;
+    public String skinFile = "";
+    // 4-bit visual hide mask (keeps full armor stats/enchants): bit0=HEAD, bit1=CHEST, bit2=LEGS, bit3=FEET
+    public int armorHideMask = 0;
+
+    public static int armorSlotBit(net.minecraft.world.entity.EquipmentSlot slot) {
+        if (slot == null) return 0;
+        return switch (slot) {
+            case HEAD -> 1;
+            case CHEST -> 2;
+            case LEGS -> 4;
+            case FEET -> 8;
+            default -> 0;
+        };
+    }
+
+    public boolean isArmorHidden(net.minecraft.world.entity.EquipmentSlot slot) {
+        int bit = armorSlotBit(slot);
+        return bit != 0 && (armorHideMask & bit) != 0;
+    }
 
     // Custom gear for STYLE_02: 0=MAINHAND, 1=HEAD, 2=CHEST, 3=LEGS, 4=FEET
     public final ItemStack[] customGear = new ItemStack[5];
@@ -160,6 +179,8 @@ public class SoldierRecord {
         tag.putString("scope", targetScope.name());
         tag.putString("state", state.name());
         if (entityUuid != null) tag.putUUID("entityUuid", entityUuid);
+        if (skinFile != null && !skinFile.isBlank()) tag.putString("skinFile", skinFile);
+        if (armorHideMask != 0) tag.putInt("armorHideMask", armorHideMask & 0xF);
         tag.putFloat("hp", hp);
         tag.putFloat("maxHp", maxHp);
         tag.putFloat("savedMaxHp", savedMaxHp);
@@ -206,6 +227,8 @@ public class SoldierRecord {
         } catch (Exception ignored) {}
         try { r.state = SoldierState.valueOf(tag.getString("state")); } catch (Exception ignored) {}
         if (tag.hasUUID("entityUuid")) r.entityUuid = tag.getUUID("entityUuid");
+        r.skinFile = tag.contains("skinFile") ? tag.getString("skinFile") : "";
+        r.armorHideMask = tag.getInt("armorHideMask") & 0xF;
         r.armorTier = tag.getInt("armor");
         r.weaponTier = tag.getInt("weapon");
         r.protLevel = tag.getInt("prot");

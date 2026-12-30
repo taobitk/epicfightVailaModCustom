@@ -53,6 +53,10 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
     public int entityId; // -1 if recalled/dead
     public String originClass;
     public boolean testSwapAllowed;
+    public String skinFile;
+    public int skinIndex;
+    public int skinCount;
+    public int armorHideMask;
 
     private final Player player;
 
@@ -79,6 +83,10 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         int entId = buf.readVarInt();
         String originClass = buf.readUtf(8);
         boolean testSwap = buf.readBoolean();
+        String skinFile = buf.readUtf(64);
+        int skinIndex = buf.readVarInt();
+        int skinCount = buf.readVarInt();
+        int armorHideMask = buf.readVarInt() & 0xF;
         SimpleContainer c = new SimpleContainer(CHEST_SIZE);
         for (int i = 0; i < CHEST_SIZE; i++) {
             ItemStack st = buf.readItem();
@@ -91,7 +99,8 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
             g.setItem(i, buf.readItem());
         }
         return new SoldierContainerMenu(windowId, inv, id, c, g, true, name, role, style, scope, state, hp, maxHp, damage,
-                reviveSec, armor, weapon, prot, sharp, bonusHp, s3Unlocked, s3StepLv, s3ParryLv, s3SpeedLv, entId, originClass, testSwap);
+                reviveSec, armor, weapon, prot, sharp, bonusHp, s3Unlocked, s3StepLv, s3ParryLv, s3SpeedLv, entId, originClass, testSwap,
+                skinFile, skinIndex, skinCount, armorHideMask);
     }
 
     public static void writeOpenData(FriendlyByteBuf buf, ServerPlayer sp, SoldierRecord r) {
@@ -129,6 +138,11 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         buf.writeVarInt(entId);
         buf.writeUtf(OriginClassHelper.getOrigin(sp).name(), 8);
         buf.writeBoolean(OriginClassHelper.isTestSwapEnabled(sp));
+        var skins = SquadSkinHelper.listAvailableSkins();
+        buf.writeUtf(r.skinFile != null ? r.skinFile : "", 64);
+        buf.writeVarInt(SquadSkinHelper.indexOfSkin(skins, r.skinFile));
+        buf.writeVarInt(skins.size());
+        buf.writeVarInt(r.armorHideMask & 0xF);
 
         SimpleContainer c = buildContainerFromRecord(r);
         for (int i = 0; i < CHEST_SIZE; i++) {
@@ -175,7 +189,8 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
                                 float hp, float maxHp, float damage, long reviveSecLeft,
                                 int armorTier, int weaponTier, int protLevel, int sharpLevel, int bonusHpLevels,
                                 boolean s3Unlocked, int s3StepLv, int s3ParryLv, int s3SpeedLv,
-                                int entityId, String originClass, boolean testSwapAllowed) {
+                                int entityId, String originClass, boolean testSwapAllowed,
+                                String skinFile, int skinIndex, int skinCount, int armorHideMask) {
         super(SquadMenus.SOLDIER_MENU.get(), windowId);
         this.player = inv.player;
         this.soldierId = soldierId;
@@ -203,6 +218,10 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         this.entityId = entityId;
         this.originClass = (originClass != null && !originClass.isEmpty()) ? originClass : "NONE";
         this.testSwapAllowed = testSwapAllowed;
+        this.skinFile = skinFile != null ? skinFile : "";
+        this.skinIndex = skinIndex;
+        this.skinCount = skinCount;
+        this.armorHideMask = armorHideMask & 0xF;
 
         // Notify menu when custom gear changes directly on the SimpleContainer
         this.gear.addListener(this::slotsChanged);

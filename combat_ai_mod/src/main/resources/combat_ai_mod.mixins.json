@@ -11,6 +11,9 @@
     "SkeletonAccuracyMixin",
     "PathNavigationThrottleMixin"
   ],
+  "client": [
+    "ArmorHideMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

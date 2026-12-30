@@ -101,6 +101,7 @@ public class SquadNetwork {
         List<Integer> style02Ids = new ArrayList<>();
         List<Integer> style03Ids = new ArrayList<>();
         java.util.Map<Integer, Integer> s3SpeedMap = new java.util.HashMap<>();
+        java.util.Map<Integer, Integer> armorHideMap = new java.util.HashMap<>();
         for (Mob m : allies) {
             ids.add(m.getId());
             if (m.getTags().contains(SquadRosterManager.TAG_STYLE_02)) {
@@ -112,8 +113,12 @@ public class SquadNetwork {
                     s3SpeedMap.put(m.getId(), SquadRosterManager.getS3SpeedLv(m));
                 }
             }
+            int hideMask = SquadRosterManager.getArmorHideMask(m);
+            if (hideMask != 0) {
+                armorHideMap.put(m.getId(), hideMask);
+            }
         }
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CSyncAllyIds(ids, style02Ids, style03Ids, s3SpeedMap));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CSyncAllyIds(ids, style02Ids, style03Ids, s3SpeedMap, armorHideMap));
     }
 
     public static void sendOpenSnapshot(ServerPlayer player) {
@@ -302,11 +307,16 @@ public class SquadNetwork {
         var gear = SoldierContainerMenu.buildGearFromRecord(r);
         final String originName = OriginClassHelper.getOrigin(player).name();
         final boolean testSwap = OriginClassHelper.isTestSwapEnabled(player);
+        var skins = com.newgame.combatai.roster.SquadSkinHelper.listAvailableSkins();
+        final String skinFile = r.skinFile != null ? r.skinFile : "";
+        final int skinIdx = com.newgame.combatai.roster.SquadSkinHelper.indexOfSkin(skins, skinFile);
+        final int skinCnt = skins.size();
         NetworkHooks.openScreen(player, new SimpleMenuProvider(
                 (winId, inv, p) -> new SoldierContainerMenu(winId, inv, r.id, chest, gear, false,
                         r.name, r.role.name(), r.combatStyle.name(), r.targetScope.name(), r.state.name(), finalHp, finalMaxHp, r.calcAttackDamage(),
                         reviveLeft, r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel, r.bonusHpLevels,
-                        r.s3Unlocked, r.s3StepLv, r.s3ParryLv, r.s3SpeedLv, finalEntId, originName, testSwap),
+                        r.s3Unlocked, r.s3StepLv, r.s3ParryLv, r.s3SpeedLv, finalEntId, originName, testSwap,
+                        skinFile, skinIdx, skinCnt, r.armorHideMask & 0xF),
                 Component.literal(r.name)
         ), buf -> SoldierContainerMenu.writeOpenData(buf, player, r));
     }
@@ -373,6 +383,25 @@ public class SquadNetwork {
                         SquadRosterManager.setCombatStyle(p, msg.soldierId, style);
                         reopenDetail = (p.containerMenu instanceof SoldierContainerMenu);
                     }
+                    case "TOGGLE_ARMOR_HIDE" -> {
+                        int bit = switch (msg.param) {
+                            case "HEAD" -> 1;
+                            case "CHEST" -> 2;
+                            case "LEGS" -> 4;
+                            case "FEET" -> 8;
+                            default -> 0;
+                        };
+                        if (bit != 0) SquadRosterManager.toggleArmorHide(p, msg.soldierId, bit);
+                        reopenDetail = (p.containerMenu instanceof SoldierContainerMenu);
+                    }
+                    case "CYCLE_SKIN" -> {
+                        int delta = "-1".equals(msg.param) ? -1 : 1;
+                        String next = SquadRosterManager.cycleSkin(p, msg.soldierId, delta);
+                        if (next.isEmpty()) {
+                            p.displayClientMessage(Component.literal("§c[Squad] Không tìm thấy skin nào trong config/easy_npc/skin/humanoid/!"), true);
+                        }
+                        reopenDetail = (p.containerMenu instanceof SoldierContainerMenu);
+                    }
                     case "SET_SCOPE" -> {
                         SoldierRecord.TargetScope scope = switch (msg.param) {
                             case "ALL" -> SoldierRecord.TargetScope.ALL;
@@ -421,12 +450,15 @@ public class SquadNetwork {
         public final List<Integer> style02Ids;
         public final List<Integer> style03Ids;
         public final java.util.Map<Integer, Integer> s3SpeedMap;
+        public final java.util.Map<Integer, Integer> armorHideMap;
         public S2CSyncAllyIds(List<Integer> ids, List<Integer> style02Ids, List<Integer> style03Ids,
-                              java.util.Map<Integer, Integer> s3SpeedMap) {
+                              java.util.Map<Integer, Integer> s3SpeedMap,
+                              java.util.Map<Integer, Integer> armorHideMap) {
             this.ids = ids;
             this.style02Ids = style02Ids;
             this.style03Ids = style03Ids;
             this.s3SpeedMap = s3SpeedMap != null ? s3SpeedMap : new java.util.HashMap<>();
+            this.armorHideMap = armorHideMap != null ? armorHideMap : new java.util.HashMap<>();
         }
         public static void encode(S2CSyncAllyIds m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.ids.size());
@@ -437,6 +469,11 @@ public class SquadNetwork {
             for (int id : m.style03Ids) buf.writeVarInt(id);
             buf.writeVarInt(m.s3SpeedMap.size());
             for (var e : m.s3SpeedMap.entrySet()) {
+                buf.writeVarInt(e.getKey());
+                buf.writeVarInt(e.getValue());
+            }
+            buf.writeVarInt(m.armorHideMap.size());
+            for (var e : m.armorHideMap.entrySet()) {
                 buf.writeVarInt(e.getKey());
                 buf.writeVarInt(e.getValue());
             }
@@ -454,11 +491,14 @@ public class SquadNetwork {
             int sp = buf.readVarInt();
             java.util.Map<Integer, Integer> speedMap = new java.util.HashMap<>(sp);
             for (int i = 0; i < sp; i++) speedMap.put(buf.readVarInt(), buf.readVarInt());
-            return new S2CSyncAllyIds(list, s2, s3, speedMap);
+            int ah = buf.readVarInt();
+            java.util.Map<Integer, Integer> hideMap = new java.util.HashMap<>(ah);
+            for (int i = 0; i < ah; i++) hideMap.put(buf.readVarInt(), buf.readVarInt());
+            return new S2CSyncAllyIds(list, s2, s3, speedMap, hideMap);
         }
         public static void handle(S2CSyncAllyIds msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    SquadClientHooks.setSyncedAllyIds(msg.ids, msg.style02Ids, msg.style03Ids, msg.s3SpeedMap)));
+                    SquadClientHooks.setSyncedAllyIds(msg.ids, msg.style02Ids, msg.style03Ids, msg.s3SpeedMap, msg.armorHideMap)));
             ctx.get().setPacketHandled(true);
         }
     }

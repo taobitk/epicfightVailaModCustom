@@ -21,16 +21,35 @@ public final class MobAiConfig {
     public static final boolean DIG_REQUIRES_TOOL = true;
     public static final double DIG_TOOL_GIFT_CHANCE = 0.05;
     public static final int PILLAR_COOLDOWN_TICKS = 30;
-    public static final int PILLAR_LOCAL_MOB_CAP = 2; // max builders within 10 blocks
-    public static final int PILLAR_MAX_PLACED_PER_MOB = 12;
+    public static final int PILLAR_LOCAL_MOB_CAP = 2; // legacy reference
+    public static final int PILLAR_MAX_PLACED_PER_MOB = 20;
     public static final double JUMP_HEIGHT = 0.4;
+
+    // Siege v2 Blackboard + Utility AI cluster limits (runtime-mutable for headless tests)
+    public static double CLUSTER_RADIUS = 18.0;
+    public static long CLUSTER_PRUNE_TICKS = 600L;
+    public static int CLUSTER_MAX_BLOCKS = 24;
+    public static long BUILDER_LEASE_TICKS = 80L;
+    public static long BUILDER_FAIL_COOLDOWN_TICKS = 100L;
+    public static int CLIMBER_CAP = 4;
+    public static long CLIMBER_LEASE_TICKS = 40L;
+    public static int WALL_CLIMB_STUCK_TICKS = 25;
+    public static int WALL_CLIMB_CEILING_TICKS = 6;
+    public static double WALL_CLIMB_SPEED = 0.22;
+    public static int PEARL_CAP = 2;
+    public static long CLUSTER_PEARL_CD_TICKS = 100L;
+    public static int DISRUPTOR_CAP = 2;
+    public static long CLUSTER_DISRUPTOR_CD_TICKS = 60L;
+    public static int SAPPER_CAP = 2;
+    public static double UTILITY_HYSTERESIS = 0.15;
+    public static int SWAP_HOLD_TICKS = 15;
 
     // ItemAI (anti-pillar + ranged utility; TNT breaks ZERO blocks!)
     public static final int ITEM_AI_COOLDOWN_TICKS = 80;
     public static final double ITEM_TNT_RANGE = 18.0;
     public static final double ITEM_ROD_RANGE = 16.0;
     public static final double ITEM_PEARL_RANGE = 24.0;
-    public static final double ITEM_AI_CHANCE = 0.35; // eligible mobs per wave
+    public static final double ITEM_AI_CHANCE = 0.60; // eligible mobs per wave
 
     // Species mechanics (runtime-mutable fields for headless Forge verification)
     public static double CREEPER_JOCKEY_CHANCE = 0.10;
