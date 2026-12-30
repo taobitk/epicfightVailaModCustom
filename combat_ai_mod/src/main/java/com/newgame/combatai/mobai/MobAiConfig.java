@@ -55,6 +55,17 @@ public final class MobAiConfig {
     public static final double ITEM_ROD_RANGE = 16.0;
     public static final double ITEM_PEARL_RANGE = 24.0;
     public static final double ITEM_AI_CHANCE = 0.60; // eligible mobs per wave
+    // Day-gated Safe AI TNT scaling (synced to Overworld day = dayTime / 24000)
+    public static long TNT_UNLOCK_DAY = 5L;
+    public static long TNT_FULL_DAY = 10L;
+    public static double TNT_START_MULT = 0.20;
+
+    public static double getTntChanceMultiplierForDay(long day) {
+        if (day < TNT_UNLOCK_DAY) return 0.0;
+        if (day >= TNT_FULL_DAY || TNT_FULL_DAY <= TNT_UNLOCK_DAY) return 1.0;
+        double progress = (double) (day - TNT_UNLOCK_DAY) / (double) (TNT_FULL_DAY - TNT_UNLOCK_DAY);
+        return TNT_START_MULT + progress * (1.0 - TNT_START_MULT);
+    }
 
     // Species mechanics (runtime-mutable fields for headless Forge verification)
     public static double CREEPER_JOCKEY_CHANCE = 0.10;

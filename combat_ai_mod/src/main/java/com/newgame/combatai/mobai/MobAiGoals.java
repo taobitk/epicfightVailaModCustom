@@ -685,7 +685,10 @@ public final class MobAiGoals {
 
             double sTnt = 0.0;
             Vec3 tntVel = null;
-            if ((dy >= 2.0 || (dist >= 4.5 && mob.getSensing().hasLineOfSight(t))) && dist <= MobAiConfig.ITEM_TNT_RANGE) {
+            long worldDay = Math.max(0L, (sl.getServer() != null ? sl.getServer().overworld().getDayTime() : sl.getDayTime()) / 24000L);
+            double tntMult = MobAiConfig.getTntChanceMultiplierForDay(worldDay);
+            if (tntMult > 0.0 && (tntMult >= 1.0 || mob.getRandom().nextDouble() < tntMult)
+                    && (dy >= 2.0 || (dist >= 4.5 && mob.getSensing().hasLineOfSight(t))) && dist <= MobAiConfig.ITEM_TNT_RANGE) {
                 Vec3 candVel = SiegeClusterCoordinator.solveTntVelocity(mob.getEyePosition(), t.position());
                 if (SiegeClusterCoordinator.isTntArcClear(sl, mob, mob.getEyePosition(), candVel, t.position())) {
                     tntVel = candVel;

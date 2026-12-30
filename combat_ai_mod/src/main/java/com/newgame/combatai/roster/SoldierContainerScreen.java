@@ -492,7 +492,14 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
         if (item == null) return ItemStack.EMPTY;
         ItemStack st = new ItemStack(item);
-        if (enchLvl > 0) st.enchant(isWeapon ? Enchantments.SHARPNESS : Enchantments.ALL_DAMAGE_PROTECTION, enchLvl);
+        if (enchLvl > 0) {
+            if (isWeapon) {
+                st.enchant(Enchantments.SHARPNESS, enchLvl);
+            } else {
+                st.enchant(Enchantments.ALL_DAMAGE_PROTECTION, enchLvl);
+                st.enchant(Enchantments.BLAST_PROTECTION, enchLvl);
+            }
+        }
         return st;
     }
 
@@ -596,7 +603,14 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
         if (item == null) return;
         ItemStack st = new ItemStack(item);
-        if (enchLvl > 0) st.enchant(isWeapon ? Enchantments.SHARPNESS : Enchantments.ALL_DAMAGE_PROTECTION, enchLvl);
+        if (enchLvl > 0) {
+            if (isWeapon) {
+                st.enchant(Enchantments.SHARPNESS, enchLvl);
+            } else {
+                st.enchant(Enchantments.ALL_DAMAGE_PROTECTION, enchLvl);
+                st.enchant(Enchantments.BLAST_PROTECTION, enchLvl);
+            }
+        }
         gg.renderItem(st, x, y);
     }
 

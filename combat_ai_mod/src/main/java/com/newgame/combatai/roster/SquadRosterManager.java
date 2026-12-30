@@ -584,7 +584,10 @@ public class SquadRosterManager {
             Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(ids[i]));
             if (it == null) continue;
             ItemStack st = new ItemStack(it);
-            if (r.protLevel > 0) st.enchant(Enchantments.ALL_DAMAGE_PROTECTION, r.protLevel);
+            if (r.protLevel > 0) {
+                st.enchant(Enchantments.ALL_DAMAGE_PROTECTION, r.protLevel);
+                st.enchant(Enchantments.BLAST_PROTECTION, r.protLevel);
+            }
             r.customGear[i + 1] = st;
         }
     }
@@ -898,7 +901,12 @@ public class SquadRosterManager {
         if (item == null) return;
         ItemStack stack = new ItemStack(item);
         if (enchantLvl > 0) {
-            stack.enchant(isWeapon ? Enchantments.SHARPNESS : Enchantments.ALL_DAMAGE_PROTECTION, enchantLvl);
+            if (isWeapon) {
+                stack.enchant(Enchantments.SHARPNESS, enchantLvl);
+            } else {
+                stack.enchant(Enchantments.ALL_DAMAGE_PROTECTION, enchantLvl);
+                stack.enchant(Enchantments.BLAST_PROTECTION, enchantLvl);
+            }
         }
         npc.setItemSlot(slot, stack);
     }
