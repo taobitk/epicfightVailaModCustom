@@ -1,9 +1,11 @@
 package com.newgame.combatai.mobai;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,6 +26,47 @@ public final class MobLoadoutHelper {
 
     private static java.lang.reflect.Field handDropField = null;
     private static boolean handDropLookedUp = false;
+    private static java.lang.reflect.Field handItemsField = null;
+    private static boolean handItemsLookedUp = false;
+
+    /**
+     * Writes directly into Mob.handItems on AbstractSkeleton to avoid AbstractSkeleton.setItemSlot()
+     * calling reassessWeaponGoal() during GoalSelector.tick() (which causes ConcurrentModificationException
+     * and overwrites the 64-block RangedBowAttackGoal). LivingEntity.detectEquipmentUpdates() syncs it cleanly.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean setHandItemSafe(Mob mob, EquipmentSlot slot, ItemStack stack) {
+        if (mob instanceof AbstractSkeleton) {
+            if (!handItemsLookedUp) {
+                handItemsLookedUp = true;
+                try {
+                    java.lang.reflect.Field f = Mob.class.getDeclaredField("f_21350_");
+                    f.setAccessible(true);
+                    handItemsField = f;
+                } catch (NoSuchFieldException ignored) {
+                    try {
+                        java.lang.reflect.Field f = Mob.class.getDeclaredField("handItems");
+                        f.setAccessible(true);
+                        handItemsField = f;
+                    } catch (Throwable ignored2) {}
+                } catch (Throwable ignored) {}
+            }
+            if (handItemsField != null) {
+                try {
+                    NonNullList<ItemStack> items = (NonNullList<ItemStack>) handItemsField.get(mob);
+                    int idx = slot.getIndex();
+                    if (items != null && idx >= 0 && idx < items.size()) {
+                        items.set(idx, stack);
+                        return true;
+                    }
+                } catch (Throwable ignored) {}
+            }
+            // Never fall back to setItemSlot on AbstractSkeleton inside GoalSelector.tick()
+            return false;
+        }
+        mob.setItemSlot(slot, stack);
+        return true;
+    }
 
     private static float getHandDropChance(Mob mob, EquipmentSlot slot) {
         if (!handDropLookedUp) {
@@ -69,7 +112,8 @@ public final class MobLoadoutHelper {
         long now = mob.level().getGameTime();
         long until = now + Math.max(5, durationTicks);
 
-        if (!data.getBoolean(NBT_ACTIVE)) {
+        boolean wasActive = data.getBoolean(NBT_ACTIVE);
+        if (!wasActive) {
             ItemStack current = mob.getItemBySlot(slot);
             CompoundTag saved = new CompoundTag();
             if (!current.isEmpty()) {
@@ -84,7 +128,16 @@ public final class MobLoadoutHelper {
             slot = (data.getByte(NBT_SLOT) == 1) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
         }
 
-        mob.setItemSlot(slot, tempStack.copy());
+        if (!setHandItemSafe(mob, slot, tempStack.copy())) {
+            if (!wasActive) {
+                data.remove(NBT_ACTIVE);
+                data.remove(NBT_SLOT);
+                data.remove(NBT_SAVED_ITEM);
+                data.remove(NBT_SAVED_DROP);
+                mob.removeTag(TAG_SWAPPED);
+            }
+            return;
+        }
         mob.setDropChance(slot, 0.0f);
         data.putLong(NBT_UNTIL, until);
     }
@@ -93,7 +146,8 @@ public final class MobLoadoutHelper {
     public static boolean restore(Mob mob) {
         if (mob == null) return false;
         CompoundTag data = mob.getPersistentData();
-        if (!data.getBoolean(NBT_ACTIVE)) {
+        boolean wasActive = data.getBoolean(NBT_ACTIVE);
+        if (!wasActive) {
             mob.removeTag(TAG_SWAPPED);
             return false;
         }
@@ -106,7 +160,14 @@ public final class MobLoadoutHelper {
             }
         }
         float savedDrop = data.contains(NBT_SAVED_DROP) ? data.getFloat(NBT_SAVED_DROP) : 0.085f;
-        mob.setItemSlot(slot, original);
+        if (mob instanceof AbstractSkeleton) {
+            if (!setHandItemSafe(mob, slot, original)) {
+                mob.setDropChance(slot, savedDrop);
+                return false;
+            }
+        } else {
+            mob.setItemSlot(slot, original);
+        }
         mob.setDropChance(slot, savedDrop);
 
         data.remove(NBT_ACTIVE);
@@ -122,7 +183,8 @@ public final class MobLoadoutHelper {
     public static void tickRestore(Mob mob) {
         if (mob == null || mob.level().isClientSide || !mob.getTags().contains(TAG_SWAPPED)) return;
         CompoundTag data = mob.getPersistentData();
-        if (!data.getBoolean(NBT_ACTIVE)) {
+        boolean wasActive = data.getBoolean(NBT_ACTIVE);
+        if (!wasActive) {
             mob.removeTag(TAG_SWAPPED);
             return;
         }
