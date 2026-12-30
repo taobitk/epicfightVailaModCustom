@@ -67,7 +67,7 @@ public class OriginClassHelper {
         return switch (oc) {
             case S1 -> 3;
             case S2 -> 1;
-            case S3 -> 0;
+            case S3 -> 1;
             case NONE -> SquadConfigLoader.ROSTER.baseMaxSoldiers;
         };
     }
@@ -121,7 +121,7 @@ public class OriginClassHelper {
             return (nextSlotNumber == 2 || nextSlotNumber == 3) ? Cost.of(IRON, 30) : null;
         }
         if (oc == OriginClass.S3) {
-            return (nextSlotNumber == 1) ? Cost.of(GOLD, 10) : null;
+            return null; // S3 now starts with 1 free soldier; unlock combat kit with 50 Iron
         }
         return null;
     }
@@ -209,7 +209,7 @@ public class OriginClassHelper {
     /** Cost to add +1 Max HP given the NPC's current bonusHpLevels (before increment). */
     public static Cost getMaxHpCost(OriginClass oc, int currentBonusHpLevels) {
         if (oc == OriginClass.S3) {
-            int nextHp = 24 + currentBonusHpLevels + 1;
+            int nextHp = 25 + currentBonusHpLevels + 1;
             if (nextHp <= 40) return Cost.of(IRON, 20);
             if (nextHp <= 50) return Cost.of(GOLD, 20);
             if (nextHp <= 60) return Cost.of(DIAMOND, 5);
@@ -228,6 +228,52 @@ public class OriginClassHelper {
         if (nextHp <= 44) return Cost.of(GOLD, 4);
         if (nextHp <= 80) return Cost.of(DIAMOND, 3);
         return Cost.of(DIAMOND, 4);
+    }
+
+    public static Cost getS3UnlockCost() {
+        return Cost.of(IRON, 50);
+    }
+
+    public static Cost getS3StepCost(int nextLv) {
+        return (nextLv == 1) ? Cost.of(IRON, 30) : null;
+    }
+
+    public static Cost getS3ParryCost(int nextLv) {
+        return switch (nextLv) {
+            case 1 -> Cost.of(IRON, 20);
+            case 2 -> Cost.of(GOLD, 20);
+            case 3 -> Cost.of(DIAMOND, 5);
+            default -> null;
+        };
+    }
+
+    public static Cost getS3SpeedCost(int nextLv) {
+        return switch (nextLv) {
+            case 1 -> Cost.of(IRON, 20);
+            case 2 -> Cost.of(GOLD, 20);
+            case 3 -> Cost.of(DIAMOND, 5);
+            default -> null;
+        };
+    }
+
+    /** Pressured parry cooldown in ticks for unlocked S3 (normal CD stays 28t = 1.4s). */
+    public static int getS3PressuredParryCd(int lv) {
+        return switch (lv) {
+            case 1 -> 24; // 1.2s
+            case 2 -> 20; // 1.0s
+            case 3 -> 10; // 0.5s
+            default -> 28; // 1.4s
+        };
+    }
+
+    /** Attack animation speed multiplier for unlocked S3. */
+    public static float getS3AttackSpeed(int lv) {
+        return switch (lv) {
+            case 1 -> 1.15f;
+            case 2 -> 1.25f;
+            case 3 -> 1.35f;
+            default -> 1.00f;
+        };
     }
 
     public static OriginClass fromName(String s) {

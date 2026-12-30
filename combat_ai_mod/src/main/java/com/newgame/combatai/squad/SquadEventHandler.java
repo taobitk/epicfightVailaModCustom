@@ -304,7 +304,7 @@ public class SquadEventHandler {
     public void onExplosionDetonate(ExplosionEvent.Detonate event) {
         if (event.getLevel().isClientSide) return;
         event.getAffectedEntities().removeIf(ent -> {
-            if (!(ent instanceof LivingEntity le) || !le.getTags().contains(SquadRosterManager.TAG_STYLE_03)) return false;
+            if (!(ent instanceof LivingEntity le) || !le.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED)) return false;
             SquadMemberState st = SquadCoordinator.getState(le);
             return st.stepIframeTicks > 0 || st.parryIframeTicks > 0;
         });
@@ -341,7 +341,7 @@ public class SquadEventHandler {
 
         // Priority #1 S3 Explosion Dodge: if explosion damage reaches S3 (TNT/Creeper/instant fuse),
         // cancel ALL animations, blink in-place with WHITE_AFTERIMAGE, and grant 0.6s i-frames.
-        if (victim.getTags().contains(SquadRosterManager.TAG_STYLE_03)
+        if (victim.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED)
                 && event.getSource().is(DamageTypeTags.IS_EXPLOSION)
                 && victim.level() instanceof ServerLevel slExp) {
             Vec3 pos = victim.position();
@@ -374,8 +374,11 @@ public class SquadEventHandler {
             }
             boolean pressured = (hpPct < 0.45f || closeFoes >= 2);
             if (isStyle03) {
-                st.parryCd = pressured ? 10 : 28; // S3: 1.4s normal, 0.5s when pressured (restored!)
-                st.parryIframeTicks = 8;          // S3: 0.4s active window
+                int parryLv = SquadRosterManager.getS3ParryLv(victim);
+                st.parryCd = pressured
+                        ? com.newgame.combatai.roster.OriginClassHelper.getS3PressuredParryCd(parryLv)
+                        : 28; // S3: 1.4s normal, pressured scales 1.4s -> 1.2s -> 1.0s -> 0.5s
+                st.parryIframeTicks = 8; // S3: 0.4s active window
             } else {
                 st.parryCd = pressured ? 24 : 36; // S2: 1.8s normal, 1.2s when pressured
                 st.parryIframeTicks = 6;          // S2: 0.3s active window

@@ -83,6 +83,22 @@ public class ShieldLogic {
     public static final double DEFAULT_REGEN_MULTIPLIER = 0.5;
     public static final String ORIGIN_SHIELD_TAG = "origin_shield";
     public static final double SHIELD_ORIGIN_REGEN_MULTIPLIER = 2.0;
+    public static final double SHIELD_ORIGIN_DAMAGE_REDUCTION = 0.20; // Miễn 20% sát thương vào khiên ảo (trần cứng)
+
+    /**
+     * Xử lý sát thương vào Khiên Ảo theo nhánh Origin.
+     * Nhánh Hộ Khiên (origin_shield) giảm cố định 20% sát thương tác động lên khiên ảo.
+     */
+    public static ShieldResult processDamage(double currentShield, int currentIframe, float lastDamage,
+                                             float incomingDamage, boolean hasShieldOrigin) {
+        if (currentShield <= 0.0 || incomingDamage <= 0.0f) {
+            return processDamage(currentShield, currentIframe, lastDamage, incomingDamage);
+        }
+        float adjusted = hasShieldOrigin
+                ? (incomingDamage * (float) (1.0 - SHIELD_ORIGIN_DAMAGE_REDUCTION))
+                : incomingDamage;
+        return processDamage(currentShield, currentIframe, lastDamage, adjusted);
+    }
 
     /**
      * Tính tốc độ hồi phục khiên mỗi giây:

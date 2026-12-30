@@ -32,7 +32,7 @@ import java.util.function.Supplier;
  * and client entityId sync (keeps 1.8x attack speed regardless of custom soldier name).
  */
 public class SquadNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CombatAiMod.MOD_ID, "squad_gui"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals
@@ -100,6 +100,7 @@ public class SquadNetwork {
         List<Integer> ids = new ArrayList<>(allies.size());
         List<Integer> style02Ids = new ArrayList<>();
         List<Integer> style03Ids = new ArrayList<>();
+        java.util.Map<Integer, Integer> s3SpeedMap = new java.util.HashMap<>();
         for (Mob m : allies) {
             ids.add(m.getId());
             if (m.getTags().contains(SquadRosterManager.TAG_STYLE_02)) {
@@ -107,9 +108,12 @@ public class SquadNetwork {
             }
             if (m.getTags().contains(SquadRosterManager.TAG_STYLE_03)) {
                 style03Ids.add(m.getId());
+                if (m.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED)) {
+                    s3SpeedMap.put(m.getId(), SquadRosterManager.getS3SpeedLv(m));
+                }
             }
         }
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CSyncAllyIds(ids, style02Ids, style03Ids));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CSyncAllyIds(ids, style02Ids, style03Ids, s3SpeedMap));
     }
 
     public static void sendOpenSnapshot(ServerPlayer player) {
@@ -301,7 +305,8 @@ public class SquadNetwork {
         NetworkHooks.openScreen(player, new SimpleMenuProvider(
                 (winId, inv, p) -> new SoldierContainerMenu(winId, inv, r.id, chest, gear, false,
                         r.name, r.role.name(), r.combatStyle.name(), r.targetScope.name(), r.state.name(), finalHp, finalMaxHp, r.calcAttackDamage(),
-                        reviveLeft, r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel, r.bonusHpLevels, finalEntId, originName, testSwap),
+                        reviveLeft, r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel, r.bonusHpLevels,
+                        r.s3Unlocked, r.s3StepLv, r.s3ParryLv, r.s3SpeedLv, finalEntId, originName, testSwap),
                 Component.literal(r.name)
         ), buf -> SoldierContainerMenu.writeOpenData(buf, player, r));
     }
@@ -415,10 +420,13 @@ public class SquadNetwork {
         public final List<Integer> ids;
         public final List<Integer> style02Ids;
         public final List<Integer> style03Ids;
-        public S2CSyncAllyIds(List<Integer> ids, List<Integer> style02Ids, List<Integer> style03Ids) {
+        public final java.util.Map<Integer, Integer> s3SpeedMap;
+        public S2CSyncAllyIds(List<Integer> ids, List<Integer> style02Ids, List<Integer> style03Ids,
+                              java.util.Map<Integer, Integer> s3SpeedMap) {
             this.ids = ids;
             this.style02Ids = style02Ids;
             this.style03Ids = style03Ids;
+            this.s3SpeedMap = s3SpeedMap != null ? s3SpeedMap : new java.util.HashMap<>();
         }
         public static void encode(S2CSyncAllyIds m, FriendlyByteBuf buf) {
             buf.writeVarInt(m.ids.size());
@@ -427,6 +435,11 @@ public class SquadNetwork {
             for (int id : m.style02Ids) buf.writeVarInt(id);
             buf.writeVarInt(m.style03Ids.size());
             for (int id : m.style03Ids) buf.writeVarInt(id);
+            buf.writeVarInt(m.s3SpeedMap.size());
+            for (var e : m.s3SpeedMap.entrySet()) {
+                buf.writeVarInt(e.getKey());
+                buf.writeVarInt(e.getValue());
+            }
         }
         public static S2CSyncAllyIds decode(FriendlyByteBuf buf) {
             int n = buf.readVarInt();
@@ -438,11 +451,14 @@ public class SquadNetwork {
             int k = buf.readVarInt();
             List<Integer> s3 = new ArrayList<>(k);
             for (int i = 0; i < k; i++) s3.add(buf.readVarInt());
-            return new S2CSyncAllyIds(list, s2, s3);
+            int sp = buf.readVarInt();
+            java.util.Map<Integer, Integer> speedMap = new java.util.HashMap<>(sp);
+            for (int i = 0; i < sp; i++) speedMap.put(buf.readVarInt(), buf.readVarInt());
+            return new S2CSyncAllyIds(list, s2, s3, speedMap);
         }
         public static void handle(S2CSyncAllyIds msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    SquadClientHooks.setSyncedAllyIds(msg.ids, msg.style02Ids, msg.style03Ids)));
+                    SquadClientHooks.setSyncedAllyIds(msg.ids, msg.style02Ids, msg.style03Ids, msg.s3SpeedMap)));
             ctx.get().setPacketHandled(true);
         }
     }

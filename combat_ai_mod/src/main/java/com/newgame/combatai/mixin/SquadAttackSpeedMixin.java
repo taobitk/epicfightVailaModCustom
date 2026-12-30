@@ -46,7 +46,16 @@ public abstract class SquadAttackSpeedMixin {
             isStyle03 = orig.getCustomName().getString().contains("[03]");
         }
         if (isStyle03) {
-            cir.setReturnValue(1.35f);
+            boolean unlocked = orig.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED);
+            if (!orig.level().isClientSide) {
+                if (!unlocked) return; // Locked S3 behaves like S1 (default attack speed)
+                int spdLv = SquadRosterManager.getS3SpeedLv(orig);
+                cir.setReturnValue(com.newgame.combatai.roster.OriginClassHelper.getS3AttackSpeed(spdLv));
+            } else {
+                int spdLv = SquadClientHooks.getSyncedS3SpeedLv(orig.getId());
+                if (spdLv < 0) return; // Locked S3
+                cir.setReturnValue(com.newgame.combatai.roster.OriginClassHelper.getS3AttackSpeed(spdLv));
+            }
             return;
         }
         boolean isStyle02 = orig.getTags().contains(SquadRosterManager.TAG_STYLE_02);

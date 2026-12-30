@@ -49,6 +49,12 @@ public class SoldierRecord {
     public int sharpLevel = 0;
     public int bonusHpLevels = 0; // +1 Max HP per level
 
+    // S3 (Độc Cô) gradual AI unlocks (before s3Unlocked, behaves like S1 with 25 Max HP)
+    public boolean s3Unlocked = false;
+    public int s3StepLv = 0;  // 0 = step_backward, 1 = Ender Step
+    public int s3ParryLv = 0; // 0 = 1.4s, 1 = 1.2s, 2 = 1.0s, 3 = 0.5s (pressured parry CD)
+    public int s3SpeedLv = 0; // 0 = 1.00x, 1 = 1.15x, 2 = 1.25x, 3 = 1.35x
+
     // itemId -> count (deposited directly from player's real inventory)
     public final Map<String, Integer> foods = new LinkedHashMap<>();
     public final Map<String, Integer> drinks = new LinkedHashMap<>();
@@ -111,7 +117,7 @@ public class SoldierRecord {
         }
         float styleBaseHp = (combatStyle == CombatStyle.STYLE_02)
                 ? 30.0f
-                : SquadConfigLoader.ROSTER.baseMaxHp;
+                : (combatStyle == CombatStyle.STYLE_03 ? 25.0f : SquadConfigLoader.ROSTER.baseMaxHp);
         this.maxHp = styleBaseHp + bonus + bonusHpLevels;
         float cap = (savedMaxHp > this.maxHp) ? savedMaxHp : this.maxHp;
         if (this.hp > cap) this.hp = cap;
@@ -170,6 +176,10 @@ public class SoldierRecord {
         tag.putInt("prot", protLevel);
         tag.putInt("sharp", sharpLevel);
         tag.putInt("bonusHp", bonusHpLevels);
+        tag.putBoolean("s3Unlocked", s3Unlocked);
+        tag.putInt("s3StepLv", s3StepLv);
+        tag.putInt("s3ParryLv", s3ParryLv);
+        tag.putInt("s3SpeedLv", s3SpeedLv);
         tag.put("foods", saveMap(foods));
         tag.put("drinks", saveMap(drinks));
         tag.put("splashes", saveMap(splashes));
@@ -201,6 +211,10 @@ public class SoldierRecord {
         r.protLevel = tag.getInt("prot");
         r.sharpLevel = tag.getInt("sharp");
         r.bonusHpLevels = tag.getInt("bonusHp");
+        r.s3Unlocked = tag.getBoolean("s3Unlocked");
+        r.s3StepLv = Math.max(0, Math.min(1, tag.getInt("s3StepLv")));
+        r.s3ParryLv = Math.max(0, Math.min(3, tag.getInt("s3ParryLv")));
+        r.s3SpeedLv = Math.max(0, Math.min(3, tag.getInt("s3SpeedLv")));
         r.savedMaxHp = tag.contains("savedMaxHp") ? tag.getFloat("savedMaxHp") : 0.0f;
         r.recalcMaxHp();
         float cap = (r.savedMaxHp > r.maxHp) ? r.savedMaxHp : r.maxHp;

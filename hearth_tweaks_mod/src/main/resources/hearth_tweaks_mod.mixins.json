@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.newgame.hearthtweaks.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "hearth_tweaks_mod.refmap.json",
+  "mixins": [
+    "StonecutterNoCutMixin"
+  ],
+  "client": [
+    "NoExperimentalWarningMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -36,6 +36,7 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
     private final Inventory playerInv;
     private EditBox renameBox;
     private Button btnRole, btnStyle, btnScope, btnArmor, btnWeapon, btnProt, btnSharp, btnMaxHp;
+    private Button btnS3Unlock, btnS3Step, btnS3Parry, btnS3Speed;
 
     public SoldierContainerScreen(SoldierContainerMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -130,10 +131,31 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
                     sendAction("UPGRADE", "sharp")).bounds(x + 197, y + 74, 49, 18).build());
             btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
                     sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 94, 102, 15).build());
+            btnS3Unlock = null; btnS3Step = null; btnS3Parry = null; btnS3Speed = null;
         } else {
             btnArmor = null; btnWeapon = null; btnProt = null; btnSharp = null;
-            btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 Max HP"), b ->
-                    sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 86, 102, 18).build());
+            if (!menu.s3Unlocked) {
+                btnS3Unlock = this.addRenderableWidget(Button.builder(Component.literal("§eMở S3 (50 Sắt)"), b ->
+                        sendAction("UPGRADE", "s3_unlock")).bounds(x + 144, y + 56, 102, 18).build());
+                btnS3Step = null; btnS3Parry = null; btnS3Speed = null;
+                btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
+                        sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 94, 102, 15).build());
+            } else {
+                btnS3Unlock = null;
+                String stepLbl = menu.s3StepLv >= 1 ? "§dEnder✓" : "§aStep→Ender";
+                String parryLbl = menu.s3ParryLv >= 3 ? "§bP:0.5s✓"
+                        : String.format("§bP:%.1fs", OriginClassHelper.getS3PressuredParryCd(menu.s3ParryLv) / 20.0f);
+                String spdLbl = menu.s3SpeedLv >= 3 ? "§e1.35×✓"
+                        : String.format("§e%.2f×", OriginClassHelper.getS3AttackSpeed(menu.s3SpeedLv));
+                btnS3Step = this.addRenderableWidget(Button.builder(Component.literal(stepLbl), b ->
+                        sendAction("UPGRADE", "s3_step")).bounds(x + 144, y + 54, 49, 18).build());
+                btnS3Parry = this.addRenderableWidget(Button.builder(Component.literal(parryLbl), b ->
+                        sendAction("UPGRADE", "s3_parry")).bounds(x + 197, y + 54, 49, 18).build());
+                btnS3Speed = this.addRenderableWidget(Button.builder(Component.literal(spdLbl), b ->
+                        sendAction("UPGRADE", "s3_speed")).bounds(x + 144, y + 74, 49, 18).build());
+                btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
+                        sendAction("UPGRADE", "maxhp")).bounds(x + 197, y + 74, 49, 18).build());
+            }
         }
     }
 
@@ -220,8 +242,11 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
     protected void renderLabels(GuiGraphics gg, int mouseX, int mouseY) {
         gg.drawCenteredString(this.font, String.format("§c♥ §f%.0f/%.0f", menu.hp, menu.maxHp), 82, 99, 0xFFFFFF);
         if (menu.isStyle03()) {
-            gg.drawString(this.font, "§e⚡ 1.35x · Ender", 146, 58, 0x333333, false);
-            gg.drawString(this.font, "§85 ô đồ tự do", 146, 71, 0x333333, false);
+            if (!menu.s3Unlocked) {
+                gg.drawString(this.font, "§8Chưa mở: như S1", 145, 79, 0x333333, false);
+            } else {
+                gg.drawString(this.font, "§8TNT✓ Hủy✓ · 5 ô đồ", 145, 97, 0x333333, false);
+            }
         }
         gg.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0x404040, false);
     }
@@ -257,7 +282,7 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
             ), mouseX, mouseY);
         } else if (btnStyle != null && btnStyle.isHovered()) {
             String title = menu.isStyle03() ? "§eKiểu 03 (Độc Cô)" : (menu.isStyle02() ? "§6Kiểu 02 (Tinh Nhuệ)" : "§7Kiểu 01 (Quân Đoàn)");
-            String desc = menu.isStyle03() ? "§7Tốc 1.35×, Ender Step + né TNT, hotswap tự do"
+            String desc = menu.isStyle03() ? "§725 HP, 5 ô đồ tự do; mở S3 (50 Sắt) → nâng Step/Parry/Tốc"
                     : (menu.isStyle02() ? "§7Tốc 1.25×, 30 HP +5 giáp, vũ khí cuối Uchigatana" : "§7Lao vào chém chuẩn zombie, nâng cấp 2x2");
             gg.renderComponentTooltip(this.font, List.of(
                     Component.literal(title),
@@ -289,6 +314,51 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
             gg.renderComponentTooltip(this.font, buildProtTooltip(), mouseX, mouseY);
         } else if (btnSharp != null && btnSharp.isHovered()) {
             gg.renderComponentTooltip(this.font, buildSharpTooltip(), mouseX, mouseY);
+        } else if (btnS3Unlock != null && btnS3Unlock.isHovered()) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.literal("§eMở khóa Bộ Kỹ Năng Độc Cô (S3)"));
+            tip.add(Component.literal("§7• Mặc định: Hủy đòn sau chém, né TNT (0 dame)"));
+            tip.add(Component.literal("§7• Mở Step Back, Parry 1.4s, Tốc 1.00×"));
+            var cost = OriginClassHelper.getS3UnlockCost();
+            appendCostLines(tip, cost.items, cost.xpLevels);
+            gg.renderComponentTooltip(this.font, tip, mouseX, mouseY);
+        } else if (btnS3Step != null && btnS3Step.isHovered()) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.literal("§dNâng cấp Né Đòn"));
+            var cost = OriginClassHelper.getS3StepCost(menu.s3StepLv + 1);
+            if (cost == null) {
+                tip.add(Component.literal("§eĐã mở khóa Ender Step (tối đa)"));
+            } else {
+                tip.add(Component.literal("§fstep_backward → §dEnder Step (blink ~4 block)"));
+                appendCostLines(tip, cost.items, cost.xpLevels);
+            }
+            gg.renderComponentTooltip(this.font, tip, mouseX, mouseY);
+        } else if (btnS3Parry != null && btnS3Parry.isHovered()) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.literal("§bNâng cấp Parry CD (khi bị ép)"));
+            var cost = OriginClassHelper.getS3ParryCost(menu.s3ParryLv + 1);
+            float cur = OriginClassHelper.getS3PressuredParryCd(menu.s3ParryLv) / 20.0f;
+            if (cost == null) {
+                tip.add(Component.literal("§eĐã tối đa (0.5s bị ép / 1.4s thường)"));
+            } else {
+                float nxt = OriginClassHelper.getS3PressuredParryCd(menu.s3ParryLv + 1) / 20.0f;
+                tip.add(Component.literal(String.format("§f%.1fs → §a%.1fs §8(CD thường: 1.4s)", cur, nxt)));
+                appendCostLines(tip, cost.items, cost.xpLevels);
+            }
+            gg.renderComponentTooltip(this.font, tip, mouseX, mouseY);
+        } else if (btnS3Speed != null && btnS3Speed.isHovered()) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.literal("§eNâng cấp Tốc Độ Đánh"));
+            var cost = OriginClassHelper.getS3SpeedCost(menu.s3SpeedLv + 1);
+            float cur = OriginClassHelper.getS3AttackSpeed(menu.s3SpeedLv);
+            if (cost == null) {
+                tip.add(Component.literal("§eĐã tối đa (1.35×)"));
+            } else {
+                float nxt = OriginClassHelper.getS3AttackSpeed(menu.s3SpeedLv + 1);
+                tip.add(Component.literal(String.format("§f%.2f× → §a%.2f×", cur, nxt)));
+                appendCostLines(tip, cost.items, cost.xpLevels);
+            }
+            gg.renderComponentTooltip(this.font, tip, mouseX, mouseY);
         } else if (btnMaxHp != null && btnMaxHp.isHovered()) {
             gg.renderComponentTooltip(this.font, buildMaxHpTooltip(), mouseX, mouseY);
         } else if (this.hoveredSlot != null && this.hoveredSlot.hasItem() && this.hoveredSlot.index < SoldierContainerMenu.CHEST_SIZE) {

@@ -28,6 +28,8 @@ public class CombatAiMod {
         MinecraftForge.EVENT_BUS.register(new CombatAiEventHandler());
         MinecraftForge.EVENT_BUS.register(new SquadEventHandler());
         MinecraftForge.EVENT_BUS.register(new MobCombatBalanceHandler());
+        MinecraftForge.EVENT_BUS.register(new com.newgame.combatai.mobai.MobAiEvents());
+        MinecraftForge.EVENT_BUS.register(new com.newgame.combatai.mobai.MobAiSpecialHandlers());
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> SquadClientHooks::initClient);
     }

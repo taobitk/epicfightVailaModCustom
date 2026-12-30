@@ -87,10 +87,10 @@ public class SquadTactics {
         //   S1: +1.0 HP / 20t ONLY after 3.0s (60t) out of combat
         //   S2: 1/3 effectiveness in combat (+1.0 HP / 60t), full out of combat (+1.0 HP / 20t)
         //   S3: +1.0 HP / 20t
-        boolean isS3Tag = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        boolean isS3Unlocked = mob.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED);
         boolean isS2Tag = mob.getTags().contains(SquadRosterManager.TAG_STYLE_02);
         boolean inCombat = (nowTick - st.lastCombatTick) < 60L;
-        int regenInterval = isS3Tag ? 20 : (isS2Tag ? (inCombat ? 60 : 20) : (inCombat ? -1 : 20));
+        int regenInterval = isS3Unlocked ? 20 : (isS2Tag ? (inCombat ? 60 : 20) : (inCombat ? -1 : 20));
         if (regenInterval > 0) {
             st.regenCounter++;
             if (st.regenCounter >= regenInterval) {
@@ -213,7 +213,7 @@ public class SquadTactics {
         // 0) Priority #1 TNT Evasion:
         //    - S3: ignores stepCd and cancels ANY animation to blink in-place with i-frames right as TNT detonates (fuse <= 6).
         //    - S2: rolls away from lit TNT (fuse <= 38, within 7.0 blocks) with snappy 1.0s recovery.
-        boolean isStyle03Tnt = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        boolean isStyle03Tnt = mob.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED);
         if (isStyle03Tnt && !tnts.isEmpty() && st.stepIframeTicks <= 0) {
             for (PrimedTnt t : tnts) {
                 if (t.getFuse() <= 6 && t.position().distanceTo(mob.position()) <= 7.0) {
@@ -411,7 +411,7 @@ public class SquadTactics {
 
         // 4) Sharp Evasive Roll / Step (STYLE_02 & STYLE_03 only; STYLE_01 rushes in like a zombie!)
         if (isStyle02) {
-            boolean isStyle03 = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+            boolean isStyle03 = mob.getTags().contains(SquadRosterManager.TAG_S3_ENDER);
             boolean dangerBlink = isStyle03
                     ? ((hpPct < 0.40f && closeCount >= 1)
                         || st.stunTicksConsecutive >= 2)
@@ -776,7 +776,7 @@ public class SquadTactics {
         Vec3 origin = mob.position();
         Vec3 best = null;
         double bestScore = -1e9;
-        boolean isStyle03Step = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        boolean isStyle03Step = mob.getTags().contains(SquadRosterManager.TAG_S3_ENDER);
         for (int i = 0; i < 12; i++) {
             double ang = (2.0 * Math.PI * i) / 12.0;
             double dist = isStyle03Step ? (4.5 + (i % 2) * 1.0) : (3.0 + (i % 2) * 0.5);
@@ -801,7 +801,7 @@ public class SquadTactics {
         if (hLen < 0.001) return false;
         dir = dir.scale(1.0 / hLen);
 
-        boolean isStyle03 = mob.getTags().contains(SquadRosterManager.TAG_STYLE_03);
+        boolean isStyle03 = mob.getTags().contains(SquadRosterManager.TAG_S3_ENDER);
         LivingEntityPatch<?> patch = CombatAiBrain.getPatch(mob);
 
         if (isStyle03) {

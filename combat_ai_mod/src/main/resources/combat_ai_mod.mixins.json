@@ -7,7 +7,9 @@
   "mixins": [
     "SquadAttackSpeedMixin",
     "AnimatedAttackGoalMixin",
-    "ProtectionNerfMixin"
+    "ProtectionNerfMixin",
+    "SkeletonAccuracyMixin",
+    "PathNavigationThrottleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

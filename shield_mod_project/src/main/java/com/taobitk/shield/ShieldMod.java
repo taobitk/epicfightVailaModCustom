@@ -52,8 +52,9 @@ public class ShieldMod {
             int shieldIframe = pData.getInt("shieldIframe");
             float shieldLastDamage = pData.getFloat("shieldLastDamage");
 
+            boolean hasShieldOrigin = player.getTags().contains(ShieldLogic.ORIGIN_SHIELD_TAG);
             ShieldLogic.ShieldResult result = ShieldLogic.processDamage(
-                    shieldCurrent, shieldIframe, shieldLastDamage, amount);
+                    shieldCurrent, shieldIframe, shieldLastDamage, amount, hasShieldOrigin);
 
             pData.putDouble("shieldCurrent", result.newShield);
             pData.putInt("shieldIframe", result.newIframe);

@@ -1,0 +1,150 @@
+package com.newgame.combatai.mobai;
+
+import java.util.Set;
+
+/**
+ * Unified config constants replacing Improved Mobs + Epic Siege.
+ * Hard-blacklists easy_npc / squad_ally / passive mobs at every entry point.
+ */
+public final class MobAiConfig {
+    private MobAiConfig() {}
+
+    // Core detection & horde scheduling (no hard target cap!)
+    public static final double AWARENESS_RADIUS = 48.0;
+    public static final double XRAY_DISTANCE = 64.0;
+    public static final float SKELETON_FIRE_DISTANCE = 64.0f;
+    public static final int SOFT_REPATH_BUDGET_PER_TICK = 8;
+    public static final int MAX_REPATH_WAIT_TICKS = 3;
+
+    // Terrain interaction (undead siegers only)
+    public static final int DIG_SCAN_INTERVAL = 12;
+    public static final boolean DIG_REQUIRES_TOOL = true;
+    public static final double DIG_TOOL_GIFT_CHANCE = 0.05;
+    public static final int PILLAR_COOLDOWN_TICKS = 30;
+    public static final int PILLAR_LOCAL_MOB_CAP = 2; // max builders within 10 blocks
+    public static final int PILLAR_MAX_PLACED_PER_MOB = 12;
+    public static final double JUMP_HEIGHT = 0.4;
+
+    // ItemAI (anti-pillar + ranged utility; TNT breaks ZERO blocks!)
+    public static final int ITEM_AI_COOLDOWN_TICKS = 80;
+    public static final double ITEM_TNT_RANGE = 18.0;
+    public static final double ITEM_ROD_RANGE = 16.0;
+    public static final double ITEM_PEARL_RANGE = 24.0;
+    public static final double ITEM_AI_CHANCE = 0.35; // eligible mobs per wave
+
+    // Species mechanics (runtime-mutable fields for headless Forge verification)
+    public static double CREEPER_JOCKEY_CHANCE = 0.10;
+    public static double CREEPER_POWERED_CHANCE = 0.10;
+    public static double CREEPER_CENA_CHANCE = 0.01;
+    public static boolean CREEPER_BREACHING = true;
+    public static boolean CREEPER_NAPALM = true;
+    public static boolean CREEPER_WALKING_FUSE = true;
+    public static double SPIDER_WEBBING_CHANCE = 0.10;
+    public static double SKELETON_ARROW_ERROR = 0.0;
+
+    // 10 undead mobs allowed to dig, pillar, and jump-leap
+    public static final Set<String> UNDEAD_SIEGERS = Set.of(
+            "minecraft:zombie",
+            "minecraft:husk",
+            "minecraft:drowned",
+            "minecraft:zombie_villager",
+            "minecraft:zombified_piglin",
+            "minecraft:zombie_horse",
+            "minecraft:skeleton",
+            "minecraft:stray",
+            "minecraft:wither_skeleton",
+            "minecraft:skeleton_horse"
+    );
+
+    // Blocks forbidden from AI digging (protect containers, spawners, beds, bedrock)
+    public static final Set<String> UNDIGGABLE_BLOCKS = Set.of(
+            "minecraft:bedrock",
+            "minecraft:barrier",
+            "minecraft:command_block",
+            "minecraft:chain_command_block",
+            "minecraft:repeating_command_block",
+            "minecraft:structure_block",
+            "minecraft:jigsaw",
+            "minecraft:obsidian",
+            "minecraft:crying_obsidian",
+            "minecraft:reinforced_deepslate",
+            "minecraft:end_portal_frame",
+            "minecraft:spawner",
+            "minecraft:chest",
+            "minecraft:trapped_chest",
+            "minecraft:barrel",
+            "minecraft:ender_chest",
+            "minecraft:shulker_box"
+    );
+
+    // Excluded namespaces (allies, VFX, dummy helpers)
+    public static final Set<String> EXCLUDED_NAMESPACES = Set.of(
+            "easy_npc",
+            "humancompanions",
+            "epic_fight_avalon"
+    );
+
+    // Specific excluded entity IDs (passive/utility/VFX)
+    public static final Set<String> EXCLUDED_ENTITIES = Set.of(
+            "minecraft:villager",
+            "minecraft:wandering_trader",
+            "minecraft:iron_golem",
+            "minecraft:snow_golem",
+            "minecraft:armor_stand",
+            "minecraft:bat",
+            "minecraft:parrot",
+            "minecraft:horse",
+            "minecraft:donkey",
+            "minecraft:mule",
+            "minecraft:skeleton_horse",
+            "minecraft:zombie_horse",
+            "minecraft:llama",
+            "minecraft:trader_llama",
+            "minecraft:camel",
+            "minecraft:wolf",
+            "minecraft:cat",
+            "minecraft:ocelot",
+            "minecraft:fox",
+            "minecraft:panda",
+            "minecraft:polar_bear",
+            "minecraft:dolphin",
+            "minecraft:squid",
+            "minecraft:glow_squid",
+            "minecraft:cod",
+            "minecraft:salmon",
+            "minecraft:pufferfish",
+            "minecraft:tropical_fish",
+            "minecraft:turtle",
+            "minecraft:frog",
+            "minecraft:tadpole",
+            "minecraft:axolotl",
+            "minecraft:cow",
+            "minecraft:mooshroom",
+            "minecraft:pig",
+            "minecraft:sheep",
+            "minecraft:chicken",
+            "minecraft:rabbit",
+            "minecraft:goat",
+            "minecraft:sniffer",
+            "minecraft:strider",
+            "minecraft:bee",
+            "minecraft:allay",
+            "wom:targeting_helper",
+            "wom:ender_hand",
+            "wom:lupus_rex",
+            "epicfight:wither_ghost",
+            "supplementaries:red_merchant",
+            "cdmoveset:corrupt_dog",
+            "yungscavebiomes:sand_snapper"
+    );
+
+    // Custom Witch potion pool (id:durationTicks:amplifier)
+    public static final String[] WITCH_POTIONS = {
+            "minecraft:harming:1:0",
+            "minecraft:slowness:200:0",
+            "minecraft:blindness:200:0",
+            "minecraft:poison:200:0",
+            "minecraft:weakness:200:1",
+            "minecraft:mining_fatigue:200:2"
+    };
+}

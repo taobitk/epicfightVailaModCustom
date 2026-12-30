@@ -48,6 +48,8 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
     public float hp, maxHp, damage;
     public long reviveSecLeft;
     public int armorTier, weaponTier, protLevel, sharpLevel, bonusHpLevels;
+    public boolean s3Unlocked;
+    public int s3StepLv, s3ParryLv, s3SpeedLv;
     public int entityId; // -1 if recalled/dead
     public String originClass;
     public boolean testSwapAllowed;
@@ -70,6 +72,10 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         int prot = buf.readVarInt();
         int sharp = buf.readVarInt();
         int bonusHp = buf.readVarInt();
+        boolean s3Unlocked = buf.readBoolean();
+        int s3StepLv = buf.readVarInt();
+        int s3ParryLv = buf.readVarInt();
+        int s3SpeedLv = buf.readVarInt();
         int entId = buf.readVarInt();
         String originClass = buf.readUtf(8);
         boolean testSwap = buf.readBoolean();
@@ -85,7 +91,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
             g.setItem(i, buf.readItem());
         }
         return new SoldierContainerMenu(windowId, inv, id, c, g, true, name, role, style, scope, state, hp, maxHp, damage,
-                reviveSec, armor, weapon, prot, sharp, bonusHp, entId, originClass, testSwap);
+                reviveSec, armor, weapon, prot, sharp, bonusHp, s3Unlocked, s3StepLv, s3ParryLv, s3SpeedLv, entId, originClass, testSwap);
     }
 
     public static void writeOpenData(FriendlyByteBuf buf, ServerPlayer sp, SoldierRecord r) {
@@ -116,6 +122,10 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         buf.writeVarInt(r.protLevel);
         buf.writeVarInt(r.sharpLevel);
         buf.writeVarInt(r.bonusHpLevels);
+        buf.writeBoolean(r.s3Unlocked);
+        buf.writeVarInt(r.s3StepLv);
+        buf.writeVarInt(r.s3ParryLv);
+        buf.writeVarInt(r.s3SpeedLv);
         buf.writeVarInt(entId);
         buf.writeUtf(OriginClassHelper.getOrigin(sp).name(), 8);
         buf.writeBoolean(OriginClassHelper.isTestSwapEnabled(sp));
@@ -164,6 +174,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
                                 boolean isClient, String name, String role, String combatStyle, String targetScope, String state,
                                 float hp, float maxHp, float damage, long reviveSecLeft,
                                 int armorTier, int weaponTier, int protLevel, int sharpLevel, int bonusHpLevels,
+                                boolean s3Unlocked, int s3StepLv, int s3ParryLv, int s3SpeedLv,
                                 int entityId, String originClass, boolean testSwapAllowed) {
         super(SquadMenus.SOLDIER_MENU.get(), windowId);
         this.player = inv.player;
@@ -185,6 +196,10 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         this.protLevel = protLevel;
         this.sharpLevel = sharpLevel;
         this.bonusHpLevels = bonusHpLevels;
+        this.s3Unlocked = s3Unlocked;
+        this.s3StepLv = s3StepLv;
+        this.s3ParryLv = s3ParryLv;
+        this.s3SpeedLv = s3SpeedLv;
         this.entityId = entityId;
         this.originClass = (originClass != null && !originClass.isEmpty()) ? originClass : "NONE";
         this.testSwapAllowed = testSwapAllowed;

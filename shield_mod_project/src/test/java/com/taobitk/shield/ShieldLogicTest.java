@@ -7,6 +7,7 @@ public class ShieldLogicTest {
         testHigherDamageOverride();
         testShieldBreakScenario();
         testRegenFormula();
+        testShieldOriginDamageReduction();
         System.out.println("ALL SHIELD TESTS PASSED SUCCESSFULLY!");
     }
 
@@ -20,6 +21,25 @@ public class ShieldLogicTest {
      * - Tick 21: Nhịp đốt tiếp theo 4.0 -> Khiên từ 46.0 còn 42.0, iframe bật lại
      * 20!
      */
+    public static void testShieldOriginDamageReduction() {
+        // Thường (không có origin_shield): nhận 20.0 -> trừ đủ 20.0
+        ShieldLogic.ShieldResult rNorm = ShieldLogic.processDamage(50.0, 0, 0.0f, 20.0f, false);
+        assertEquals(30.0, rNorm.newShield, "Không có origin_shield phải trừ đủ 20.0");
+        assertEquals(20.0f, rNorm.effectiveDamage, "effectiveDamage thường = 20.0");
+
+        // Hộ Khiên (origin_shield): nhận 20.0 -> miễn 20% -> trừ 16.0
+        ShieldLogic.ShieldResult rOrig = ShieldLogic.processDamage(50.0, 0, 0.0f, 20.0f, true);
+        assertEquals(34.0, rOrig.newShield, "origin_shield phải miễn 20% (trừ 16.0 -> còn 34.0)");
+        assertEquals(16.0f, rOrig.effectiveDamage, "effectiveDamage origin_shield = 16.0");
+
+        // Vỡ khiên có origin_shield: còn 10.0, nhận 20.0 (giảm còn 16.0) -> vỡ, dư 6.0
+        ShieldLogic.ShieldResult rBreak = ShieldLogic.processDamage(10.0, 0, 0.0f, 20.0f, true);
+        assertEquals(true, rBreak.shieldBroken, "Khiên phải vỡ khi 16.0 > 10.0");
+        assertEquals(0.0, rBreak.newShield, "Khiên vỡ về 0");
+        assertEquals(6.0f, rBreak.leftoverDamage, "Sát thương dư phải là 6.0");
+        System.out.println("-> Test 5 (Shield Origin 20% DR): PASSED");
+    }
+
     public static void testLavaDamageSimulation() {
         double shield = 50.0;
         int iframe = 0;

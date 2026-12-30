@@ -44,8 +44,34 @@ public class SquadRosterManager {
     public static final String NBT_SOLDIER_ID = "CombatAiSoldierId";
     public static final String TAG_STYLE_02 = "squad_style_02";
     public static final String TAG_STYLE_03 = "squad_style_03";
+    public static final String TAG_S3_UNLOCKED = "squad_s3_unlocked";
+    public static final String TAG_S3_ENDER = "squad_s3_ender";
+    public static final String TAG_S3_PARRY_1 = "squad_s3_parry_1";
+    public static final String TAG_S3_PARRY_2 = "squad_s3_parry_2";
+    public static final String TAG_S3_PARRY_3 = "squad_s3_parry_3";
+    public static final String TAG_S3_SPD_1 = "squad_s3_spd_1";
+    public static final String TAG_S3_SPD_2 = "squad_s3_spd_2";
+    public static final String TAG_S3_SPD_3 = "squad_s3_spd_3";
     public static final String TAG_SCOPE_ALL = "squad_scope_all";
     public static final String TAG_SCOPE_DEFENSIVE = "squad_scope_defensive";
+
+    public static int getS3ParryLv(Entity e) {
+        if (e == null) return 0;
+        var tags = e.getTags();
+        if (tags.contains(TAG_S3_PARRY_3)) return 3;
+        if (tags.contains(TAG_S3_PARRY_2)) return 2;
+        if (tags.contains(TAG_S3_PARRY_1)) return 1;
+        return 0;
+    }
+
+    public static int getS3SpeedLv(Entity e) {
+        if (e == null) return 0;
+        var tags = e.getTags();
+        if (tags.contains(TAG_S3_SPD_3)) return 3;
+        if (tags.contains(TAG_S3_SPD_2)) return 2;
+        if (tags.contains(TAG_S3_SPD_1)) return 1;
+        return 0;
+    }
     private static final UUID NPC_ARMOR_OVERRIDE_UUID = UUID.fromString("c0ba7a10-0000-4000-8000-0000000000a1");
     private static final UUID NPC_TOUGHNESS_OVERRIDE_UUID = UUID.fromString("c0ba7a10-0000-4000-8000-0000000000a2");
     private static final UUID NPC_S2_BASE_ARMOR_UUID = UUID.fromString("c0ba7a10-0000-4000-8000-0000000000a3");
@@ -492,6 +518,38 @@ public class SquadRosterManager {
                     ok = true;
                 }
             }
+            case "s3_unlock" -> {
+                if (effClass != OriginClassHelper.OriginClass.S3 || r.s3Unlocked) break;
+                var cost = OriginClassHelper.getS3UnlockCost();
+                if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
+                    r.s3Unlocked = true;
+                    ok = true;
+                }
+            }
+            case "s3_step" -> {
+                if (effClass != OriginClassHelper.OriginClass.S3 || !r.s3Unlocked) break;
+                var cost = OriginClassHelper.getS3StepCost(r.s3StepLv + 1);
+                if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
+                    r.s3StepLv++;
+                    ok = true;
+                }
+            }
+            case "s3_parry" -> {
+                if (effClass != OriginClassHelper.OriginClass.S3 || !r.s3Unlocked) break;
+                var cost = OriginClassHelper.getS3ParryCost(r.s3ParryLv + 1);
+                if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
+                    r.s3ParryLv++;
+                    ok = true;
+                }
+            }
+            case "s3_speed" -> {
+                if (effClass != OriginClassHelper.OriginClass.S3 || !r.s3Unlocked) break;
+                var cost = OriginClassHelper.getS3SpeedCost(r.s3SpeedLv + 1);
+                if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
+                    r.s3SpeedLv++;
+                    ok = true;
+                }
+            }
         }
         if (ok) {
             saveRoster(player, roster);
@@ -549,7 +607,8 @@ public class SquadRosterManager {
     public static void applyRecordToEntity(Mob npc, SoldierRecord r) {
         r.recalcMaxHp();
         boolean isStyle03 = (r.combatStyle == SoldierRecord.CombatStyle.STYLE_03);
-        boolean isStyle02 = (r.combatStyle == SoldierRecord.CombatStyle.STYLE_02) || isStyle03;
+        boolean isS3Unlocked = isStyle03 && r.s3Unlocked;
+        boolean isStyle02 = (r.combatStyle == SoldierRecord.CombatStyle.STYLE_02) || isS3Unlocked;
         if (isStyle02) {
             npc.addTag(TAG_STYLE_02);
         } else {
@@ -559,6 +618,24 @@ public class SquadRosterManager {
             npc.addTag(TAG_STYLE_03);
         } else {
             npc.removeTag(TAG_STYLE_03);
+        }
+        npc.removeTag(TAG_S3_UNLOCKED);
+        npc.removeTag(TAG_S3_ENDER);
+        npc.removeTag(TAG_S3_PARRY_1);
+        npc.removeTag(TAG_S3_PARRY_2);
+        npc.removeTag(TAG_S3_PARRY_3);
+        npc.removeTag(TAG_S3_SPD_1);
+        npc.removeTag(TAG_S3_SPD_2);
+        npc.removeTag(TAG_S3_SPD_3);
+        if (isS3Unlocked) {
+            npc.addTag(TAG_S3_UNLOCKED);
+            if (r.s3StepLv >= 1) npc.addTag(TAG_S3_ENDER);
+            if (r.s3ParryLv == 1) npc.addTag(TAG_S3_PARRY_1);
+            else if (r.s3ParryLv == 2) npc.addTag(TAG_S3_PARRY_2);
+            else if (r.s3ParryLv >= 3) npc.addTag(TAG_S3_PARRY_3);
+            if (r.s3SpeedLv == 1) npc.addTag(TAG_S3_SPD_1);
+            else if (r.s3SpeedLv == 2) npc.addTag(TAG_S3_SPD_2);
+            else if (r.s3SpeedLv >= 3) npc.addTag(TAG_S3_SPD_3);
         }
         npc.removeTag(TAG_SCOPE_ALL);
         npc.removeTag(TAG_SCOPE_DEFENSIVE);
@@ -573,7 +650,7 @@ public class SquadRosterManager {
         npc.setCustomNameVisible(true);
 
         // Apply gear FIRST so armor/item maxHP attribute modifiers are active before clamping health!
-        if (isStyle02) {
+        if (isStyle02 || isStyle03) {
             EquipmentSlot[] slots = {
                     EquipmentSlot.MAINHAND,
                     EquipmentSlot.HEAD,
