@@ -182,7 +182,7 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
         } else {
             btnArmor = null; btnWeapon = null; btnProt = null; btnSharp = null;
             if (!menu.s3Unlocked) {
-                btnS3Unlock = this.addRenderableWidget(Button.builder(Component.literal("§eMở S3 (50 Sắt)"), b ->
+                btnS3Unlock = this.addRenderableWidget(Button.builder(Component.literal("§eMở S3 (20 Sắt)"), b ->
                         sendAction("UPGRADE", "s3_unlock")).bounds(x + 144, y + 56, 102, 18).build());
                 btnS3Step = null; btnS3Parry = null; btnS3Speed = null;
                 btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
@@ -333,7 +333,7 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
             ), mouseX, mouseY);
         } else if (btnStyle != null && btnStyle.isHovered()) {
             String title = menu.isStyle03() ? "§eKiểu 03 (Độc Cô)" : (menu.isStyle02() ? "§6Kiểu 02 (Tinh Nhuệ)" : "§7Kiểu 01 (Quân Đoàn)");
-            String desc = menu.isStyle03() ? "§725 HP, 5 ô đồ tự do; mở S3 (50 Sắt) → nâng Step/Parry/Tốc"
+            String desc = menu.isStyle03() ? "§725 HP, 5 ô đồ tự do; mở S3 (20 Sắt) → nâng Step/Parry/Tốc"
                     : (menu.isStyle02() ? "§7Tốc 1.25×, 30 HP +5 giáp, vũ khí cuối Uchigatana" : "§7Lao vào chém chuẩn zombie, nâng cấp 2x2");
             gg.renderComponentTooltip(this.font, List.of(
                     Component.literal(title),
