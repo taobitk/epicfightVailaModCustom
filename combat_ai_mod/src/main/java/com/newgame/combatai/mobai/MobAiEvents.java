@@ -34,7 +34,9 @@ public class MobAiEvents {
             long now = event.getServer().overworld().getGameTime();
             RepathScheduler.beginTick(now);
             for (ServerLevel sl : event.getServer().getAllLevels()) {
-                SiegeClusterCoordinator.tickPrune(sl, sl.getGameTime());
+                long levelNow = sl.getGameTime();
+                SiegeClusterCoordinator.tickPrune(sl, levelNow);
+                SiegeClusterCoordinator.tickTempBlockDecay(sl, levelNow);
             }
         }
     }
@@ -107,6 +109,7 @@ public class MobAiEvents {
             }
             mob.goalSelector.addGoal(3, new MobAiGoals.BlockDigGoal(mob));
             mob.goalSelector.addGoal(1, new MobAiGoals.WallClimbGoal(mob));
+            mob.goalSelector.addGoal(1, new MobAiGoals.WallApproachGoal(mob));
             mob.goalSelector.addGoal(4, new MobAiGoals.PillarBuildGoal(mob));
             mob.goalSelector.addGoal(5, new MobAiGoals.JumpAtTargetGoal(mob));
             if (mob instanceof PathfinderMob pm) {

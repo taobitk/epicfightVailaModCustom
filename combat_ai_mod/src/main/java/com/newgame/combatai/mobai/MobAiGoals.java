@@ -199,6 +199,117 @@ public final class MobAiGoals {
         }
     }
 
+    /** True only when current pathfinding actually reaches close to the target's height and position. */
+    static boolean hasReachablePathToTarget(Mob mob, LivingEntity t) {
+        net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().getPath();
+        if (mob.getNavigation().isDone() || path == null || !path.canReach()) return false;
+        BlockPos pathTarget = path.getTarget();
+        double pDx = (pathTarget.getX() + 0.5) - t.getX();
+        double pDz = (pathTarget.getZ() + 0.5) - t.getZ();
+        double pDy = Math.abs(pathTarget.getY() - t.getY());
+        return pDy <= 2.0 && Math.hypot(pDx, pDz) <= 3.0;
+    }
+
+    /** True when a low solid ceiling blocks immediate upward pillaring/stepping (y+2..y+3). */
+    static boolean isLowCeilingBlocked(ServerLevel lv, BlockPos feet, double targetY) {
+        int topY = Math.min(feet.getY() + 3, Mth.ceil(targetY) - 1);
+        for (int y = feet.getY() + 2; y <= topY; y++) {
+            BlockPos check = new BlockPos(feet.getX(), y, feet.getZ());
+            if (!lv.isLoaded(check)) return true;
+            if (!lv.getBlockState(check).getCollisionShape(lv, check).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** True when any solid ceiling/overhang sits directly between the mob and targetY. */
+    static boolean isOverheadBlocked(ServerLevel lv, BlockPos feet, double targetY) {
+        int topY = Math.min(feet.getY() + 10, Mth.ceil(targetY) - 1);
+        for (int y = feet.getY() + 2; y <= topY; y++) {
+            BlockPos check = new BlockPos(feet.getX(), y, feet.getZ());
+            if (!lv.isLoaded(check)) return true;
+            if (!lv.getBlockState(check).getCollisionShape(lv, check).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** Finds a nearby open-sky standing spot outside an overhang/roof blocking direct climb. */
+    static BlockPos findOverhangEscapePos(ServerLevel lv, Mob mob, LivingEntity t) {
+        BlockPos base = mob.blockPosition();
+        BlockPos best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (int r = 1; r <= 6; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    BlockPos cand = base.offset(dx, 0, dz);
+                    if (!lv.isLoaded(cand)) continue;
+                    if (lv.getBlockState(cand.below()).getCollisionShape(lv, cand.below()).isEmpty()) continue;
+                    if (!lv.getBlockState(cand).getCollisionShape(lv, cand).isEmpty()) continue;
+                    if (!lv.getBlockState(cand.above()).getCollisionShape(lv, cand.above()).isEmpty()) continue;
+                    if (isOverheadBlocked(lv, cand, t.getY())) continue;
+                    double distToTarget = Math.hypot((cand.getX() + 0.5) - t.getX(), (cand.getZ() + 0.5) - t.getZ());
+                    double score = -r * 2.0 - distToTarget * 0.5;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = cand;
+                    }
+                }
+            }
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    /** Finds the standable air block immediately in front of a solid wall standing between mob and target. */
+    static BlockPos findDirectWallFace(ServerLevel lv, Mob mob, LivingEntity t) {
+        double dx = t.getX() - mob.getX();
+        double dz = t.getZ() - mob.getZ();
+        double h = Math.hypot(dx, dz);
+        if (h < 1.2 || h > 12.0) return null;
+        double nx = dx / h;
+        double nz = dz / h;
+        int steps = Math.min(10, Mth.ceil(h));
+        BlockPos prevAir = mob.blockPosition();
+        for (int i = 1; i <= steps; i++) {
+            double px = mob.getX() + nx * i;
+            double pz = mob.getZ() + nz * i;
+            BlockPos foot = BlockPos.containing(px, mob.getY() + 0.3, pz);
+            BlockPos chest = BlockPos.containing(px, mob.getY() + 1.2, pz);
+            if (!lv.isLoaded(foot) || !lv.isLoaded(chest)) return null;
+            boolean solid = !lv.getBlockState(foot).getCollisionShape(lv, foot).isEmpty()
+                    || !lv.getBlockState(chest).getCollisionShape(lv, chest).isEmpty();
+            if (solid) {
+                if (prevAir.equals(mob.blockPosition())) return null;
+                if (!lv.getBlockState(prevAir.below()).getCollisionShape(lv, prevAir.below()).isEmpty()
+                        && !isOverheadBlocked(lv, prevAir, t.getY())) {
+                    return prevAir;
+                }
+                return null;
+            }
+            prevAir = foot;
+        }
+        return null;
+    }
+
+    /** Shared wall probe so WallClimbGoal and PillarBuildGoal agree on when to climb vs pillar. */
+    static boolean hasWallToward(Mob mob, LivingEntity t) {
+        if (mob.horizontalCollision) return true;
+        double dx = t.getX() - mob.getX();
+        double dz = t.getZ() - mob.getZ();
+        double h = Math.hypot(dx, dz);
+        if (h < 0.05) return false;
+        double nx = dx / h;
+        double nz = dz / h;
+        Level lv = mob.level();
+        BlockPos fPos = BlockPos.containing(mob.getX() + nx * 0.72, mob.getY() + 0.3, mob.getZ() + nz * 0.72);
+        BlockPos cPos = BlockPos.containing(mob.getX() + nx * 0.72, mob.getY() + 1.2, mob.getZ() + nz * 0.72);
+        if (lv.isLoaded(fPos) && !lv.getBlockState(fPos).getCollisionShape(lv, fPos).isEmpty()) return true;
+        if (lv.isLoaded(cPos) && !lv.getBlockState(cPos).getCollisionShape(lv, cPos).isEmpty()) return true;
+        Direction dir = Direction.getNearest(dx, 0, dz);
+        BlockPos adj = mob.blockPosition().relative(dir);
+        return lv.isLoaded(adj) && !lv.getBlockState(adj).getCollisionShape(lv, adj).isEmpty();
+    }
+
     /** Siege v2: Straight vertical wall/pillar climbing without needing ladders (lightweight CPU). */
     public static class WallClimbGoal extends Goal {
         private final Mob mob;
@@ -217,25 +328,6 @@ public final class MobAiGoals {
             return true;
         }
 
-        private boolean hasWallToward(LivingEntity t) {
-            if (mob.horizontalCollision) return true;
-            double dx = t.getX() - mob.getX();
-            double dz = t.getZ() - mob.getZ();
-            double h = Math.hypot(dx, dz);
-            if (h < 0.05) return false;
-            double nx = dx / h;
-            double nz = dz / h;
-            // Probe slightly ahead at feet and chest height so slight turns do not drop the climb
-            Level lv = mob.level();
-            BlockPos fPos = BlockPos.containing(mob.getX() + nx * 0.72, mob.getY() + 0.3, mob.getZ() + nz * 0.72);
-            BlockPos cPos = BlockPos.containing(mob.getX() + nx * 0.72, mob.getY() + 1.2, mob.getZ() + nz * 0.72);
-            if (lv.isLoaded(fPos) && !lv.getBlockState(fPos).getCollisionShape(lv, fPos).isEmpty()) return true;
-            if (lv.isLoaded(cPos) && !lv.getBlockState(cPos).getCollisionShape(lv, cPos).isEmpty()) return true;
-            Direction dir = Direction.getNearest(dx, 0, dz);
-            BlockPos adj = mob.blockPosition().relative(dir);
-            return lv.isLoaded(adj) && !lv.getBlockState(adj).getCollisionShape(lv, adj).isEmpty();
-        }
-
         @Override
         public boolean canUse() {
             if (!(mob.level() instanceof ServerLevel sl)) return false;
@@ -244,7 +336,7 @@ public final class MobAiGoals {
             double dy = t.getY() - mob.getY();
             double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
             if (dy < 0.8 || hDist > 12.0) return false;
-            if (!hasWallToward(t)) return false;
+            if (!hasWallToward(mob, t)) return false;
             return SiegeClusterCoordinator.tryAcquireClimber(sl, mob, t);
         }
 
@@ -259,7 +351,7 @@ public final class MobAiGoals {
             double dy = t.getY() - mob.getY();
             double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
             if (dy < -0.2 || hDist > 12.5) return false;
-            if (!hasWallToward(t)) return false;
+            if (!hasWallToward(mob, t)) return false;
             return SiegeClusterCoordinator.tryAcquireClimber(sl, mob, t);
         }
 
@@ -323,12 +415,78 @@ public final class MobAiGoals {
         }
     }
 
+    /** Guides undead siegers directly to a climbable wall face instead of detouring under an overhang. */
+    public static class WallApproachGoal extends Goal {
+        private final Mob mob;
+        private BlockPos wallStandPos = null;
+        private int activeTicks = 0;
+        private int cd = 0;
+
+        public WallApproachGoal(Mob mob) {
+            this.mob = mob;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (--cd > 0) return false;
+            if (!(mob.level() instanceof ServerLevel sl)) return false;
+            LivingEntity t = mob.getTarget();
+            if (t == null || !t.isAlive()) return false;
+            double dy = t.getY() - mob.getY();
+            double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
+            if (dy < 2.0 || hDist > 12.0 || !mob.onGround()) return false;
+            if (hasWallToward(mob, t)) return false;
+            if (hasReachablePathToTarget(mob, t)) return false;
+            BlockPos face = findDirectWallFace(sl, mob, t);
+            if (face == null) return false;
+            wallStandPos = face;
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (wallStandPos == null || activeTicks >= 45) return false;
+            LivingEntity t = mob.getTarget();
+            if (t == null || !t.isAlive()) return false;
+            if (hasWallToward(mob, t)) return false;
+            if (hasReachablePathToTarget(mob, t)) return false;
+            return mob.distanceToSqr(Vec3.atCenterOf(wallStandPos)) > 1.2;
+        }
+
+        @Override
+        public void start() {
+            activeTicks = 0;
+            if (wallStandPos != null) {
+                mob.getNavigation().moveTo(wallStandPos.getX() + 0.5, wallStandPos.getY(), wallStandPos.getZ() + 0.5, 1.15);
+            }
+        }
+
+        @Override
+        public void tick() {
+            activeTicks++;
+            if (wallStandPos != null && mob.getNavigation().isDone()) {
+                mob.getNavigation().moveTo(wallStandPos.getX() + 0.5, wallStandPos.getY(), wallStandPos.getZ() + 0.5, 1.15);
+            }
+        }
+
+        @Override
+        public void stop() {
+            wallStandPos = null;
+            activeTicks = 0;
+            cd = 30;
+        }
+    }
+
     /** AI-11 / Siege v2: Elected single-builder vertical cobblestone column with lease & fail handoff. */
     public static class PillarBuildGoal extends Goal {
         private final Mob mob;
         private int cd = 15;
         private int placed = 0;
         private int failCount = 0;
+        private long unreachableSinceTick = -1L;
+        private BlockPos lastPlacedPos = null;
+        private int escapeCd = 0;
 
         public PillarBuildGoal(Mob mob) {
             this.mob = mob;
@@ -336,15 +494,58 @@ public final class MobAiGoals {
 
         @Override
         public boolean canUse() {
+            if (escapeCd > 0) escapeCd--;
             if (!(mob.level() instanceof ServerLevel sl)) return false;
             if (placed >= MobAiConfig.PILLAR_MAX_PLACED_PER_MOB) return false;
             if (--cd > 0) return false;
             LivingEntity t = mob.getTarget();
-            if (t == null || !t.isAlive()) return false;
+            if (t == null || !t.isAlive()) {
+                unreachableSinceTick = -1L;
+                return false;
+            }
             double dy = t.getY() - mob.getY();
             double hDist = Math.hypot(t.getX() - mob.getX(), t.getZ() - mob.getZ());
-            if (dy < 1.2 || hDist > 10.0) return false;
-            if (!mob.onGround()) return false;
+            boolean continuingOwnPillar = lastPlacedPos != null
+                    && mob.blockPosition().below().equals(lastPlacedPos);
+            double minDy = continuingOwnPillar ? MobAiConfig.PILLAR_CONTINUE_DY : MobAiConfig.PILLAR_MIN_DY;
+
+            if (dy < minDy || hDist > 10.0 || !mob.onGround()) {
+                unreachableSinceTick = -1L;
+                return false;
+            }
+            // Prefer WallClimbGoal whenever a solid wall is already available toward the target
+            if (hasWallToward(mob, t)) {
+                unreachableSinceTick = -1L;
+                return false;
+            }
+            // Do not stack cobblestone if normal walking pathfinding actually reaches the target
+            if (hasReachablePathToTarget(mob, t)) {
+                unreachableSinceTick = -1L;
+                return false;
+            }
+            // Do not waste cobblestone stacking directly into a low ceiling; step out instead!
+            if (isLowCeilingBlocked(sl, mob.blockPosition(), t.getY())) {
+                unreachableSinceTick = -1L;
+                if (escapeCd <= 0) {
+                    BlockPos escape = findOverhangEscapePos(sl, mob, t);
+                    if (escape != null) {
+                        mob.getNavigation().moveTo(escape.getX() + 0.5, escape.getY(), escape.getZ() + 0.5, 1.15);
+                    }
+                    escapeCd = 20;
+                }
+                return false;
+            }
+
+            long now = sl.getGameTime();
+            if (!continuingOwnPillar) {
+                if (unreachableSinceTick < 0L) {
+                    unreachableSinceTick = now;
+                    return false;
+                }
+                if (now - unreachableSinceTick < MobAiConfig.PILLAR_UNREACHABLE_TICKS) {
+                    return false;
+                }
+            }
             return SiegeClusterCoordinator.tryAcquireBuilder(sl, mob, t);
         }
 
@@ -365,6 +566,7 @@ public final class MobAiGoals {
                 if (failCount >= 2) {
                     SiegeClusterCoordinator.releaseBuilder(sl, mob, t, true);
                     failCount = 0;
+                    unreachableSinceTick = -1L;
                 }
                 return;
             }
@@ -373,6 +575,8 @@ public final class MobAiGoals {
             mob.getPersistentData().putLong("hs_pillar_until", mob.level().getGameTime() + MobAiConfig.BUILDER_LEASE_TICKS);
             mob.setPos(feet.getX() + 0.5, feet.getY() + 1.05, feet.getZ() + 0.5);
             mob.level().setBlock(feet, Blocks.COBBLESTONE.defaultBlockState(), 3);
+            SiegeClusterCoordinator.registerTempBlock(sl, feet);
+            lastPlacedPos = feet.immutable();
             mob.level().playSound(null, feet, SoundEvents.STONE_PLACE, SoundSource.HOSTILE, 0.7f, 1.0f);
             if (t != null) {
                 SiegeClusterCoordinator.renewBuilder(sl, mob, t, feet);

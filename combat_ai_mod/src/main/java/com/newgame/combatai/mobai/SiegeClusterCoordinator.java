@@ -9,8 +9,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -95,10 +97,119 @@ public final class SiegeClusterCoordinator {
 
     private static final Map<ResourceKey<Level>, Map<UUID, SiegeCluster>> CLUSTERS = new HashMap<>();
     private static final Map<ResourceKey<Level>, Long> LAST_PRUNE_TICK = new HashMap<>();
+    private static final Map<ResourceKey<Level>, Map<BlockPos, Long>> TEMP_PILLAR_BLOCKS = new HashMap<>();
+    private static final Map<ResourceKey<Level>, Long> LAST_DECAY_TICK = new HashMap<>();
+    private static final ThreadLocal<Boolean> SUPPRESS_UNTRACK = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     public static void clearAll() {
         CLUSTERS.clear();
         LAST_PRUNE_TICK.clear();
+        TEMP_PILLAR_BLOCKS.clear();
+        LAST_DECAY_TICK.clear();
+    }
+
+    /** Records a temporary cobblestone block placed by PillarBuildGoal so it decays when idle. */
+    public static void registerTempBlock(ServerLevel level, BlockPos pos) {
+        long expireAt = level.getGameTime() + MobAiConfig.PILLAR_DECAY_TICKS;
+        TEMP_PILLAR_BLOCKS
+                .computeIfAbsent(level.dimension(), k -> new HashMap<>())
+                .put(pos.immutable(), expireAt);
+    }
+
+    public static boolean hasTempBlocks(ServerLevel level) {
+        Map<BlockPos, Long> blocks = TEMP_PILLAR_BLOCKS.get(level.dimension());
+        return blocks != null && !blocks.isEmpty();
+    }
+
+    public static boolean isSuppressingUntrack() {
+        return Boolean.TRUE.equals(SUPPRESS_UNTRACK.get());
+    }
+
+    public static void untrackTempBlock(ServerLevel level, BlockPos pos) {
+        ResourceKey<Level> dim = level.dimension();
+        Map<BlockPos, Long> blocks = TEMP_PILLAR_BLOCKS.get(dim);
+        if (blocks == null) return;
+        if (blocks.remove(pos) != null) {
+            removeDecayedFromClusters(dim, pos);
+            if (blocks.isEmpty()) TEMP_PILLAR_BLOCKS.remove(dim);
+        }
+    }
+
+    public static long getTempBlockExpire(ServerLevel level, BlockPos pos) {
+        Map<BlockPos, Long> blocks = TEMP_PILLAR_BLOCKS.get(level.dimension());
+        if (blocks == null) return -1L;
+        Long v = blocks.get(pos);
+        return v != null ? v : -1L;
+    }
+
+    public static int getTempBlockCount(ServerLevel level) {
+        Map<BlockPos, Long> blocks = TEMP_PILLAR_BLOCKS.get(level.dimension());
+        return blocks != null ? blocks.size() : 0;
+    }
+
+    /** Decays expired temporary cobblestone blocks if nobody is standing on top of them. */
+    public static void tickTempBlockDecay(ServerLevel level, long now) {
+        ResourceKey<Level> dim = level.dimension();
+        Long prev = LAST_DECAY_TICK.get(dim);
+        if (prev == null) {
+            LAST_DECAY_TICK.put(dim, now);
+            return;
+        }
+        if (now - prev < 20L) return;
+        LAST_DECAY_TICK.put(dim, now);
+        Map<BlockPos, Long> blocks = TEMP_PILLAR_BLOCKS.get(dim);
+        if (blocks == null || blocks.isEmpty()) return;
+
+        List<BlockPos> toDecay = new ArrayList<>();
+        Iterator<Map.Entry<BlockPos, Long>> it = blocks.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<BlockPos, Long> entry = it.next();
+            if (now < entry.getValue()) continue;
+            BlockPos pos = entry.getKey();
+            if (!level.isLoaded(pos)) {
+                entry.setValue(now + MobAiConfig.PILLAR_DECAY_EXTEND_TICKS);
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(Blocks.COBBLESTONE)) {
+                removeDecayedFromClusters(dim, pos);
+                it.remove();
+                continue;
+            }
+            AABB onTop = new AABB(pos.getX(), pos.getY() + 1.0, pos.getZ(),
+                    pos.getX() + 1.0, pos.getY() + 2.2, pos.getZ() + 1.0);
+            List<LivingEntity> standing = level.getEntitiesOfClass(LivingEntity.class, onTop, Entity::isAlive);
+            if (!standing.isEmpty()) {
+                entry.setValue(now + MobAiConfig.PILLAR_DECAY_EXTEND_TICKS);
+                continue;
+            }
+            toDecay.add(pos);
+            it.remove();
+        }
+        if (!toDecay.isEmpty()) {
+            SUPPRESS_UNTRACK.set(Boolean.TRUE);
+            try {
+                for (BlockPos pos : toDecay) {
+                    BlockState state = level.getBlockState(pos);
+                    if (state.is(Blocks.COBBLESTONE)) {
+                        level.levelEvent(2001, pos, Block.getId(state));
+                        level.removeBlock(pos, false);
+                    }
+                    removeDecayedFromClusters(dim, pos);
+                }
+            } finally {
+                SUPPRESS_UNTRACK.set(Boolean.FALSE);
+            }
+        }
+        if (blocks.isEmpty()) TEMP_PILLAR_BLOCKS.remove(dim);
+    }
+
+    private static void removeDecayedFromClusters(ResourceKey<Level> dim, BlockPos pos) {
+        Map<UUID, SiegeCluster> byTarget = CLUSTERS.get(dim);
+        if (byTarget == null) return;
+        for (SiegeCluster c : byTarget.values()) {
+            c.placedBlocks.remove(pos);
+        }
     }
 
     public static void tickPrune(ServerLevel level, long now) {

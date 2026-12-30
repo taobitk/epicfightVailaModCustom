@@ -9,7 +9,8 @@
     "AnimatedAttackGoalMixin",
     "ProtectionNerfMixin",
     "SkeletonAccuracyMixin",
-    "PathNavigationThrottleMixin"
+    "PathNavigationThrottleMixin",
+    "TempBlockGuardMixin"
   ],
   "client": [
     "ArmorHideMixin"

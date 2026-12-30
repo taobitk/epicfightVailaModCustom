@@ -23,6 +23,11 @@ public final class MobAiConfig {
     public static final int PILLAR_COOLDOWN_TICKS = 30;
     public static final int PILLAR_LOCAL_MOB_CAP = 2; // legacy reference
     public static final int PILLAR_MAX_PLACED_PER_MOB = 20;
+    public static double PILLAR_MIN_DY = 3.0;
+    public static double PILLAR_CONTINUE_DY = 1.5;
+    public static long PILLAR_UNREACHABLE_TICKS = 30L;
+    public static long PILLAR_DECAY_TICKS = 600L; // 30 seconds before idle temp cobblestone decays
+    public static long PILLAR_DECAY_EXTEND_TICKS = 100L; // 5s grace when an entity stands on top
     public static final double JUMP_HEIGHT = 0.4;
 
     // Siege v2 Blackboard + Utility AI cluster limits (runtime-mutable for headless tests)
