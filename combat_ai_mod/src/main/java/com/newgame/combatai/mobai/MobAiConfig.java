@@ -74,6 +74,15 @@ public final class MobAiConfig {
     public static boolean CREEPER_BREACHING = true;
     public static boolean CREEPER_NAPALM = true;
     public static boolean CREEPER_WALKING_FUSE = true;
+    public static boolean CREEPER_COMMITTED_FUSE = true;
+    public static double CREEPER_COMMITTED_FUSE_RANGE = 6.0;
+    public static boolean CREEPER_IGNITE_ON_HURT = true;
+    public static double CREEPER_HURT_IGNITE_CHANCE = 1.0;
+    public static double CREEPER_BREACH_RANGE = 8.0;
+    public static int CREEPER_BREACH_STUCK_TICKS = 40;
+    public static boolean CREEPER_BREACH_VILLAGERS = true;
+    public static double CREEPER_VILLAGER_BREACH_RANGE = 10.0;
+    public static double CREEPER_VILLAGER_PLAYER_RANGE = 48.0;
     public static double SPIDER_WEBBING_CHANCE = 0.10;
     public static double SKELETON_ARROW_ERROR = 0.0;
 

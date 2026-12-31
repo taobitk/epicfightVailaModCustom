@@ -18,6 +18,7 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -82,26 +83,119 @@ public class MobAiSpecialHandlers {
         }
     }
 
-    /** Per-tick Creeper enhancements: walkingFuse & breaching. */
+    /** Per-tick Creeper enhancements: walkingFuse, committedFuse & aggressive breaching. */
     public static void tickCreeper(Creeper creeper) {
         if (creeper.level().isClientSide || MobAiBlacklist.isExcluded(creeper)) return;
+        if (!(creeper.level() instanceof ServerLevel sl)) return;
         LivingEntity target = creeper.getTarget();
+        CompoundTag pd = creeper.getPersistentData();
 
         // walkingFuse: keep moving toward target even while swelling
         if (MobAiConfig.CREEPER_WALKING_FUSE && creeper.getSwellDir() > 0 && target != null && target.isAlive()) {
             creeper.getNavigation().moveTo(target, 1.05);
         }
 
-        // breaching: if blocked right against a diggable wall with target behind it, start swelling
-        if (MobAiConfig.CREEPER_BREACHING && target != null && target.isAlive() && creeper.getSwellDir() <= 0) {
-            double dist = creeper.distanceTo(target);
-            if (dist > 2.5 && dist < 8.0 && !creeper.getSensing().hasLineOfSight(target)
-                    && creeper.horizontalCollision && creeper.tickCount % 20 == 0) {
-                BlockPos front = creeper.blockPosition().relative(creeper.getDirection());
-                if (!MobAiBlacklist.isUndiggable(creeper.level(), front, creeper.level().getBlockState(front))) {
-                    creeper.ignite();
+        // committedFuse: once swelling starts within range, lock ignite() so backing away cannot cancel it
+        if (MobAiConfig.CREEPER_COMMITTED_FUSE && !creeper.isIgnited() && creeper.getSwellDir() > 0
+                && target != null && target.isAlive()
+                && creeper.distanceTo(target) <= MobAiConfig.CREEPER_COMMITTED_FUSE_RANGE) {
+            creeper.ignite();
+        }
+
+        // breaching: explode walls/doors to reach player/target OR nearby villager houses (when player is nearby)
+        if (MobAiConfig.CREEPER_BREACHING && !creeper.isIgnited() && creeper.getSwellDir() <= 0) {
+            LivingEntity breachTarget = (target != null && target.isAlive()
+                    && creeper.distanceTo(target) <= MobAiConfig.CREEPER_BREACH_RANGE)
+                    ? target
+                    : findNearbyVillagerBreachTarget(creeper, sl);
+
+            if (breachTarget != null) {
+                double dist = creeper.distanceTo(breachTarget);
+                boolean blockedView = !creeper.getSensing().hasLineOfSight(breachTarget);
+                boolean stuck = creeper.horizontalCollision || creeper.getNavigation().isDone();
+                if (dist > 1.8 && (blockedView || stuck)) {
+                    int stuckTicks = pd.getInt("hs_creeper_stuck") + 1;
+                    pd.putInt("hs_creeper_stuck", stuckTicks);
+                    if (creeper.getTarget() == null && breachTarget instanceof Villager) {
+                        creeper.getNavigation().moveTo(breachTarget, 1.0);
+                    }
+                    // Ignite immediately on collision after brief stall, or after stuck threshold if a wall blocks path
+                    boolean shouldCheckBreak = (creeper.horizontalCollision && stuckTicks >= 10)
+                            || stuckTicks >= MobAiConfig.CREEPER_BREACH_STUCK_TICKS;
+                    if (shouldCheckBreak && hasBreachableObstacle(creeper, sl, breachTarget)) {
+                        creeper.ignite();
+                        pd.remove("hs_creeper_stuck");
+                    }
+                } else {
+                    pd.remove("hs_creeper_stuck");
                 }
+            } else if (pd.contains("hs_creeper_stuck")) {
+                pd.remove("hs_creeper_stuck");
             }
+        }
+    }
+
+    /** Find a nearby villager behind a wall/door when at least one player is nearby (avoids wiping distant villages). */
+    private static Villager findNearbyVillagerBreachTarget(Creeper creeper, ServerLevel sl) {
+        if (!MobAiConfig.CREEPER_BREACH_VILLAGERS) return null;
+        if (sl.getNearestPlayer(creeper, MobAiConfig.CREEPER_VILLAGER_PLAYER_RANGE) == null) return null;
+        double range = MobAiConfig.CREEPER_VILLAGER_BREACH_RANGE;
+        double rangeSq = range * range;
+        List<Villager> villagers = sl.getEntitiesOfClass(
+                Villager.class,
+                creeper.getBoundingBox().inflate(range),
+                v -> v.isAlive()
+                        && !v.getTags().contains(com.newgame.combatai.squad.SquadCoordinator.TAG_ALLY)
+                        && creeper.distanceToSqr(v) <= rangeSq
+        );
+        if (villagers.isEmpty()) return null;
+        Villager best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Villager v : villagers) {
+            double d = creeper.distanceToSqr(v);
+            if (d < bestDist) {
+                bestDist = d;
+                best = v;
+            }
+        }
+        return best;
+    }
+
+    /** Check whether a diggable block lies directly in front of the creeper or toward its breach target. */
+    private static boolean hasBreachableObstacle(Creeper creeper, ServerLevel sl, LivingEntity target) {
+        double dx = target.getX() - creeper.getX();
+        double dz = target.getZ() - creeper.getZ();
+        BlockPos base = creeper.blockPosition();
+        BlockPos toward = (Math.abs(dx) >= Math.abs(dz))
+                ? base.offset(dx >= 0 ? 1 : -1, 0, 0)
+                : base.offset(0, 0, dz >= 0 ? 1 : -1);
+        BlockPos[] candidates = {
+                toward,
+                toward.above(),
+                base.relative(creeper.getDirection()),
+                base.relative(creeper.getDirection()).above()
+        };
+        for (BlockPos pos : candidates) {
+            BlockState bs = sl.getBlockState(pos);
+            if (!bs.isAir() && !MobAiBlacklist.isUndiggable(sl, pos, bs)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Any LivingEntity hitting a Creeper triggers an unstoppable ignite() (ignores environmental damage). */
+    @SubscribeEvent
+    public void onCreeperHurt(LivingHurtEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (!MobAiConfig.CREEPER_IGNITE_ON_HURT || MobAiConfig.CREEPER_HURT_IGNITE_CHANCE <= 0) return;
+        if (!(event.getEntity() instanceof Creeper creeper) || MobAiBlacklist.isExcluded(creeper)) return;
+        if (creeper.isIgnited() || event.getAmount() <= 0f) return;
+        Entity attacker = event.getSource().getEntity();
+        if (!(attacker instanceof LivingEntity) || attacker == creeper) return;
+        if (MobAiConfig.CREEPER_HURT_IGNITE_CHANCE >= 1.0
+                || creeper.level().getRandom().nextDouble() < MobAiConfig.CREEPER_HURT_IGNITE_CHANCE) {
+            creeper.ignite();
         }
     }
 
