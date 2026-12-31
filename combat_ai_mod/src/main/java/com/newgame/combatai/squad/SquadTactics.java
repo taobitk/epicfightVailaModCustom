@@ -85,12 +85,12 @@ public class SquadTactics {
 
         // Per-Origin Passive Regen:
         //   S1: +1.0 HP / 20t ONLY after 3.0s (60t) out of combat
-        //   S2: 1/3 effectiveness in combat (+1.0 HP / 60t), full out of combat (+1.0 HP / 20t)
+        //   S2: +1.0 HP / 4.0s (80t) in combat, +1.0 HP / 20t out of combat
         //   S3: +1.0 HP / 20t
         boolean isS3Unlocked = mob.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED);
         boolean isS2Tag = mob.getTags().contains(SquadRosterManager.TAG_STYLE_02);
         boolean inCombat = (nowTick - st.lastCombatTick) < 60L;
-        int regenInterval = isS3Unlocked ? 20 : (isS2Tag ? (inCombat ? 60 : 20) : (inCombat ? -1 : 20));
+        int regenInterval = isS3Unlocked ? 20 : (isS2Tag ? (inCombat ? 80 : 20) : (inCombat ? -1 : 20));
         if (regenInterval > 0) {
             st.regenCounter++;
             if (st.regenCounter >= regenInterval) {
@@ -210,9 +210,9 @@ public class SquadTactics {
                 e -> SquadCoordinator.isValidTargetForScope(mob, playerSim, e, scope, nowTick));
         List<PrimedTnt> tnts = level.getEntitiesOfClass(PrimedTnt.class, mob.getBoundingBox().inflate(8.5));
 
-        // 0) Priority #1 TNT Evasion:
+        // 0) Priority #1 TNT Evasion (S3 exclusive):
         //    - S3: ignores stepCd and cancels ANY animation to blink in-place with i-frames right as TNT detonates (fuse <= 6).
-        //    - S2: rolls away from lit TNT (fuse <= 38, within 7.0 blocks) with snappy 1.0s recovery.
+        //    - S2: no TNT evade (relies on Blast Protection upgrade track + armor).
         boolean isStyle03Tnt = mob.getTags().contains(SquadRosterManager.TAG_S3_UNLOCKED);
         if (isStyle03Tnt && !tnts.isEmpty() && st.stepIframeTicks <= 0) {
             for (PrimedTnt t : tnts) {
@@ -228,12 +228,6 @@ public class SquadTactics {
                     st.stepIframeTicks = 12; // 0.6s clean explosion i-frame window
                     st.steps++;
                     return;
-                }
-            }
-        } else if (!isStyle03Tnt && st.stepCd <= 0) {
-            for (PrimedTnt t : tnts) {
-                if (t.getFuse() <= 38 && t.position().distanceTo(mob.position()) <= 7.0) {
-                    if (performStep(mob, level, t.position(), enemies, st, true)) return;
                 }
             }
         }

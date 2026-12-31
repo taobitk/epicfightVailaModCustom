@@ -230,6 +230,32 @@ public class OriginClassHelper {
         return Cost.of(DIAMOND, 4);
     }
 
+    public static Cost getS2ParryCost(int nextLv) {
+        return switch (nextLv) {
+            case 1 -> Cost.of(IRON, 15);
+            case 2 -> Cost.of(GOLD, 15);
+            default -> null;
+        };
+    }
+
+    /** Normal parry cooldown in ticks for S2 (2.6s -> 2.2s -> 1.8s). */
+    public static int getS2NormalParryCd(int lv) {
+        return switch (lv) {
+            case 1 -> 44; // 2.2s
+            case 2 -> 36; // 1.8s
+            default -> 52; // 2.6s
+        };
+    }
+
+    /** Pressured parry cooldown in ticks for S2 (1.8s -> 1.5s -> 1.2s). */
+    public static int getS2PressuredParryCd(int lv) {
+        return switch (lv) {
+            case 1 -> 30; // 1.5s
+            case 2 -> 24; // 1.2s
+            default -> 36; // 1.8s
+        };
+    }
+
     public static Cost getS3UnlockCost() {
         return Cost.of(); // S3 is unlocked by default
     }

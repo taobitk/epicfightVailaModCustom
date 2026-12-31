@@ -44,6 +44,8 @@ public class SquadRosterManager {
     public static final String NBT_SOLDIER_ID = "CombatAiSoldierId";
     public static final String TAG_STYLE_02 = "squad_style_02";
     public static final String TAG_STYLE_03 = "squad_style_03";
+    public static final String TAG_S2_PARRY_1 = "squad_s2_parry_1";
+    public static final String TAG_S2_PARRY_2 = "squad_s2_parry_2";
     public static final String TAG_S3_UNLOCKED = "squad_s3_unlocked";
     public static final String TAG_S3_ENDER = "squad_s3_ender";
     public static final String TAG_S3_PARRY_1 = "squad_s3_parry_1";
@@ -68,6 +70,14 @@ public class SquadRosterManager {
         if (tags.contains(TAG_HIDE_LEGS)) mask |= 4;
         if (tags.contains(TAG_HIDE_FEET)) mask |= 8;
         return mask;
+    }
+
+    public static int getS2ParryLv(Entity e) {
+        if (e == null) return 0;
+        var tags = e.getTags();
+        if (tags.contains(TAG_S2_PARRY_2)) return 2;
+        if (tags.contains(TAG_S2_PARRY_1)) return 1;
+        return 0;
     }
 
     public static int getS3ParryLv(Entity e) {
@@ -538,6 +548,14 @@ public class SquadRosterManager {
                     ok = true;
                 }
             }
+            case "s2_parry" -> {
+                if (effClass != OriginClassHelper.OriginClass.S2) break;
+                var cost = OriginClassHelper.getS2ParryCost(r.s2ParryLv + 1);
+                if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
+                    r.s2ParryLv++;
+                    ok = true;
+                }
+            }
             case "s3_unlock" -> {
                 if (effClass != OriginClassHelper.OriginClass.S3 || r.s3Unlocked) break;
                 var cost = OriginClassHelper.getS3UnlockCost();
@@ -689,6 +707,12 @@ public class SquadRosterManager {
         } else {
             npc.removeTag(TAG_STYLE_03);
         }
+        npc.removeTag(TAG_S2_PARRY_1);
+        npc.removeTag(TAG_S2_PARRY_2);
+        if (r.combatStyle == SoldierRecord.CombatStyle.STYLE_02 && !isS3Unlocked) {
+            if (r.s2ParryLv == 1) npc.addTag(TAG_S2_PARRY_1);
+            else if (r.s2ParryLv >= 2) npc.addTag(TAG_S2_PARRY_2);
+        }
         npc.removeTag(TAG_S3_UNLOCKED);
         npc.removeTag(TAG_S3_ENDER);
         npc.removeTag(TAG_S3_PARRY_1);
@@ -819,64 +843,28 @@ public class SquadRosterManager {
     }
 
     /**
-     * EasyNPC does not propagate equipped armor slot modifiers into Attributes.ARMOR / ARMOR_TOUGHNESS.
-     * Mirrors the exact ADDITION modifiers of the 4 equipped armor slots onto EasyNPC entities.
+     * EasyNPC (via LivingEntity.detectEquipmentUpdates) DOES propagate equipped armor slot
+     * modifiers into Attributes.ARMOR / ARMOR_TOUGHNESS after spawn tick 1. Clear any legacy
+     * override modifiers so armor and toughness are never double-counted.
      */
     public static void applyEasyNpcCustomGearArmor(Mob npc) {
         clearNpcArmorOverride(npc);
-        boolean isEasyNpc = npc.getEncodeId() != null && npc.getEncodeId().startsWith("easy_npc:");
-        if (!isEasyNpc) return;
-        double totalArmor = 0.0;
-        double totalTough = 0.0;
-        EquipmentSlot[] armorSlots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        for (EquipmentSlot slot : armorSlots) {
-            ItemStack st = npc.getItemBySlot(slot);
-            if (st.isEmpty()) continue;
-            var mods = st.getAttributeModifiers(slot);
-            for (AttributeModifier m : mods.get(Attributes.ARMOR)) {
-                if (m.getOperation() == AttributeModifier.Operation.ADDITION) totalArmor += m.getAmount();
-            }
-            for (AttributeModifier m : mods.get(Attributes.ARMOR_TOUGHNESS)) {
-                if (m.getOperation() == AttributeModifier.Operation.ADDITION) totalTough += m.getAmount();
-            }
-        }
-        AttributeInstance arm = npc.getAttribute(Attributes.ARMOR);
-        if (arm != null && Math.abs(totalArmor) > 0.001) {
-            arm.addPermanentModifier(new AttributeModifier(
-                    NPC_ARMOR_OVERRIDE_UUID,
-                    "combat_ai_npc_armor_override",
-                    totalArmor,
-                    AttributeModifier.Operation.ADDITION
-            ));
-        }
-        AttributeInstance tough = npc.getAttribute(Attributes.ARMOR_TOUGHNESS);
-        if (tough != null && Math.abs(totalTough) > 0.001) {
-            tough.addPermanentModifier(new AttributeModifier(
-                    NPC_TOUGHNESS_OVERRIDE_UUID,
-                    "combat_ai_npc_toughness_override",
-                    totalTough,
-                    AttributeModifier.Operation.ADDITION
-            ));
-        }
     }
 
     public static void applyNpcArmorOverride(Mob npc, float targetArmorPoints) {
         clearNpcArmorOverride(npc);
         AttributeInstance arm = npc.getAttribute(Attributes.ARMOR);
         if (arm == null) return;
-        // EasyNPC does not propagate equipped armor slot modifiers into Attributes.ARMOR,
-        // so only subtract slot modifiers for entities that do (e.g. vanilla/guardvillagers).
+        // Always subtract equipped armor slot modifiers because LivingEntity.detectEquipmentUpdates()
+        // propagates them onto Attributes.ARMOR for EasyNPC entities as well.
         double expected = arm.getBaseValue();
-        boolean isEasyNpc = npc.getEncodeId() != null && npc.getEncodeId().startsWith("easy_npc:");
-        if (!isEasyNpc) {
-            EquipmentSlot[] armorSlots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-            for (EquipmentSlot slot : armorSlots) {
-                ItemStack st = npc.getItemBySlot(slot);
-                if (st.isEmpty()) continue;
-                for (AttributeModifier mod : st.getAttributeModifiers(slot).get(Attributes.ARMOR)) {
-                    if (mod.getOperation() == AttributeModifier.Operation.ADDITION) {
-                        expected += mod.getAmount();
-                    }
+        EquipmentSlot[] armorSlots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (EquipmentSlot slot : armorSlots) {
+            ItemStack st = npc.getItemBySlot(slot);
+            if (st.isEmpty()) continue;
+            for (AttributeModifier mod : st.getAttributeModifiers(slot).get(Attributes.ARMOR)) {
+                if (mod.getOperation() == AttributeModifier.Operation.ADDITION) {
+                    expected += mod.getAmount();
                 }
             }
         }

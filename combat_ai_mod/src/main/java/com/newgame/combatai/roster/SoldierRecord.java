@@ -68,6 +68,9 @@ public class SoldierRecord {
     public int sharpLevel = 0;
     public int bonusHpLevels = 0; // +1 Max HP per level
 
+    // S2 (Tinh Nhuệ) parry cooldown recovery upgrade (0=2.6s/1.8s, 1=2.2s/1.5s, 2=1.8s/1.2s)
+    public int s2ParryLv = 0;
+
     // S3 (Độc Cô) gradual AI unlocks (unlocked by default so upgrades are available immediately)
     public boolean s3Unlocked = true;
     public int s3StepLv = 0;  // 0 = step_backward, 1 = Ender Step
@@ -197,6 +200,7 @@ public class SoldierRecord {
         tag.putInt("prot", protLevel);
         tag.putInt("sharp", sharpLevel);
         tag.putInt("bonusHp", bonusHpLevels);
+        tag.putInt("s2ParryLv", s2ParryLv);
         tag.putBoolean("s3Unlocked", s3Unlocked);
         tag.putInt("s3StepLv", s3StepLv);
         tag.putInt("s3ParryLv", s3ParryLv);
@@ -234,6 +238,7 @@ public class SoldierRecord {
         r.protLevel = tag.getInt("prot");
         r.sharpLevel = tag.getInt("sharp");
         r.bonusHpLevels = tag.getInt("bonusHp");
+        r.s2ParryLv = Math.max(0, Math.min(2, tag.getInt("s2ParryLv")));
         r.s3Unlocked = (r.combatStyle == CombatStyle.STYLE_03) || tag.getBoolean("s3Unlocked");
         r.s3StepLv = Math.max(0, Math.min(1, tag.getInt("s3StepLv")));
         r.s3ParryLv = Math.max(0, Math.min(3, tag.getInt("s3ParryLv")));

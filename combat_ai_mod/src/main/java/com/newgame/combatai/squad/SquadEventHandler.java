@@ -380,14 +380,17 @@ public class SquadEventHandler {
                         : 28; // S3: 1.4s normal, pressured scales 1.4s -> 1.2s -> 1.0s -> 0.5s
                 st.parryIframeTicks = 8; // S3: 0.4s active window
             } else {
-                st.parryCd = pressured ? 24 : 36; // S2: 1.8s normal, 1.2s when pressured
+                int s2ParryLv = SquadRosterManager.getS2ParryLv(victim);
+                st.parryCd = pressured
+                        ? com.newgame.combatai.roster.OriginClassHelper.getS2PressuredParryCd(s2ParryLv)
+                        : com.newgame.combatai.roster.OriginClassHelper.getS2NormalParryCd(s2ParryLv);
                 st.parryIframeTicks = 6;          // S2: 0.3s active window
             }
             st.riposteBonus = true; // Next hit deals 1.5x damage
 
-            // STYLE_02 buff: 20% chance on successful parry to restore 2.0 HP
-            if (!isStyle03 && victim.level() instanceof ServerLevel slHeal && slHeal.random.nextFloat() < 0.20f) {
-                victim.heal(2.0f);
+            // STYLE_02 buff: 10% chance on successful parry to restore 1.0 HP
+            if (!isStyle03 && victim.level() instanceof ServerLevel slHeal && slHeal.random.nextFloat() < 0.10f) {
+                victim.heal(1.0f);
                 slHeal.sendParticles(ParticleTypes.HEART, victim.getX(), victim.getY() + 1.8, victim.getZ(), 2, 0.25, 0.1, 0.25, 0.0);
             }
 
@@ -485,6 +488,9 @@ public class SquadEventHandler {
             st.lastCombatTick = victim.level().getGameTime();
             st.hitsTaken++;
             st.dmgTaken += event.getAmount();
+            if (rawAttacker instanceof LivingEntity la && SquadCoordinator.isAlly(la)) {
+                SquadCoordinator.getState(la).dmgDealt += event.getAmount();
+            }
             return;
         }
 

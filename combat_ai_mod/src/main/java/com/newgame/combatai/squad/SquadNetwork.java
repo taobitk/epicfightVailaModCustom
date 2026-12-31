@@ -315,6 +315,7 @@ public class SquadNetwork {
                 (winId, inv, p) -> new SoldierContainerMenu(winId, inv, r.id, chest, gear, false,
                         r.name, r.role.name(), r.combatStyle.name(), r.targetScope.name(), r.state.name(), finalHp, finalMaxHp, r.calcAttackDamage(),
                         reviveLeft, r.armorTier, r.weaponTier, r.protLevel, r.sharpLevel, r.bonusHpLevels,
+                        r.s2ParryLv,
                         r.s3Unlocked, r.s3StepLv, r.s3ParryLv, r.s3SpeedLv, finalEntId, originName, testSwap,
                         skinFile, skinIdx, skinCnt, r.armorHideMask & 0xF),
                 Component.literal(r.name)

@@ -48,6 +48,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
     public float hp, maxHp, damage;
     public long reviveSecLeft;
     public int armorTier, weaponTier, protLevel, sharpLevel, bonusHpLevels;
+    public int s2ParryLv;
     public boolean s3Unlocked;
     public int s3StepLv, s3ParryLv, s3SpeedLv;
     public int entityId; // -1 if recalled/dead
@@ -76,6 +77,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         int prot = buf.readVarInt();
         int sharp = buf.readVarInt();
         int bonusHp = buf.readVarInt();
+        int s2ParryLv = buf.readVarInt();
         boolean s3Unlocked = buf.readBoolean();
         int s3StepLv = buf.readVarInt();
         int s3ParryLv = buf.readVarInt();
@@ -99,7 +101,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
             g.setItem(i, buf.readItem());
         }
         return new SoldierContainerMenu(windowId, inv, id, c, g, true, name, role, style, scope, state, hp, maxHp, damage,
-                reviveSec, armor, weapon, prot, sharp, bonusHp, s3Unlocked, s3StepLv, s3ParryLv, s3SpeedLv, entId, originClass, testSwap,
+                reviveSec, armor, weapon, prot, sharp, bonusHp, s2ParryLv, s3Unlocked, s3StepLv, s3ParryLv, s3SpeedLv, entId, originClass, testSwap,
                 skinFile, skinIndex, skinCount, armorHideMask);
     }
 
@@ -131,6 +133,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         buf.writeVarInt(r.protLevel);
         buf.writeVarInt(r.sharpLevel);
         buf.writeVarInt(r.bonusHpLevels);
+        buf.writeVarInt(r.s2ParryLv);
         buf.writeBoolean(r.combatStyle == SoldierRecord.CombatStyle.STYLE_03 || r.s3Unlocked);
         buf.writeVarInt(r.s3StepLv);
         buf.writeVarInt(r.s3ParryLv);
@@ -188,6 +191,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
                                 boolean isClient, String name, String role, String combatStyle, String targetScope, String state,
                                 float hp, float maxHp, float damage, long reviveSecLeft,
                                 int armorTier, int weaponTier, int protLevel, int sharpLevel, int bonusHpLevels,
+                                int s2ParryLv,
                                 boolean s3Unlocked, int s3StepLv, int s3ParryLv, int s3SpeedLv,
                                 int entityId, String originClass, boolean testSwapAllowed,
                                 String skinFile, int skinIndex, int skinCount, int armorHideMask) {
@@ -211,6 +215,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         this.protLevel = protLevel;
         this.sharpLevel = sharpLevel;
         this.bonusHpLevels = bonusHpLevels;
+        this.s2ParryLv = s2ParryLv;
         this.s3Unlocked = s3Unlocked;
         this.s3StepLv = s3StepLv;
         this.s3ParryLv = s3ParryLv;

@@ -73,7 +73,7 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
 
     private final Inventory playerInv;
     private EditBox renameBox;
-    private Button btnRole, btnStyle, btnScope, btnArmor, btnWeapon, btnProt, btnSharp, btnMaxHp;
+    private Button btnRole, btnStyle, btnScope, btnArmor, btnWeapon, btnProt, btnSharp, btnMaxHp, btnS2Parry;
     private Button btnS3Unlock, btnS3Step, btnS3Parry, btnS3Speed;
     private Button btnSkinPrev, btnSkinNext;
 
@@ -176,11 +176,21 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
                     sendAction("UPGRADE", "prot")).bounds(x + 144, y + 74, 49, 18).build());
             btnSharp = this.addRenderableWidget(Button.builder(Component.empty(), b ->
                     sendAction("UPGRADE", "sharp")).bounds(x + 197, y + 74, 49, 18).build());
-            btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
-                    sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 94, 102, 15).build());
+            if (effOc == OriginClassHelper.OriginClass.S2) {
+                btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
+                        sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 94, 49, 15).build());
+                String s2ParryLbl = menu.s2ParryLv >= 2 ? "§bP:1.8s✓"
+                        : String.format("§bP:%.1fs", OriginClassHelper.getS2NormalParryCd(menu.s2ParryLv) / 20.0f);
+                btnS2Parry = this.addRenderableWidget(Button.builder(Component.literal(s2ParryLbl), b ->
+                        sendAction("UPGRADE", "s2_parry")).bounds(x + 197, y + 94, 49, 15).build());
+            } else {
+                btnMaxHp = this.addRenderableWidget(Button.builder(Component.literal("§c+1 HP"), b ->
+                        sendAction("UPGRADE", "maxhp")).bounds(x + 144, y + 94, 102, 15).build());
+                btnS2Parry = null;
+            }
             btnS3Unlock = null; btnS3Step = null; btnS3Parry = null; btnS3Speed = null;
         } else {
-            btnArmor = null; btnWeapon = null; btnProt = null; btnSharp = null;
+            btnArmor = null; btnWeapon = null; btnProt = null; btnSharp = null; btnS2Parry = null;
             btnS3Unlock = null;
             String stepLbl = menu.s3StepLv >= 1 ? "§dEnder✓" : "§aStep→Ender";
             String parryLbl = menu.s3ParryLv >= 3 ? "§bP:0.5s✓"
@@ -395,6 +405,22 @@ public class SoldierContainerScreen extends AbstractContainerScreen<SoldierConta
             } else {
                 float nxt = OriginClassHelper.getS3AttackSpeed(menu.s3SpeedLv + 1);
                 tip.add(Component.literal(String.format("§f%.2f× → §a%.2f×", cur, nxt)));
+                appendCostLines(tip, cost.items, cost.xpLevels);
+            }
+            gg.renderComponentTooltip(this.font, tip, mouseX, mouseY);
+        } else if (btnS2Parry != null && btnS2Parry.isHovered()) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.literal("§bNâng cấp Parry CD (Tinh Nhuệ)"));
+            var cost = OriginClassHelper.getS2ParryCost(menu.s2ParryLv + 1);
+            float curNorm = OriginClassHelper.getS2NormalParryCd(menu.s2ParryLv) / 20.0f;
+            float curPres = OriginClassHelper.getS2PressuredParryCd(menu.s2ParryLv) / 20.0f;
+            if (cost == null) {
+                tip.add(Component.literal(String.format("§eĐã tối đa (%.1fs thường / %.1fs bị ép)", curNorm, curPres)));
+            } else {
+                float nxtNorm = OriginClassHelper.getS2NormalParryCd(menu.s2ParryLv + 1) / 20.0f;
+                float nxtPres = OriginClassHelper.getS2PressuredParryCd(menu.s2ParryLv + 1) / 20.0f;
+                tip.add(Component.literal(String.format("§fThường: %.1fs → §a%.1fs", curNorm, nxtNorm)));
+                tip.add(Component.literal(String.format("§fBị ép:  %.1fs → §a%.1fs", curPres, nxtPres)));
                 appendCostLines(tip, cost.items, cost.xpLevels);
             }
             gg.renderComponentTooltip(this.font, tip, mouseX, mouseY);
