@@ -68,8 +68,8 @@ public class SoldierRecord {
     public int sharpLevel = 0;
     public int bonusHpLevels = 0; // +1 Max HP per level
 
-    // S3 (Độc Cô) gradual AI unlocks (before s3Unlocked, behaves like S1 with 25 Max HP)
-    public boolean s3Unlocked = false;
+    // S3 (Độc Cô) gradual AI unlocks (unlocked by default so upgrades are available immediately)
+    public boolean s3Unlocked = true;
     public int s3StepLv = 0;  // 0 = step_backward, 1 = Ender Step
     public int s3ParryLv = 0; // 0 = 1.4s, 1 = 1.2s, 2 = 1.0s, 3 = 0.5s (pressured parry CD)
     public int s3SpeedLv = 0; // 0 = 1.00x, 1 = 1.15x, 2 = 1.25x, 3 = 1.35x
@@ -234,7 +234,7 @@ public class SoldierRecord {
         r.protLevel = tag.getInt("prot");
         r.sharpLevel = tag.getInt("sharp");
         r.bonusHpLevels = tag.getInt("bonusHp");
-        r.s3Unlocked = tag.getBoolean("s3Unlocked");
+        r.s3Unlocked = (r.combatStyle == CombatStyle.STYLE_03) || tag.getBoolean("s3Unlocked");
         r.s3StepLv = Math.max(0, Math.min(1, tag.getInt("s3StepLv")));
         r.s3ParryLv = Math.max(0, Math.min(3, tag.getInt("s3ParryLv")));
         r.s3SpeedLv = Math.max(0, Math.min(3, tag.getInt("s3SpeedLv")));

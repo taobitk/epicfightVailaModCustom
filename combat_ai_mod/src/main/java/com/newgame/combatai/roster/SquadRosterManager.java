@@ -547,7 +547,8 @@ public class SquadRosterManager {
                 }
             }
             case "s3_step" -> {
-                if (effClass != OriginClassHelper.OriginClass.S3 || !r.s3Unlocked) break;
+                if (effClass != OriginClassHelper.OriginClass.S3) break;
+                r.s3Unlocked = true;
                 var cost = OriginClassHelper.getS3StepCost(r.s3StepLv + 1);
                 if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
                     r.s3StepLv++;
@@ -555,7 +556,8 @@ public class SquadRosterManager {
                 }
             }
             case "s3_parry" -> {
-                if (effClass != OriginClassHelper.OriginClass.S3 || !r.s3Unlocked) break;
+                if (effClass != OriginClassHelper.OriginClass.S3) break;
+                r.s3Unlocked = true;
                 var cost = OriginClassHelper.getS3ParryCost(r.s3ParryLv + 1);
                 if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
                     r.s3ParryLv++;
@@ -563,7 +565,8 @@ public class SquadRosterManager {
                 }
             }
             case "s3_speed" -> {
-                if (effClass != OriginClassHelper.OriginClass.S3 || !r.s3Unlocked) break;
+                if (effClass != OriginClassHelper.OriginClass.S3) break;
+                r.s3Unlocked = true;
                 var cost = OriginClassHelper.getS3SpeedCost(r.s3SpeedLv + 1);
                 if (cost != null && consumeCost(player, cost.items, cost.xpLevels)) {
                     r.s3SpeedLv++;
@@ -673,7 +676,8 @@ public class SquadRosterManager {
     public static void applyRecordToEntity(Mob npc, SoldierRecord r) {
         r.recalcMaxHp();
         boolean isStyle03 = (r.combatStyle == SoldierRecord.CombatStyle.STYLE_03);
-        boolean isS3Unlocked = isStyle03 && r.s3Unlocked;
+        boolean isS3Unlocked = isStyle03;
+        if (isStyle03) r.s3Unlocked = true;
         boolean isStyle02 = (r.combatStyle == SoldierRecord.CombatStyle.STYLE_02) || isS3Unlocked;
         if (isStyle02) {
             npc.addTag(TAG_STYLE_02);

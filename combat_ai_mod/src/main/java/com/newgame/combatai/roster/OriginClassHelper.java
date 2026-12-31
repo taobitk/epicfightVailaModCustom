@@ -114,14 +114,14 @@ public class OriginClassHelper {
     public static Cost getSlotUnlockCost(OriginClass oc, int nextSlotNumber) {
         if (oc == OriginClass.S1) {
             if (nextSlotNumber >= 4 && nextSlotNumber <= 7) return Cost.of(IRON, 10);
-            if (nextSlotNumber >= 8 && nextSlotNumber <= 10) return Cost.of(IRON, 20);
+            if (nextSlotNumber >= 8 && nextSlotNumber <= 10) return Cost.of(IRON, 15);
             return null;
         }
         if (oc == OriginClass.S2) {
-            return (nextSlotNumber == 2 || nextSlotNumber == 3) ? Cost.of(IRON, 30) : null;
+            return (nextSlotNumber == 2 || nextSlotNumber == 3) ? Cost.of(IRON, 20) : null;
         }
         if (oc == OriginClass.S3) {
-            return null; // S3 now starts with 1 free soldier; unlock combat kit with 20 Iron
+            return null; // S3 starts with 1 free unlocked soldier
         }
         return null;
     }
@@ -231,7 +231,7 @@ public class OriginClassHelper {
     }
 
     public static Cost getS3UnlockCost() {
-        return Cost.of(IRON, 20);
+        return Cost.of(); // S3 is unlocked by default
     }
 
     public static Cost getS3StepCost(int nextLv) {

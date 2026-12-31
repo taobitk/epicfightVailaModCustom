@@ -131,7 +131,7 @@ public class SoldierContainerMenu extends AbstractContainerMenu {
         buf.writeVarInt(r.protLevel);
         buf.writeVarInt(r.sharpLevel);
         buf.writeVarInt(r.bonusHpLevels);
-        buf.writeBoolean(r.s3Unlocked);
+        buf.writeBoolean(r.combatStyle == SoldierRecord.CombatStyle.STYLE_03 || r.s3Unlocked);
         buf.writeVarInt(r.s3StepLv);
         buf.writeVarInt(r.s3ParryLv);
         buf.writeVarInt(r.s3SpeedLv);
