@@ -10,7 +10,10 @@
     "ProtectionNerfMixin",
     "SkeletonAccuracyMixin",
     "PathNavigationThrottleMixin",
-    "TempBlockGuardMixin"
+    "TempBlockGuardMixin",
+    "EfnGroundSplitGuardMixin",
+    "MobSkillSpeedCapMixin",
+    "AquaticPitchGuardMixin"
   ],
   "client": [
     "ArmorHideMixin"

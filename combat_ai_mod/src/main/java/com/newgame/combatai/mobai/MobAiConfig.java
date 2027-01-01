@@ -19,7 +19,7 @@ public final class MobAiConfig {
     // Terrain interaction (undead siegers only)
     public static final int DIG_SCAN_INTERVAL = 12;
     public static final boolean DIG_REQUIRES_TOOL = true;
-    public static final double DIG_TOOL_GIFT_CHANCE = 0.05;
+    public static final double DIG_TOOL_GIFT_CHANCE = 0.20;
     public static final int PILLAR_COOLDOWN_TICKS = 30;
     public static final int PILLAR_LOCAL_MOB_CAP = 2; // legacy reference
     public static final int PILLAR_MAX_PLACED_PER_MOB = 20;
@@ -86,7 +86,7 @@ public final class MobAiConfig {
     public static double SPIDER_WEBBING_CHANCE = 0.10;
     public static double SKELETON_ARROW_ERROR = 0.0;
 
-    // 10 undead mobs allowed to dig, pillar, and jump-leap
+    // Undead mobs allowed to dig, pillar, and jump-leap (vanilla + unique_mobs + variantsandventures)
     public static final Set<String> UNDEAD_SIEGERS = Set.of(
             "minecraft:zombie",
             "minecraft:husk",
@@ -97,7 +97,27 @@ public final class MobAiConfig {
             "minecraft:skeleton",
             "minecraft:stray",
             "minecraft:wither_skeleton",
-            "minecraft:skeleton_horse"
+            "minecraft:skeleton_horse",
+            "unique_mobs:sprinter_zombie",
+            "unique_mobs:armored_zombie",
+            "unique_mobs:venomous_zombie",
+            "unique_mobs:plague_zombie",
+            "unique_mobs:builder_zombie",
+            "unique_mobs:frozen_zombie",
+            "unique_mobs:infernal_zombie",
+            "unique_mobs:wither_zombie",
+            "unique_mobs:ender_zombie",
+            "unique_mobs:blossom_zombie",
+            "unique_mobs:multishot_skeleton",
+            "unique_mobs:sniper_skeleton",
+            "unique_mobs:poison_skeleton",
+            "unique_mobs:ember_skeleton",
+            "unique_mobs:ender_skeleton",
+            "unique_mobs:blossom_skeleton",
+            "variantsandventures:thicket",
+            "variantsandventures:gelid",
+            "variantsandventures:verdant",
+            "variantsandventures:murk"
     );
 
     // Blocks forbidden from AI digging (protect containers, spawners, beds, bedrock)

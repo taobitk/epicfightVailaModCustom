@@ -106,8 +106,15 @@ public final class MobAiGoals {
         }
     }
 
-    /** AI-10: Undead dig through blocking walls (virtual tool swap, sapper quota, strict blacklist). */
+    /** AI-10: Undead dig through blocking walls (virtual tool swap, vertical 1x2 pairing, sapper quota, strict blacklist). */
     public static class BlockDigGoal extends Goal {
+        private record DigBlockKey(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, long pos) {}
+        private record DigClaim(int mobId, long expiresAt) {}
+
+        private static final long CLAIM_TTL_TICKS = 30L;
+        // Dimension-scoped map with TTL so dead/unloaded mobs never leak claims or collide across dimensions.
+        private static final java.util.Map<DigBlockKey, DigClaim> ACTIVE_DIG_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
+
         private final Mob mob;
         private BlockPos targetBlock = null;
         private int breakProgress = 0;
@@ -119,6 +126,44 @@ public final class MobAiGoals {
             this.scanCd = Math.abs(mob.getId() * 5) % MobAiConfig.DIG_SCAN_INTERVAL;
         }
 
+        private DigBlockKey keyFor(BlockPos pos) {
+            return new DigBlockKey(mob.level().dimension(), pos.asLong());
+        }
+
+        private boolean isClaimedByOther(BlockPos pos, long now) {
+            DigBlockKey k = keyFor(pos);
+            DigClaim claim = ACTIVE_DIG_BLOCKS.get(k);
+            if (claim == null) return false;
+            if (now >= claim.expiresAt()) {
+                ACTIVE_DIG_BLOCKS.remove(k, claim);
+                return false;
+            }
+            return claim.mobId() != mob.getId();
+        }
+
+        private void claimBlock(BlockPos pos, long now) {
+            ACTIVE_DIG_BLOCKS.put(keyFor(pos), new DigClaim(mob.getId(), now + CLAIM_TTL_TICKS));
+        }
+
+        private void releaseActiveBlock() {
+            if (targetBlock != null) {
+                DigBlockKey k = keyFor(targetBlock);
+                DigClaim claim = ACTIVE_DIG_BLOCKS.get(k);
+                if (claim != null && claim.mobId() == mob.getId()) {
+                    ACTIVE_DIG_BLOCKS.remove(k, claim);
+                }
+            }
+        }
+
+        /** Immediately frees any active dig claim held by a dying mob (safety net even if Goal.stop() is skipped). */
+        public static void releaseAllForMob(Mob mob) {
+            if (mob == null) return;
+            var dim = mob.level().dimension();
+            int id = mob.getId();
+            ACTIVE_DIG_BLOCKS.entrySet().removeIf(e ->
+                    e.getKey().dim().equals(dim) && e.getValue().mobId() == id);
+        }
+
         @Override
         public boolean canUse() {
             if (!(mob.level() instanceof ServerLevel sl)) return false;
@@ -127,10 +172,11 @@ public final class MobAiGoals {
             if (mob.getSensing().hasLineOfSight(t) && !mob.horizontalCollision) return false;
             if (--scanCd > 0) return false;
             scanCd = MobAiConfig.DIG_SCAN_INTERVAL;
-            BlockPos bp = findBlockingBlock(t);
+            BlockPos bp = findBlockingBlock(t, sl.getGameTime());
             if (bp == null) return false;
             if (!SiegeClusterCoordinator.tryAcquireSapper(sl, mob, t)) return false;
             targetBlock = bp;
+            claimBlock(bp, sl.getGameTime());
             return true;
         }
 
@@ -147,13 +193,19 @@ public final class MobAiGoals {
             BlockState st = mob.level().getBlockState(targetBlock);
             float hardness = Math.max(0.5f, st.getDestroySpeed(mob.level(), targetBlock));
             maxTicks = Mth.clamp(Math.round(hardness * 18.0f), 16, 120);
-            MobLoadoutHelper.swapIn(mob, MobLoadoutHelper.pickDigTool(st), maxTicks + 10);
+            claimBlock(targetBlock, mob.level().getGameTime());
+            // Only swap a virtual tool if the mob isn't already holding a pickaxe in offhand/mainhand.
+            if (!mob.getOffhandItem().is(net.minecraft.world.item.Items.IRON_PICKAXE)
+                    && !mob.getMainHandItem().is(net.minecraft.world.item.Items.IRON_PICKAXE)) {
+                MobLoadoutHelper.swapIn(mob, MobLoadoutHelper.pickDigTool(st), maxTicks + 10);
+            }
         }
 
         @Override
         public void stop() {
             if (targetBlock != null) {
                 mob.level().destroyBlockProgress(mob.getId(), targetBlock, -1);
+                releaseActiveBlock();
             }
             if (mob.level() instanceof ServerLevel sl) {
                 SiegeClusterCoordinator.releaseSapper(sl, mob, mob.getTarget());
@@ -166,10 +218,13 @@ public final class MobAiGoals {
         @Override
         public void tick() {
             if (targetBlock == null) return;
+            claimBlock(targetBlock, mob.level().getGameTime());
             mob.getLookControl().setLookAt(Vec3.atCenterOf(targetBlock));
             breakProgress++;
             if (breakProgress % 8 == 0) {
-                mob.swing(InteractionHand.MAIN_HAND);
+                InteractionHand hand = mob.getOffhandItem().is(net.minecraft.world.item.Items.IRON_PICKAXE)
+                        ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                mob.swing(hand);
                 mob.level().playSound(null, targetBlock,
                         mob.level().getBlockState(targetBlock).getSoundType().getHitSound(),
                         SoundSource.HOSTILE, 0.5f, 0.9f);
@@ -179,22 +234,35 @@ public final class MobAiGoals {
             if (breakProgress >= maxTicks) {
                 mob.level().destroyBlock(targetBlock, true, mob);
                 mob.level().destroyBlockProgress(mob.getId(), targetBlock, -1);
+                releaseActiveBlock();
                 targetBlock = null;
                 breakProgress = 0;
             }
         }
 
-        private BlockPos findBlockingBlock(LivingEntity t) {
+        private BlockPos findBlockingBlock(LivingEntity t, long now) {
             Vec3 dir = t.position().subtract(mob.position());
             double h = dir.horizontalDistance();
             if (h < 0.01) return null;
             Direction facing = Direction.getNearest(dir.x, 0, dir.z);
             BlockPos eyeFront = mob.blockPosition().above().relative(facing);
-            BlockState bsEye = mob.level().getBlockState(eyeFront);
-            if (!MobAiBlacklist.isUndiggable(mob.level(), eyeFront, bsEye)) return eyeFront;
             BlockPos footFront = mob.blockPosition().relative(facing);
-            BlockState bsFoot = mob.level().getBlockState(footFront);
-            if (!MobAiBlacklist.isUndiggable(mob.level(), footFront, bsFoot)) return footFront;
+            boolean eyeOk = !MobAiBlacklist.isUndiggable(mob.level(), eyeFront, mob.level().getBlockState(eyeFront));
+            boolean footOk = !MobAiBlacklist.isUndiggable(mob.level(), footFront, mob.level().getBlockState(footFront));
+            if (!eyeOk && !footOk) return null;
+
+            boolean eyeTaken = isClaimedByOther(eyeFront, now);
+            boolean footTaken = isClaimedByOther(footFront, now);
+
+            // Pair vertically into a 1x2 doorway: if the upper block is taken, dig the lower block directly beneath it.
+            if (eyeOk && footOk) {
+                if (eyeTaken && !footTaken) return footFront;
+                if (footTaken && !eyeTaken) return eyeFront;
+                if (eyeTaken && footTaken) return null;
+                return eyeFront;
+            }
+            if (eyeOk && !eyeTaken) return eyeFront;
+            if (footOk && !footTaken) return footFront;
             return null;
         }
     }

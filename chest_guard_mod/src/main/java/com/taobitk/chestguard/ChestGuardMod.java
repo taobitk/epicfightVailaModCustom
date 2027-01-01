@@ -37,6 +37,8 @@ import java.util.List;
 public class ChestGuardMod {
     public static final String MOD_ID = "chest_guard";
     public static final double LOCK_RADIUS = 10.0D;
+    public static final double LOCK_VERTICAL_DOWN = 2.0D;
+    public static final double LOCK_VERTICAL_UP = 4.0D;
     public static final int GLOW_TICKS = 80;
 
     private static final Field LOOT_TABLE_FIELD = resolveLootTableField();
@@ -65,7 +67,14 @@ public class ChestGuardMod {
     }
 
     public static List<Monster> getBlockingMonsters(ServerLevel level, BlockPos pos) {
-        AABB box = new AABB(pos).inflate(LOCK_RADIUS);
+        AABB box = new AABB(
+                pos.getX() - LOCK_RADIUS,
+                pos.getY() - LOCK_VERTICAL_DOWN,
+                pos.getZ() - LOCK_RADIUS,
+                pos.getX() + 1.0D + LOCK_RADIUS,
+                pos.getY() + 1.0D + LOCK_VERTICAL_UP,
+                pos.getZ() + 1.0D + LOCK_RADIUS
+        );
         return level.getEntitiesOfClass(Monster.class, box, Monster::isAlive);
     }
 
@@ -76,7 +85,7 @@ public class ChestGuardMod {
         level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8f, 1.0f);
         if (player != null) {
             player.displayClientMessage(
-                    Component.literal("§cCòn " + mobs.size() + " quái vật trong 10 block! Hãy tiêu diệt trước khi " + action + " rương."),
+                    Component.literal("§cCòn " + mobs.size() + " quái vật gần rương! Hãy tiêu diệt trước khi " + action + " rương."),
                     true
             );
         }

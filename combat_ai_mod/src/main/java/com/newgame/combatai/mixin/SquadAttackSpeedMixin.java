@@ -1,9 +1,11 @@
 package com.newgame.combatai.mixin;
 
 import com.newgame.combatai.roster.SquadRosterManager;
+import com.newgame.combatai.squad.MobSkillSpeedHelper;
 import com.newgame.combatai.squad.SquadClientHooks;
 import com.newgame.combatai.squad.SquadCoordinator;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -13,11 +15,12 @@ import yesman.epicfight.api.animation.types.DynamicAnimation;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
 /**
- * Overrides mobs_epicfied's MixinMobAttackSpeed (default priority 1000 @At("HEAD") -> 0.17f).
- * Higher priority (2000) applies after 1000 and inserts at HEAD ahead of it so EasyNPC squad
- * allies keep 1.8x attack animation speed instead of being slowed down to 0.17x.
+ * Overrides mobs_epicfied's MixinMobAttackSpeed (priority 1000 @At("HEAD")).
+ * Lower priority (500) ensures this runs ahead of MixinMobAttackSpeed so:
+ *   1. Non-player mobs_epicfied special/skill animations never exceed 0.95s (<= 19 ticks).
+ *   2. EasyNPC squad allies (S2/S3) keep their intended attack speed.
  */
-@Mixin(value = AttackAnimation.class, priority = 2000, remap = false)
+@Mixin(value = AttackAnimation.class, priority = 500, remap = false)
 public abstract class SquadAttackSpeedMixin {
     @Inject(method = "getPlaySpeed", at = @At("HEAD"), cancellable = true)
     private void combatAi$boostSquadAllySpeed(
@@ -27,6 +30,13 @@ public abstract class SquadAttackSpeedMixin {
     ) {
         if (entitypatch == null || entitypatch.getOriginal() == null) return;
         LivingEntity orig = entitypatch.getOriginal();
+        if (!(orig instanceof Player)) {
+            float minSpeed = MobSkillSpeedHelper.computeMinSpeed((DynamicAnimation) (Object) this, animation, orig);
+            if (minSpeed > 0.0f) {
+                cir.setReturnValue(minSpeed);
+                return;
+            }
+        }
         boolean isSquad = orig.getTags().contains(SquadCoordinator.TAG_ALLY);
         if (!isSquad && orig.level().isClientSide) {
             isSquad = SquadClientHooks.isSyncedAlly(orig.getId());

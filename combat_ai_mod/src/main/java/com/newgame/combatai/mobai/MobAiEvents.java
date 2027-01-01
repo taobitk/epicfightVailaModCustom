@@ -101,11 +101,12 @@ public class MobAiEvents {
         }
         mob.goalSelector.addGoal(5, new MobAiGoals.ItemUseAiGoal(mob));
 
-        // Undead sieger goals: dig (with swap), wall-climb (no ladder), coordinated pillar, leap, ring-catcher
+        // Undead sieger goals: dig (offhand pickaxe gift + vertical pairing), wall-climb, pillar, leap, ring-catcher
         if (MobAiBlacklist.isUndeadSieger(mob) && !MobAiBlacklist.isBoss(mob)) {
-            if (mob.getMainHandItem().isEmpty()
+            if (mob.getOffhandItem().isEmpty()
                     && event.getLevel().getRandom().nextDouble() < MobAiConfig.DIG_TOOL_GIFT_CHANCE) {
-                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_PICKAXE));
+                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_PICKAXE));
+                mob.setDropChance(net.minecraft.world.entity.EquipmentSlot.OFFHAND, 0.0f);
             }
             mob.goalSelector.addGoal(3, new MobAiGoals.BlockDigGoal(mob));
             mob.goalSelector.addGoal(1, new MobAiGoals.WallClimbGoal(mob));
@@ -144,6 +145,7 @@ public class MobAiEvents {
     public void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (event.getEntity() instanceof Mob mob) {
+            MobAiGoals.BlockDigGoal.releaseAllForMob(mob);
             MobLoadoutHelper.restore(mob);
             if (mob.level() instanceof ServerLevel sl) {
                 SiegeClusterCoordinator.releaseBuilder(sl, mob, mob.getTarget(), false);
@@ -157,6 +159,7 @@ public class MobAiEvents {
     public void onLivingDrops(LivingDropsEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (event.getEntity() instanceof Mob mob) {
+            MobAiGoals.BlockDigGoal.releaseAllForMob(mob);
             MobLoadoutHelper.restore(mob);
         }
     }
